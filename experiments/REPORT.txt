@@ -3,12 +3,12 @@ Numerical programme accompanying the formal development
 Everything below is empirical: it checks and probes the theorems in
 RequestProject/QML/, it does not prove anything.  Reproduce with
     python3 experiments/run_all.py
-(wall clock for this run: 411 s)
+(wall clock for this run: 1129 s)
 
 
 0. Self-checks
    exact state-vector simulation of the model register against the closed form proved
-   by QML.qubitOutput_eq:                      max |difference| = 5.551e-16
+   by QML.qubitOutput_eq:                      max |difference| = 6.661e-16
    DP-SGD written out record by record against its sufficient-statistic form:
                                                max |difference| = 1.110e-16
 
@@ -311,7 +311,7 @@ Client drift and heterogeneity across non-i.i.d. parties
 
 | parties | skew | risk penalty of the drifted model | bound L * drift | deployment penalty | heterogeneity term sum w_j TV_j | respected |
 |---------|------|-----------------------------------|-----------------|--------------------|---------------------------------|-----------|
-| 2       | 0.00 | 0.00260                           | 0.01224         | -0.00000           | 0.00000                         | yes       |
+| 2       | 0.00 | 0.00260                           | 0.01224         | 0.00000            | 0.00000                         | yes       |
 | 2       | 0.30 | 0.00245                           | 0.01054         | -0.00107           | 0.11250                         | yes       |
 | 2       | 0.60 | 0.00311                           | 0.01350         | -0.00213           | 0.22500                         | yes       |
 | 2       | 0.90 | 0.00278                           | 0.01302         | -0.00325           | 0.33750                         | yes       |
@@ -432,13 +432,13 @@ A. The light cone: out-of-cone gates cannot move the output
 
 | qubits | gates T | entanglers | cone size |C| | max |change| out of cone | max |change| in cone | radius from T | radius from |C| |
 |--------|---------|------------|---------------|--------------------------|----------------------|---------------|-----------------|
-| 4      | 12      | False      | 3             | 1.22e-15                 | 1.989                | 0.2555        | 0.1245          |
+| 4      | 12      | False      | 3             | 1.11e-15                 | 1.989                | 0.2555        | 0.1245          |
 | 4      | 12      | True       | 12            | 0.00e+00                 | 1.920                | 0.2555        | 0.2555          |
 | 6      | 18      | True       | 18            | 0.00e+00                 | 0.864                | 0.3216        | 0.3216          |
-| 8      | 8       | chain      | 2             | 2.33e-15                 | 1.978                | 0.2047        | 0.1035          |
-| 8      | 16      | chain      | 5             | 2.33e-15                 | 1.920                | 0.3006        | 0.1601          |
-| 8      | 24      | chain      | 9             | 2.22e-15                 | 1.757                | 0.3805        | 0.2181          |
-| 8      | 40      | chain      | 20            | 2.55e-15                 | 1.177                | 0.5179        | 0.3419          |
+| 8      | 8       | chain      | 2             | 2.61e-15                 | 1.978                | 0.2047        | 0.1035          |
+| 8      | 16      | chain      | 5             | 2.00e-15                 | 1.920                | 0.3006        | 0.1601          |
+| 8      | 24      | chain      | 9             | 2.00e-15                 | 1.757                | 0.3805        | 0.2181          |
+| 8      | 40      | chain      | 20            | 2.11e-15                 | 1.177                | 0.5179        | 0.3419          |
 
    The prediction is exact cancellation out of the cone: every entry of the fifth
    column is at floating-point level, over 400 random redraws per row, while the

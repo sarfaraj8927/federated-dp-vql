@@ -76,7 +76,8 @@ the additional, unavoidable price of ε-differential privacy.
 ## Experiments
 
 `experiments/` contains a dependency-free Python suite (`python3 experiments/run_all.py`,
-≈7 minutes, deterministic) covering the two-sided rate, shot-noise privacy, non-i.i.d. parties,
+≈7 minutes on a laptop, ≈19 minutes on a phone; seeded, reproduces to print precision) covering
+the two-sided rate, shot-noise privacy, non-i.i.d. parties,
 composition, and ablations, with results in `REPORT.txt` / `results_v2.json`. Reported fitted
 exponents were `1.153 ± 0.045` against `1/(εn)` and `1.075 ± 0.011` against `√(T/n)`. Note that
 these are numerical experiments, not machine-checked results; only the sizing and slope-resolution

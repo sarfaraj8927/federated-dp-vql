@@ -38,7 +38,9 @@ matched by lower bounds.
    client-level privacy.
 
 Every theorem and definition above is formalized in Lean 4 with Mathlib, with no `sorry` and no
-extra axioms.
+extra axioms. `docs/VERIFICATION.md` maps each claim in the paper to its Lean declaration and to the
+results file that supports it; `experiments/reconcile.py` re-derives the printed tables from the raw
+data and fails on any disagreement.
 
 ## Layout
 
@@ -65,8 +67,12 @@ least 16 GB of RAM.
 **Experiments** (numpy/scipy only, no quantum SDK required):
 
 ```bash
-python3 experiments/run_all.py           # full run, ~10 minutes on one core
+python3 experiments/run_all.py           # full run, 7–20 min on one core depending on the machine
 python3 experiments/run_all.py --quick   # smoke test
+python3 experiments/reconcile.py         # re-check every number printed in the manuscript
+python3 experiments/check_claim_map.py   # re-check every Lean name in docs/VERIFICATION.md
+python3 experiments/exp_shot_frontier.py # shot-budget frontier for the privacy analysis
+./scripts/check.sh                       # all three checks at once
 ```
 
 **Manuscript:**

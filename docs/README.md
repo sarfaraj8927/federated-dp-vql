@@ -16,6 +16,8 @@ the Lean development is in `../RequestProject/`.
 | `SIMULATION_PLAN.md` | Simulation design: what can be simulated at what scale, and what cannot |
 | `NVIDIA_STACK.md` | GPU/software stack assessment for the paper-scale benchmark |
 | `CONFERENCE_ASSESSMENT.md` | An honest venue assessment: what is strong, what reviewers will object to |
+| `VERIFICATION.md` | Claim-to-proof map: every formal claim to its Lean declaration, every empirical claim to its JSON cell |
+| `SHOT_NOISE_ONLY.md` | Item 1A: the shot-budget law, the composition wall, and what a noise-free learner would require |
 
 Documents are point-in-time records, and a few of them refer to artifacts that are not part of this
 repository (for example an extended compendium kept separately). Where they disagree with

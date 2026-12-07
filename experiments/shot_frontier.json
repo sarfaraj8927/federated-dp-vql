@@ -1,0 +1,225 @@
+{
+ "settings": {
+  "T": 40,
+  "mu": 0.25,
+  "releases": 8000
+ },
+ "frontier": [
+  {
+   "n": 200,
+   "epsilon": 0.1,
+   "log_factor": 0.019802627296179712,
+   "total_shots": 5.049834979184395,
+   "free_threshold_shots": 5.0,
+   "shots_per_release": 0.0006312293723980493,
+   "releases": 8000,
+   "excess_lower_bound": 0.25,
+   "excess_lower_bound_shot_form": 0.2475328412022464,
+   "statistical_term": 0.4472135954999579
+  },
+  {
+   "n": 200,
+   "epsilon": 1.0,
+   "log_factor": 0.019802627296179712,
+   "total_shots": 50.49834979184394,
+   "free_threshold_shots": 50.0,
+   "shots_per_release": 0.006312293723980493,
+   "releases": 8000,
+   "excess_lower_bound": 0.025,
+   "excess_lower_bound_shot_form": 0.024753284120224643,
+   "statistical_term": 0.4472135954999579
+  },
+  {
+   "n": 200,
+   "epsilon": 10.0,
+   "log_factor": 0.019802627296179712,
+   "total_shots": 504.98349791843947,
+   "free_threshold_shots": 500.0,
+   "shots_per_release": 0.06312293723980493,
+   "releases": 8000,
+   "excess_lower_bound": 0.0025,
+   "excess_lower_bound_shot_form": 0.002475328412022464,
+   "statistical_term": 0.4472135954999579
+  },
+  {
+   "n": 1000,
+   "epsilon": 0.1,
+   "log_factor": 0.003992021269537453,
+   "total_shots": 25.049966733164922,
+   "free_threshold_shots": 25.0,
+   "shots_per_release": 0.003131245841645615,
+   "releases": 8000,
+   "excess_lower_bound": 0.05,
+   "excess_lower_bound_shot_form": 0.04990026586921816,
+   "statistical_term": 0.2
+  },
+  {
+   "n": 1000,
+   "epsilon": 1.0,
+   "log_factor": 0.003992021269537453,
+   "total_shots": 250.49966733164922,
+   "free_threshold_shots": 250.0,
+   "shots_per_release": 0.031312458416456156,
+   "releases": 8000,
+   "excess_lower_bound": 0.005,
+   "excess_lower_bound_shot_form": 0.0049900265869218165,
+   "statistical_term": 0.2
+  },
+  {
+   "n": 1000,
+   "epsilon": 10.0,
+   "log_factor": 0.003992021269537453,
+   "total_shots": 2504.996673316492,
+   "free_threshold_shots": 2500.0,
+   "shots_per_release": 0.3131245841645615,
+   "releases": 8000,
+   "excess_lower_bound": 0.0005,
+   "excess_lower_bound_shot_form": 0.0004990026586921817,
+   "statistical_term": 0.2
+  },
+  {
+   "n": 10000,
+   "epsilon": 0.1,
+   "log_factor": 0.0003999200213269354,
+   "total_shots": 250.04999666733318,
+   "free_threshold_shots": 250.0,
+   "shots_per_release": 0.03125624958341665,
+   "releases": 8000,
+   "excess_lower_bound": 0.005,
+   "excess_lower_bound_shot_form": 0.004999000266586692,
+   "statistical_term": 0.06324555320336758
+  },
+  {
+   "n": 10000,
+   "epsilon": 1.0,
+   "log_factor": 0.0003999200213269354,
+   "total_shots": 2500.4999666733315,
+   "free_threshold_shots": 2500.0,
+   "shots_per_release": 0.31256249583416645,
+   "releases": 8000,
+   "excess_lower_bound": 0.0005,
+   "excess_lower_bound_shot_form": 0.0004999000266586693,
+   "statistical_term": 0.06324555320336758
+  },
+  {
+   "n": 10000,
+   "epsilon": 10.0,
+   "log_factor": 0.0003999200213269354,
+   "total_shots": 25004.999666733314,
+   "free_threshold_shots": 25000.0,
+   "shots_per_release": 3.1256249583416644,
+   "releases": 8000,
+   "excess_lower_bound": 5e-05,
+   "excess_lower_bound_shot_form": 4.9990002665866924e-05,
+   "statistical_term": 0.06324555320336758
+  },
+  {
+   "n": 100000,
+   "epsilon": 0.1,
+   "log_factor": 3.9999200021332696e-05,
+   "total_shots": 2500.049999666673,
+   "free_threshold_shots": 2500.0,
+   "shots_per_release": 0.31250624995833415,
+   "releases": 8000,
+   "excess_lower_bound": 0.0005,
+   "excess_lower_bound_shot_form": 0.0004999900002666587,
+   "statistical_term": 0.02
+  },
+  {
+   "n": 100000,
+   "epsilon": 1.0,
+   "log_factor": 3.9999200021332696e-05,
+   "total_shots": 25000.49999666673,
+   "free_threshold_shots": 25000.0,
+   "shots_per_release": 3.1250624995833416,
+   "releases": 8000,
+   "excess_lower_bound": 5e-05,
+   "excess_lower_bound_shot_form": 4.999900002666587e-05,
+   "statistical_term": 0.02
+  },
+  {
+   "n": 100000,
+   "epsilon": 10.0,
+   "log_factor": 3.9999200021332696e-05,
+   "total_shots": 250004.99996666732,
+   "free_threshold_shots": 250000.0,
+   "shots_per_release": 31.250624995833416,
+   "releases": 8000,
+   "excess_lower_bound": 5e-06,
+   "excess_lower_bound_shot_form": 4.999900002666587e-06,
+   "statistical_term": 0.02
+  }
+ ],
+ "tightness": [
+  {
+   "n": 200,
+   "shots": 10,
+   "exact": 0.19802627296179764,
+   "bound": 0.19802627296179712,
+   "ratio": 1.0000000000000027
+  },
+  {
+   "n": 200,
+   "shots": 50,
+   "exact": 0.9901313648089882,
+   "bound": 0.9901313648089857,
+   "ratio": 1.0000000000000027
+  },
+  {
+   "n": 200,
+   "shots": 100,
+   "exact": 1.9802627296179764,
+   "bound": 1.9802627296179713,
+   "ratio": 1.0000000000000027
+  },
+  {
+   "n": 200,
+   "shots": 500,
+   "exact": 9.901313648089854,
+   "bound": 9.901313648089856,
+   "ratio": 0.9999999999999998
+  },
+  {
+   "n": 200,
+   "shots": 1000,
+   "exact": 19.802627296179708,
+   "bound": 19.80262729617971,
+   "ratio": 0.9999999999999998
+  },
+  {
+   "n": 1000,
+   "shots": 10,
+   "exact": 0.0399202126953746,
+   "bound": 0.03992021269537453,
+   "ratio": 1.0000000000000018
+  },
+  {
+   "n": 1000,
+   "shots": 50,
+   "exact": 0.19960106347687656,
+   "bound": 0.19960106347687268,
+   "ratio": 1.0000000000000195
+  },
+  {
+   "n": 1000,
+   "shots": 100,
+   "exact": 0.3992021269537531,
+   "bound": 0.39920212695374535,
+   "ratio": 1.0000000000000195
+  },
+  {
+   "n": 1000,
+   "shots": 500,
+   "exact": 1.9960106347687088,
+   "bound": 1.9960106347687265,
+   "ratio": 0.9999999999999911
+  },
+  {
+   "n": 1000,
+   "shots": 1000,
+   "exact": 3.9920212695374175,
+   "bound": 3.992021269537453,
+   "ratio": 0.9999999999999911
+  }
+ ]
+}

@@ -19,6 +19,7 @@ the Lean development is in `../RequestProject/`.
 | `VERIFICATION.md` | Claim-to-proof map: every formal claim to its Lean declaration, every empirical claim to its JSON cell |
 | `SHOT_NOISE_ONLY.md` | Item 1A: the shot-budget law, the composition wall, and what a noise-free learner would require |
 | `SHADOWS_AUDIT.md` | Why the one-release shadow escape does not deliver the additive rate, and what prior art occupies it |
+| `DENSE_EPS_DELTA.md` | Item 2: the dense `(ε,δ)` open problem, the coupling scaling, the risk-normalisation crux, and a three-week sprint plan |
 
 Documents are point-in-time records, and a few of them refer to artifacts that are not part of this
 repository (for example an extended compendium kept separately). Where they disagree with

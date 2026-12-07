@@ -72,6 +72,7 @@ python3 experiments/run_all.py --quick   # smoke test
 python3 experiments/reconcile.py         # re-check every number printed in the manuscript
 python3 experiments/check_claim_map.py   # re-check every Lean name in docs/VERIFICATION.md
 python3 experiments/exp_shot_frontier.py # shot-budget frontier for the privacy analysis
+python3 experiments/exp_dense_coupling.py # dense-vs-sparse coupling scaling (item 2)
 ./scripts/check.sh                       # all three checks at once
 ```
 

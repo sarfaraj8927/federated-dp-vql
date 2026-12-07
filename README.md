@@ -1,0 +1,96 @@
+# Federated, differentially private variational quantum learning
+
+**A two-sided excess-risk theory, machine-checked in Lean 4, for training a variational quantum
+circuit collaboratively under differential privacy.**
+
+Several parties hold private data and want to train a variational quantum circuit together without
+exposing that data. The question this repository answers is: *how well does the released model
+perform on unseen data?* It gives matching upper and lower bounds in one explicitly defined
+hypothesis class, with no convexity assumption and no appeal to the structure of the training
+algorithm.
+
+For a circuit with `T` trainable gates and parameters in the cube `[−B, B]^T`, trained on `n` pooled
+records split among parties that each privatize their own block, the excess population risk on
+unseen data is
+
+```
+Õ( √(T/n) )  +  Õ( T/(εn) )
+```
+
+The statistical term scales with the number of trainable gates, not with the Hilbert-space
+dimension. The second term is the unavoidable price of ε-differential privacy, and both terms are
+matched by lower bounds.
+
+## What is proved
+
+1. **A private learner that attains the rate.** The exponential mechanism over a grid of the
+   parameter cube, with sensitivity computed exactly as `1/n`, is proved ε-DP and gives the bound
+   above with probability `1−δ`, for every parameter in the cube. An efficient output-perturbation
+   variant (noisy gradient descent) is developed alongside it.
+2. **Matching lower bounds in the same class.** Every ε-DP learner suffers at least `T/(8εn)`;
+   every learner at all suffers at least `(3/40)√(T/n)`; the privacy bound survives approximate
+   privacy as `T/(24εn)`.
+3. **Quantum-specific structure.** Measurement shot noise is an exact privacy mechanism
+   (`N·log(1+Δ/μ)`-DP) with an explicit shots/privacy/accuracy budget; barren plateaus impose
+   `n ≥ 1/(8εG)`; POVM releases, quantum channels, light cones, and readout error are handled.
+4. **A full privacy calculus**: post-processing, basic/parallel/sequential/adaptive composition,
+   Rényi DP, Gaussian and discrete Laplace mechanisms, amplification by subsampling, and
+   client-level privacy.
+
+Every theorem and definition above is formalized in Lean 4 with Mathlib, with no `sorry` and no
+extra axioms.
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| `RequestProject/` | Lean 4 + Mathlib development (~11.7k lines, 47 modules): the full theory |
+| `manuscript/` | The paper: `main.tex`, `refs.bib`, compiled `main.pdf`, pre-submission audit, submission notes |
+| `experiments/` | Dependency-free Python study of the hard family: rates, shot-noise privacy, composition, non-i.i.d. parties, ablations. Raw results in `results*.json`, generated report in `REPORT.txt` |
+| `plan/` | Experimental programme and the phased migration plan to superconducting hardware (IQM), with machine-checked sizing rules |
+| `docs/` | Long-form notes: problem statement, experiment catalogue, status, roadmap, related work, literature review, and a hardware/simulation stack assessment |
+
+## Reproducing
+
+**Lean development** (pinned to `leanprover/lean4:v4.28.0`):
+
+```bash
+lake exe cache get    # fetch prebuilt Mathlib
+lake build            # ~8k jobs; budget 16 GB RAM and a few hours on first build
+```
+
+A phone or small laptop will not build Mathlib. Use an x86 Linux machine or a cloud VM with at
+least 16 GB of RAM.
+
+**Experiments** (numpy/scipy only, no quantum SDK required):
+
+```bash
+python3 experiments/run_all.py           # full run, ~10 minutes on one core
+python3 experiments/run_all.py --quick   # smoke test
+```
+
+**Manuscript:**
+
+```bash
+cd manuscript && tectonic main.tex       # or: pdflatex + bibtex, twice
+```
+
+## Status and scope
+
+This repository is a research artifact, not a finished product. Known limitations, stated plainly:
+
+- The numerical study is a classical simulation of a small, separable hard family. It validates the
+  rates and constants; it does not demonstrate a quantum advantage.
+- The paper-scale benchmark (20 qubits, `T=40`, `n=8000`, 100 rounds) has not been run; this
+  requires a GPU and is specified in `docs/NVIDIA_STACK.md`.
+- Hardware validation is planned (`plan/experiment_plan.tex`, phases H0–H6) but has not been
+  executed. The theory does not depend on it.
+- Author, affiliation, funding, and code-release metadata in the manuscript are still placeholders.
+
+The honest framing is: a quantum-specific privacy theory with matching bounds, verified by machine
+and validated at simulation scale — not a claim of quantum advantage.
+
+## License
+
+- Code (Lean, Python): Apache License 2.0 — see `LICENSE-CODE`.
+- Manuscript and documentation: CC BY 4.0 — see `LICENSE-TEXT`.

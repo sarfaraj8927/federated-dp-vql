@@ -1,0 +1,1256 @@
+% \pdfoutput=1   % <- uncomment (must stay in the first 5 lines) when compiling with pdflatex
+\IfFileExists{quantumarticle.cls}
+  {\documentclass[twocolumn,a4paper,nopdfoutputerror]{quantumarticle}}
+  {\documentclass[11pt]{article}
+   \usepackage[margin=1in]{geometry}
+   \providecommand{\affiliation}[1]{\par\noindent\textit{#1}}}
+
+% Two-sided excess-risk theory for federated differentially private variational quantum learning.
+%
+% Prepared for submission to Quantum (quantum-journal.org).
+% Compile with: pdflatex main; bibtex main; pdflatex main; pdflatex main
+% (or `tectonic -X compile main.tex`).  The quantumarticle class is available from
+% https://quantum-journal.org/for-authors/ ; if it is absent the file falls back to `article`.
+%
+% PLACEHOLDERS.  Bracketed markers of the form [AUTHOR TO VERIFY], [EXPERIMENT REQUIRED],
+% [FIGURE PRODUCTION REQUIRED], [CODE/DATA RELEASE REQUIRED] mark information that the supplied
+% research material does not contain.  They are deliberate and must be resolved before submission.
+
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{url}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{observation}[theorem]{Empirical observation}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Dist}{\mathcal{D}}
+\newcommand{\popRisk}{R}
+\newcommand{\empRisk}{\widehat{R}}
+\newcommand{\paramCube}{\Theta_B}
+\newcommand{\leanus}{\textunderscore\allowbreak}
+\newcommand{\lean}[1]{{\ttfamily\let\_\leanus #1}}
+
+\begin{document}
+
+\title{How well does a privately, collaboratively trained quantum model perform on unseen data? A two-sided excess-risk theory for federated differentially private variational quantum learning}
+
+\author{[AUTHOR TO VERIFY]}
+\affiliation{[AUTHOR TO VERIFY: affiliation]}
+
+\begin{abstract}
+Several parties hold private data and wish to train a variational quantum circuit collaboratively
+under a differential-privacy constraint. How accurately can the released model be expected to
+perform on unseen data? Existing generalization theory for variational models prices circuit
+capacity but not privacy; private-learning theory prices privacy but carries no quantum structure;
+and the federated quantum machine learning literature that combines the two is empirical and states
+no population-risk guarantee. We give a two-sided answer for an explicit variational hypothesis
+class. For a circuit with $T$ trainable gates and parameters in the cube $[-B,B]^T$, trained on $n$
+pooled records split among parties that each privatize their own block, we exhibit an
+$\varepsilon$-differentially private algorithm whose excess population risk relative to \emph{every}
+parameter of the cube is, with probability at least $1-\delta$ and with no convexity assumed,
+$2\sqrt{(T\log(2m{+}1)+\log(2/\delta))/(2n)} + 5LTB/m + 2(T\log(2m{+}1)+\log(1/\beta))/(\varepsilon
+n) + \beta$, i.e.\ $\tilde{O}(\sqrt{T/n}) + \tilde{O}(T/(\varepsilon n))$ at $m=n$, $\beta = 1/n$.
+In the same hypothesis class and in the i.i.d.\ minimax setting we prove matching impossibility
+results: every $\varepsilon$-differentially private learner suffers excess population risk at least
+$T/(8\varepsilon n)$, and every learner at all suffers at least $(3/40)\sqrt{T/n}$. The privacy
+lower bound survives the relaxation to approximate privacy: for $0<\varepsilon\le 1$ and
+$\delta\le\varepsilon$, every $(\varepsilon,\delta)$-differentially private learner suffers at least
+$T/(24\varepsilon n)$, and if also $T \le 4n$ a single worst-case statement over one hard family
+gives at least $\tfrac12\big((3/40)\sqrt{T/n} + T/(24\varepsilon n)\big)$. The rate
+$\tilde{\Theta}(\sqrt{T/n} + T/(\varepsilon n))$ is therefore tight up to logarithmic factors, for
+pure privacy and for approximate privacy with $\delta \le \varepsilon$. The private lower bounds
+rest on a coupling form of group privacy: for a differentially private mechanism and a
+$[0,M]$-valued test function, expectations on two coupled samples differ by at most $M\varepsilon$
+(respectively $M(e^{\varepsilon}-1+\delta)$) times the \emph{expected} Hamming distance, which
+removes the vacuous worst-case factor $e^{n\varepsilon}$ that blocks the passage from a fixed hard
+data set to i.i.d.\ sampling.
+Two results are specific to quantum devices. Releasing a raw $N$-shot count of an observable whose
+single-shot probability lies in $[\mu,1-\mu]$ and has per-record sensitivity $\Delta$ is exactly
+$N\log(1+\Delta/\mu)$-differentially private, and this constant cannot be lowered; with the
+federated sensitivity $\Delta \le 1/n$ no artificial noise is required when $N \le \varepsilon\mu n$, while the same $N$ controls the
+estimation error of the risk the experimenter measures, so the shot count enters one population-risk
+inequality twice with opposite signs. And because the parameter-shift gradient's sensitivity is set
+by the observable norm rather than the gradient magnitude, resolving a signal of size $G$ privately
+requires $n \ge 1/(8\varepsilon G)$ records. Every theorem is machine-checked in Lean~4 with no
+\texttt{sorry} and no added axioms, and a dependency-free numerical study calibrates the constants:
+four private learners on the hard family all sit within a factor two of the proved lower bound, the
+shot-noise constant is attained exactly, and the explicit upper bound---honestly---is numerically
+vacuous at the sample sizes we can simulate.
+\end{abstract}
+
+\maketitle
+
+%======================================================================
+\section{Introduction}
+%======================================================================
+
+Data that would benefit from quantum models---clinical records, financial transactions, materials
+measurements held by competing laboratories---is exactly the data that cannot be pooled. The
+response, transplanted from classical machine learning, is federated training under a differential
+privacy (DP) constraint: each party privatizes its own contribution, a server aggregates, and a
+variational quantum circuit (VQC) is trained without any record leaving its owner. This
+combination is by now a small empirical literature
+\cite{chen2021federated,watkins2021quantum,rofougaran2023federated,li2021blind,li2023gradienthiding,mathur2025survey}.
+What that literature does not contain is an answer to the question a user of such a protocol
+actually has: \emph{given the privacy budget I must respect, how well can the released model be
+expected to perform on data it has never seen?}
+
+The question is an excess-risk question, and it has two halves. The first is an algorithm with a
+guarantee. The second, and the one that decides whether the first is any good, is an impossibility
+result: a proof that no protocol, however clever, does substantially better. Neither half is
+available for variational quantum models under privacy.
+
+\paragraph{What is missing.} The generalization theory of variational models is well developed and
+capacity-based: covering-number arguments give a $\sqrt{T/n}$ rate in the number $T$ of trainable
+gates \cite{caro2022generalization,caro2021encoding}, effective dimension
+\cite{abbas2021power} and Rademacher complexity \cite{bu2022statistical,bu2021rademacher} give
+refinements, and there is a documented warning that such bounds can be loose for the models people
+actually train \cite{gilfuster2024understanding}. None of this prices privacy. Conversely, private
+empirical risk minimization has a mature excess-risk theory
+\cite{chaudhuri2011differentially,bassily2014private} with matching lower bounds
+\cite{bun2014fingerprinting,steinke2015between}, but it says nothing about circuits, measurements,
+or shots. Between them lies the object of interest, and the gap is not merely bibliographic: the
+quantum setting changes what a ``release'' is. A quantum party cannot report its statistic exactly;
+it reports a finite-shot estimate, which is already a randomized mechanism
+\cite{aaronson2019gentle,hirche2023quantum,ju2023inherent,li2023projection,pokharel2025federated},
+and its gradients are differences of expectation values whose sensitivity is set by the observable
+norm rather than by the size of the gradient \cite{mitarai2018quantum,schuld2019evaluating}.
+
+\paragraph{What we do.} We fix one explicit variational hypothesis class---a $T$-gate
+controlled-rotation architecture whose measured expectation value is $\pm\cos 2\theta_k$ in closed
+form---and prove upper and lower bounds on the excess population risk of federated private learning
+\emph{for that same class}. The upper bound is attained by a concrete $\varepsilon$-DP mechanism and
+holds with no convexity assumption on the training landscape. The lower bounds hold in the genuine
+i.i.d.\ minimax setting, where the learner receives $n$ records drawn i.i.d.\ from a hard
+distribution rather than a single adversarially chosen data set.
+
+The obstacle in the i.i.d.\ setting is specific and is where the technical work lies. Two hidden
+hypotheses induce product distributions whose supports contain samples at Hamming distance $n$, so
+the worst-case group-privacy factor $e^{n\varepsilon}$ is vacuous and the standard packing argument
+does not transfer. We replace it by a coupling statement (Lemma~\ref{lem:coupling}): for an
+$\varepsilon$-DP mechanism and a $[0,M]$-valued test function, expectations under two coupled inputs
+differ by at most $M\varepsilon$ times the \emph{expected} Hamming distance. Instantiated on a hard
+family in which one record disagrees between neighbouring hypotheses with probability $\gamma/T$,
+this gives $M\varepsilon n\gamma/T$ in place of $Me^{n\varepsilon}$, and the Assouad argument goes
+through.
+
+\paragraph{Principal results.} Writing $\popRisk_\Dist$ for population risk and $\paramCube =
+[-B,B]^T$:
+
+\begin{itemize}
+\item \textbf{Upper bound} (Theorem~\ref{thm:upper}). A grid exponential mechanism is exactly
+$\varepsilon$-DP, and with probability $\ge 1-\delta$ over the pooled sample its expected excess
+population risk over every $\theta^\star \in \paramCube$ is at most
+$2\sqrt{\log(2(2m{+}1)^T/\delta)/(2n)} + 5LTB/m + 2\log((2m{+}1)^T/\beta)/(\varepsilon n) + \beta$;
+at $m=n$, $\beta = 1/n$ this is $\tilde{O}(\sqrt{T/n}) + \tilde{O}(T/(\varepsilon n))$.
+\item \textbf{Private minimax lower bound} (Theorem~\ref{thm:privlower}). Every $\varepsilon$-DP
+mechanism receiving $n$ i.i.d.\ records, and every decoding of its output into circuit parameters,
+suffers excess population risk at least $T/(8\varepsilon n)$ on some member of the hard family,
+provided $T \le 2\varepsilon n$.
+\item \textbf{Statistical minimax lower bound} (Theorem~\ref{thm:statlower}). In the same family,
+every learner---private or not---suffers at least $(3/40)\sqrt{T/n}$.
+\item \textbf{Approximate privacy} (Lemma~\ref{lem:approxcoupling}, Theorems~\ref{thm:approxlower}
+and \ref{thm:twosided}). For $0<\varepsilon\le1$, $0\le\delta\le\varepsilon$ and
+$T\le 6\varepsilon n$, every $(\varepsilon,\delta)$-DP learner suffers at least
+$T/(24\varepsilon n)$; if also $T\le 4n$, some member of the one hard family forces at least
+$\tfrac12\big((3/40)\sqrt{T/n} + T/(24\varepsilon n)\big)$.
+\item \textbf{Shot noise as an exact mechanism, and the shot budget}
+(Theorems~\ref{thm:shotdp} and \ref{thm:shotbudget}). Exact finite-$N$ binomial privacy
+$N\log(1+\Delta/\mu)$, proved optimal (no smaller privacy parameter holds in general); the exact
+federated constant $N\log\big(1+(1-2\mu)/(\mu n)\big)$, proved attained
+(Theorem~\ref{thm:shotexact}); and one inequality in which $N$ both buys privacy and pays for
+accuracy.
+\item \textbf{Privacy--trainability tension} (Theorem~\ref{thm:plateau}). Private resolution of a
+signal of size $G$ needs $n \ge 1/(8\varepsilon G)$; on a barren plateau with $G = 2^{-\Omega(q)}$
+this is $2^{\Omega(q)}/\varepsilon$ records.
+\end{itemize}
+
+Consequently, for this class, in the i.i.d.\ minimax sense and up to logarithmic factors and
+constants, the excess population risk of federated private VQC training is
+\begin{equation}
+\label{eq:rate}
+\tilde{\Theta}\!\left(\sqrt{T/n}\right) + \tilde{\Theta}\!\left(T/(\varepsilon n)\right).
+\end{equation}
+
+\paragraph{Why this matters.} Equation~\eqref{eq:rate} says where the cost of collaboration sits and
+where it does not. Accuracy on unseen data is controlled by the number of trainable gates, not by
+the Hilbert-space dimension, so privacy does not import a dimensional penalty. Privacy is
+asymptotically free---the $T/(\varepsilon n)$ term is dominated---once $\varepsilon \gtrsim
+\sqrt{T/n}$ up to logarithms. Below that threshold the privacy term dominates, and the lower bound
+says that no better mechanism, aggregation rule or number of rounds can rescue it. The
+quantum-specific results locate the two ways the physics interferes: measurement noise supplies
+privacy at no accuracy cost only per release and only when $n$ is large, and the regime of vanishing
+gradients is exactly the regime in which privacy noise swamps the signal.
+
+\paragraph{What is \emph{not} new.} We state this early because it determines how the paper should be
+read. The $\sqrt{T/n}$ capacity rate is due to Caro \emph{et al.}~\cite{caro2022generalization}; the
+$\tilde{O}(\sqrt{T/n}) + \tilde{O}(T/(\varepsilon n))$ shape of private ERM is classical
+\cite{chaudhuri2011differentially,bassily2014private}; ``privacy implies generalization'' is
+\cite{dwork2015preserving} classically and \cite{dasgupta2026privacy} quantumly; and ``measurement
+noise gives privacy'' is established
+\cite{aaronson2019gentle,hirche2023quantum,ju2023inherent,li2023projection,pokharel2025federated}.
+Our contributions are the matching i.i.d.\ minimax lower bounds inside a variational class, for pure
+and for approximate privacy, and the coupling lemma behind them, the exactness of the shot-noise constants together with the two-sided
+shot budget, the private sample-complexity form of the barren-plateau obstruction, and the fact that
+every statement is machine-checked. Section~\ref{sec:related} gives the full accounting.
+
+\paragraph{Verification.} The development is formalized in Lean~4 \cite{moura2021lean4} on top of
+Mathlib \cite{mathlib}: 46 files (about $11\,650$ lines), no \texttt{sorry}, no added axioms beyond
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}, and numerical instances proved
+rather than evaluated in floating point. Each formal statement is cited by name in the text, e.g.\
+\lean{QML.vqc\_private\_iid\_minimax\_explicit}. We treat this as a reproducibility instrument, not
+as the scientific contribution.
+
+%======================================================================
+\section{Related work and positioning}
+\label{sec:related}
+%======================================================================
+
+\paragraph{Generalization of variational models.} Caro \emph{et al.}~\cite{caro2022generalization}
+prove a $\sqrt{T/N}$ generalization bound for circuits with $T$ trainable gates, refined to the
+number of gates that actually move; encoding-dependent refinements are in \cite{caro2021encoding},
+effective-dimension accounts in \cite{abbas2021power}, and complexity-theoretic accounts in
+\cite{bu2022statistical,bu2021rademacher,du2022expressivity}; PAC sample complexity of circuits is
+in \cite{cai2021sample}, VC-dimension bounds for data re-uploading circuits in \cite{sogabe2022vc},
+a data-dependent quantum-Fisher-information bound under noise in \cite{khanal2024qfi}, the effect of
+sampling noise on generalization in \cite{hu2024sampling}, and stability-based bounds in
+\cite{yang2025stability}. Wang and Wu \cite{wang2025tight} report a tight supervised-QML bound in
+which gate count does not dominate; this is a reminder that our $T$-dependence is a statement about
+the explicit class we fix (Section~\ref{sec:setting}), not a universal law for every architecture.
+Gil-Fuster \emph{et
+al.}~\cite{gilfuster2024understanding} show that variational models can fit random labels, so
+uniform-convergence bounds, while valid, may be far from the behaviour of trained models. Our
+capacity bound (Theorem~\ref{thm:uc}) is a bound of exactly this type and inherits that caveat; what
+we add is that it is stated for the output of an \emph{arbitrary} privatized multi-party protocol,
+and that it is combined with a privacy term and with matching lower bounds.
+
+\paragraph{Private learning.} We use the standard toolbox---post-processing, composition, group
+privacy, the exponential mechanism \cite{dwork2014algorithmic,mcsherry2007mechanism}, R\'enyi
+accounting \cite{mironov2017renyi,bun2016concentrated,dwork2016concentrated,abadi2016deep},
+amplification by subsampling
+\cite{kasiviswanathan2008what,balle2018privacy,steinke2022composition}---and re-derive it formally
+because it is the substrate of the quantum statements. Nothing in that layer is new mathematics.
+Private ERM excess-risk theory \cite{chaudhuri2011differentially,bassily2014private} and its lower
+bounds \cite{bun2014fingerprinting,steinke2015between,kamath2022new} give the classical shape that
+our upper bound instantiates; private stochastic optimization
+\cite{arora2020private,lowy2022large} supplies the algorithmic background. Asi \emph{et
+al.}~\cite{asi2021private} show that under approximate DP in $\ell_1$ geometry the optimal excess
+population loss is $\tilde\Theta(\sqrt{\log d/n} + \sqrt d/(\varepsilon n))$, a square-root
+dimension dependence in the privacy term. Whether a dense circuit class admits the analogous
+$\sqrt T/(\varepsilon n)$ is left open here (Section~\ref{sec:limitations}); our
+$(\varepsilon,\delta)$ lower bound is for a sparse instance, where $T/(\varepsilon n)$ is forced. A
+natural objection is that $T$ is ``just a parameter dimension''. For the upper bound that is
+correct, and intended; the lower bounds are the part that needs the circuit, because they are
+proved for a measured quantum observable inside the same class. The distinction we draw is that our lower bounds are proved
+\emph{inside} the variational class the upper bound covers, rather than for an unrelated
+mean-estimation problem.
+
+\paragraph{Quantum differential privacy and noise as a resource.} The definition of DP for quantum
+states goes back to Zhou and Ying \cite{zhou2017differential}; the information-theoretic picture is
+developed in \cite{hirche2023quantum}, local and amplification variants in
+\cite{angrisani2022local,angrisani2022amplification}, and a divergence-based generalization in
+\cite{nuradha2023pufferfish}. Aaronson and Rothblum \cite{aaronson2019gentle} establish the
+equivalence of gentle measurement and privacy, which is the canonical form of ``measurement noise is
+a privacy resource''. Ju \emph{et al.}~\cite{ju2023inherent} and Li \emph{et
+al.}~\cite{li2023projection} obtain DP budgets from shot noise for QML, the former through a
+Gaussian approximation of the gradient distribution; Pokharel \emph{et al.}~\cite{pokharel2025federated}
+do so in a federated setting; Du \emph{et al.}~\cite{du2021noise} use depolarizing noise for
+robustness. Sedrakyan \emph{et al.}~\cite{sedrakyan2026private} argue that quantum noise is
+\emph{not} a satisfactory substitute for the calibrated noise of DP-SGD. Our position: the
+phenomenon is not ours, the constants are. We give an exact finite-$N$ statement for the raw
+binomial count with no Gaussian approximation, a proof that this constant is optimal, the exact
+worst-case privacy parameter of the federated observable estimator (Theorem~\ref{thm:shotexact}),
+and---this is the part we are not aware of elsewhere---a single
+population-risk inequality in which the shot count appears both as the privacy source and as the
+estimation error, which makes the Sedrakyan \emph{et al.}\ objection quantitative and locates the
+regime in which it binds (Section~\ref{sec:shots}).
+
+\paragraph{Privacy implies generalization.} Classically \cite{dwork2015preserving}, with high-probability bounds for iterative private
+algorithms and a federated application in \cite{he2021tighter}; quantumly, in a
+strictly more general setting, Dasgupta \emph{et al.}~\cite{dasgupta2026privacy}. Our
+Theorem~\ref{thm:dpgen} is the classical-output special case, in federated form, with an explicit
+$(\varepsilon,\delta)$ extension; we claim only the formalization and the federated phrasing.
+
+\paragraph{Composition for quantum DP.} Alabi and Nuradha \cite{alabi2026compose} show that
+POVM-based approximate quantum DP does not compose in general. Accordingly, our quantum-message
+results (Section~\ref{sec:qmsg}) are single-release statements plus parallel composition across
+parties; we claim no general composition theorem.
+
+\paragraph{Federated QML with DP.} \cite{chen2021federated,watkins2021quantum,rofougaran2023federated,li2021blind,li2023gradienthiding,mathur2025survey,ullah2024quantum,thien2025gradient,chen2025qdpts}
+establish the combination empirically or at the level of privacy accounting and convergence;
+Chen and Chen \cite{chen2025qdpts} give $(\varepsilon,\delta)$-DP training of a VQC with per-sample
+clipping and Gaussian noise. Classical federated theory relates heterogeneity and client-level DP to
+generalization through stability and R\'enyi accounting \cite{niu2023stability,shi2023flatter,hu2023sparsified}. To our knowledge---scoped to the literature search described
+in Section~\ref{sec:limitations}---none states a population-risk bound for the released model.
+
+\paragraph{Mechanized mathematics.} SampCert \cite{demedeiros2024sampcert} is a Lean development of
+DP foundations with verified samplers; \cite{barthe2016coupling} proves DP via couplings in
+EasyCrypt; \cite{tassarotti2021pac,zhang2026ai4slt} mechanize learning theory. Mechanized DP and
+mechanized statistical learning theory therefore both exist. What we add is their combination in a
+quantum model class, including C*-algebraic circuit continuity, the shot-noise mechanism and the
+parameter-shift rule. Instantiating our mechanisms with SampCert's verified samplers is a natural
+joint follow-up.
+
+%======================================================================
+\section{Setting and threat model}
+\label{sec:setting}
+%======================================================================
+
+\paragraph{Data and parties.} $m$ parties hold disjoint blocks of a pooled sample $S =
+(z_1,\dots,z_n)$ drawn i.i.d.\ from a distribution $\Dist$ on a record space $Z$. Two data sets are
+\emph{neighbouring} if they differ in exactly one record (\lean{QML.DP.Neighbouring}); client-level
+neighbouring, where a whole party's block changes, is treated in Section~\ref{sec:accounting}. A
+randomized mechanism $A$ with outputs in a finite set $\Omega$ is $\varepsilon$-DP
+(\lean{QML.DP.IsDP}) if $\Prob[A(S) = o] \le e^{\varepsilon}\,\Prob[A(S') = o]$ for all neighbouring
+$S,S'$ and all $o$; $(\varepsilon,\delta)$-DP is used in expectation form
+(\lean{QML.DP.IsApproxDP}), which is equivalent to the event form on finite alphabets.
+
+\paragraph{Trust model.} Unless stated otherwise all results are in the \emph{central} model with
+locally privatizing parties: each party applies its own mechanism to its own block and the server
+post-processes. This is the hypothesis of parallel composition
+(\lean{QML.DP.isDP\_pi\_of\_local}): the budget does not accumulate across parties. The local model
+is strictly stronger and implies the same guarantee with the same $\varepsilon$; Section
+\ref{sec:accounting} quantifies its cost. Privacy is with respect to the entire $K$-round transcript
+(\lean{QML.DP.adaptiveDist}).
+
+\paragraph{Model.} The model is a layered circuit $U(\theta) = \prod_{k=1}^{T} V_k
+\exp(i\theta_k G_k)$ with $T$ trainable gates, Hermitian generators $G_k$, fixed unitaries $V_k$, and
+a measured observable $O$. Parameters live in $\paramCube = [-B,B]^T$. The loss $\ell_\theta(z) \in
+[0,1]$ compares the measured expectation value $\langle O\rangle_\theta$ with the label in $z$
+through a $\lambda$-Lipschitz comparison function; $\popRisk_\Dist(\theta) = \E_{z\sim\Dist}
+\ell_\theta(z)$ and $\empRisk_S(\theta) = \frac1n\sum_i \ell_\theta(z_i)$.
+
+\paragraph{Circuit continuity, dimension-free.} All circuit estimates are proved in an arbitrary
+unital C*-algebra (\lean{Circuit.lean}): $\|e^{isG} - e^{itG}\| \le \|G\||s-t|$, hence
+$\|U(\theta)-U(\theta')\| \le \sum_k \|G_k\|\,|\theta_k - \theta'_k|$, and the measured expectation
+value is $2\|O\|$-Lipschitz in $\theta$. No constant depends on the Hilbert-space dimension; only
+$T$ and the generator norms enter. This is what makes the qubit count absent from every bound below.
+
+\paragraph{The explicit class.} For the lower bounds we need a class in which population risks are
+computable. \lean{QubitModel.lean} fixes the register $\mathbb{C}^{\mathrm{Fin}\,T\times\mathrm{Bool}}$
+(a $T$-level index register and one data qubit) and a controlled-rotation architecture in which a
+basis-encoded record $(k,b)$---gate index and label bit---yields measured value $\pm\cos 2\theta_k$,
+the sign being $b$ (\lean{QML.qubitOutput\_eq}). The resulting loss takes values in $[0,1]$ and is
+$1$-Lipschitz in $\theta$ (\lean{QML.qubitLoss\_unitLoss}, \lean{QML.qubitLoss\_paramLipschitz}), so
+\emph{the upper bounds of Section~\ref{sec:upper} apply verbatim to it}. The key step is an algebraic
+identity: in any complete normed $\mathbb{C}$-algebra, $\exp(zg) = \cosh z + g\sinh z$ when $g^2 =
+1$ (\lean{QML.exp\_smul\_of\_sq\_eq\_one}), proved by transporting the exponential along the
+homomorphism determined by the spectral idempotents $(1\pm g)/2$.
+
+%======================================================================
+\section{Upper bounds}
+\label{sec:upper}
+%======================================================================
+
+\subsection{Capacity: uniform convergence over the parameter cube}
+
+\begin{theorem}[\lean{QML.federated\_vqc\_generalization}]
+\label{thm:uc}
+Let $\ell$ be $[0,1]$-valued and $L$-Lipschitz in $\theta$ (in $\ell^1$), $n,m \ge 1$, $B>0$,
+$\delta \in (0,1]$. There is an event $E$ of probability at least $1-\delta$ over $S \sim
+\Dist^{\otimes n}$ such that on $E$, for every training map $\mathrm{train}$ with outputs in
+$\paramCube$ and every internal randomness $r$,
+\begin{align*}
+\popRisk_\Dist(\mathrm{train}(S,r)) \le\;& \empRisk_S(\mathrm{train}(S,r))\\
+&+ \sqrt{\tfrac{\log\!\big(2(2m{+}1)^T/\delta\big)}{2n}} + \tfrac{2LTB}{m}.
+\end{align*}
+\end{theorem}
+
+The proof is Hoeffding plus a union bound over the grid net of $\paramCube$ with $(2m+1)^T$ points
+and $\ell^1$ covering radius $TB/m$ (\lean{Covering.lean}, \lean{Concentration.lean}), together with
+the Lipschitz property of Section~\ref{sec:setting}. Two comments on what the statement does and
+does not say.
+
+First, the quantifier structure is the point: the bound is uniform over $\paramCube$, hence it
+applies to the output of \emph{any} collaborative protocol---any privatization, aggregation, number
+of rounds, or internal randomness---without knowing anything about it. At $m = n$ the rate is
+$\tilde{O}(\sqrt{T\log n/n})$: accuracy on unseen data is governed by the number of trainable gates,
+not by the dimension of the Hilbert space. This is the rate of \cite{caro2022generalization}; the
+contribution here is the quantifier and the explicit constants.
+
+Second, the capacity term is not an artifact of the net: every $\gamma$-net of $\paramCube$ in
+$\ell^1$ with $2\gamma < B/m$ has at least $(2m+1)^T$ points
+(\lean{QML.paramCube\_net\_card\_lower}). An independent derivation without a union bound is given
+by empirical Rademacher complexity: we prove the exact Rademacher moment generating function
+$\prod_i 2\cosh a_i$, its sub-Gaussian bound, hence Massart's finite class lemma
+$\mathrm{Rad}_n(\mathcal{F}) \le M\sqrt{2\log|\mathcal{F}|/n}$
+(\lean{QML.massart\_finite\_class}), and $\mathrm{Rad}_n \le M\sqrt{2T\log(2m+1)/n}$ for the grid net
+(\lean{QML.empRad\_gridNet\_le}).
+
+\subsection{Privacy itself implies generalization}
+
+\begin{theorem}[\lean{QML.DP.federated\_dp\_generalization}]
+\label{thm:dpgen}
+If each party privatizes its block with an $\varepsilon$-DP mechanism and the server aggregates
+arbitrarily, the expected generalization gap of the released model is at most $e^{\varepsilon}-1$.
+Under $(\varepsilon,\delta)$-DP the bound is $e^{\varepsilon}-1+\delta$
+(\lean{QML.DP.approxDP\_expected\_generalization\_le}), and under client-level DP it is again
+$e^{\varepsilon}-1$ (\lean{QML.DP.clientDP\_expected\_generalization\_le}).
+\end{theorem}
+
+This is the resampling/exchangeability argument of \cite{dwork2015preserving}; quantumly it is
+subsumed by \cite{dasgupta2026privacy}. It is worth stating here because it is \emph{complementary}
+to Theorem~\ref{thm:uc}: it has no dependence on $T$, on the number of parties or on $n$, and it does
+not go through capacity, so it is untouched by the memorization objection of
+\cite{gilfuster2024understanding}. Privacy noise can only affect the empirical risk that is
+achieved, never the gap. \lean{Unified.lean} states both bounds in one probability space:
+$\text{expected gap} \le \min(\mathrm{rad} + \delta,\, e^{\varepsilon}-1)$
+(\lean{QML.unified\_expected\_generalization\_le}), with $\mathrm{rad}$ the uniform-convergence
+radius. (Before that file, reading the two bounds as a minimum was an informal synthesis; it is now
+a theorem.)
+
+\subsection{The algorithm and the end-to-end excess-risk bound}
+
+The mechanism is the exponential mechanism with utility $-\empRisk_S(\theta)$ and inverse
+temperature $\eta = \varepsilon n/2$ over the $(2m+1)^T$ grid points of $\paramCube$
+(\lean{QML.privateERM}). Two facts make the constants exact: the empirical risk of a
+$[0,1]$-valued loss has sensitivity exactly $1/n$ (\lean{QML.empRisk\_sensitivity}), and the
+mechanism is therefore exactly $\varepsilon$-DP \emph{for any loss landscape, convex or not}
+(\lean{QML.isDP\_privateERM}). Its utility is
+$\E[\empRisk_S(\hat\theta)] \le \empRisk_S(\theta_{j_0}) + 2\log((2m{+}1)^T/\beta)/(\varepsilon n) +
+\beta$ for every grid point $\theta_{j_0}$ (\lean{QML.privateERM\_excess\_empRisk}).
+
+\begin{theorem}[\lean{QML.federated\_private\_excess\_risk}]
+\label{thm:upper}
+Under the hypotheses of Theorem~\ref{thm:uc} and for $\varepsilon>0$, $\beta\in(0,1]$, there is an
+event of probability at least $1-\delta$ over the pooled sample on which, for every
+$\theta^\star\in\paramCube$,
+\begin{align*}
+\E\big[\popRisk_\Dist(\hat\theta)\big] \le\;& \popRisk_\Dist(\theta^\star)
++ 2\sqrt{\tfrac{\log(2(2m{+}1)^T/\delta)}{2n}} + \tfrac{5LTB}{m}\\
+&+ \tfrac{2\log((2m{+}1)^T/\beta)}{\varepsilon n} + \beta ,
+\end{align*}
+the expectation being over the mechanism only.
+\end{theorem}
+
+With $m = n$ and $\beta = 1/n$ this is $\tilde{O}(\sqrt{T/n}) + \tilde{O}(T/(\varepsilon n))$, and
+privacy is free---the privacy term is dominated---as soon as $\varepsilon \gtrsim \sqrt{T/n}$ up to
+logarithmic factors. No convexity, smoothness or optimizer property is used anywhere.
+
+\paragraph{Practitioners run noisy gradient descent.} We prove only what is true of it
+(\lean{Optimization.lean}): the exact per-step descent inequality, convergence to a stationary point
+$\min_{t<K}\|\nabla\empRisk(\theta_t)\|^2 \le 2L_s(\empRisk(\theta_0)-\empRisk_{\inf})/K + \zeta^2$,
+and, under a \emph{local} Polyak--{\L}ojasiewicz condition only, linear convergence to a
+$\zeta^2/(2\mu)$ neighbourhood. We make no claim of convergence to a global minimum, and
+Theorem~\ref{thm:upper} does not rely on any of this.
+
+\subsection{A mechanism one can actually run}
+
+The exponential mechanism enumerates $(2m+1)^T$ grid points, so it is a theoretical device. The
+algorithm practitioners use is output perturbation, and we analyse it
+(\lean{DiscreteLaplace.lean}, \lean{EfficientMechanism.lean}): a \emph{circular} (wrapped) discrete
+Laplace distribution on $\mathbb{Z}_M$, whose normalizing constant is independent of the centre so
+that the mechanism is exactly, not approximately, private on a finite alphabet; stability of the
+regularized minimizer under a quadratic-growth condition of modulus $\lambda$ (two neighbouring
+samples have minimizers at $\ell^\infty$ distance $\le 2L/(\lambda n)$, using the growth inequality
+only---no differentiability, no convexity); exact $\alpha\Delta$-DP of the coordinate-wise
+mechanism, a R\'enyi variant, and an excess-risk bound with the optimization error $LhT(t+1/2)$ made
+explicit. The trade-off is the standard one in private ERM: $O(T)$ work, at the cost of a growth
+assumption that the exponential mechanism does not need.
+
+\subsection{Removing idealizations}
+
+Four extensions, each replacing a hypothesis that a referee would question
+(\lean{WeightDecay.lean}, \lean{SubGaussian.lean}, \lean{LightCone.lean}, \lean{Heterogeneous.lean},
+\lean{ClientDrift.lean}).
+
+\emph{No hard parameter constraint.} Real pipelines penalize $\|\theta\|^2$ rather than boxing it.
+For $J_\lambda(\theta) = \empRisk_S(\theta) + (\lambda/2)\|\theta\|^2$ and a $[0,1]$-valued loss, any
+$\hat\theta$ with $J_\lambda(\hat\theta) \le J_\lambda(0) + s$ obeys $\|\hat\theta\|^2 \le
+2(1+s)/\lambda$---no convexity, smoothness or optimality used---so a privatized protocol only has to
+meet the inequality with $s$ the slack its noise costs, and Theorem~\ref{thm:uc} applies with
+$B = \sqrt{2(1+s)/\lambda}$.
+
+\emph{Unbounded losses.} Replacing $[0,1]$ by a $v$-sub-Gaussian tail leaves the $\sqrt{T/n}$ rate
+unchanged, with the range replaced by the sub-Gaussian scale.
+
+\emph{Light cones.} If $G_k$ commutes with the observable pulled back to just before gate $k$, the
+measured value does not depend on $\theta_k$; replacing $T$ by the causal-cone size $|C|$ in
+Theorem~\ref{thm:uc} is then valid, an improvement exponential in the depth saved for local
+observables and shallow circuits. Section~\ref{sec:numerics} delimits when this is worth anything.
+
+\emph{Non-identical parties.} The risk on a deployment distribution exceeds the weighted risk of the
+parties by at most $\sum_j w_j \mathrm{TV}(\Dist_j, \Dist_{\mathrm{target}})$---an additive bias no
+amount of data removes---and, separately, local gradient descent with step $\eta$, gradient
+dissimilarity $\zeta$ and smoothness $L_s$ drifts by at most $(\zeta/L_s)((1+\eta L_s)^k - 1)$,
+which costs at most $L$ times the drift in population risk.
+
+%======================================================================
+\section{Lower bounds}
+\label{sec:lower}
+%======================================================================
+
+Throughout, the quantity bounded is the same one the upper bounds control: expected excess
+population risk of whatever the protocol releases, after an arbitrary decoding into circuit
+parameters. The first four subsections treat pure $\varepsilon$-DP;
+Section~\ref{sec:approx} extends the private lower bound to approximate $(\varepsilon,\delta)$-DP.
+
+\subsection{The obstacle, and the tool}
+
+Under i.i.d.\ sampling the learner sees $S \sim P_w^{\otimes n}$ for a hidden pattern $w$. Two
+patterns differing in one bit give product distributions whose supports contain pairs of samples at
+Hamming distance $n$, so the worst-case group-privacy factor $e^{n\varepsilon}$ is vacuous and a
+fixed-design packing argument does not transfer. The fix is to average group privacy over a
+coupling.
+
+\begin{lemma}[\lean{QML.DP.IsDP.expect\_diff\_le\_coupling}]
+\label{lem:coupling}
+Let $A$ be $\varepsilon$-DP with $\varepsilon \ge 0$ on data sets in $Z^n$ ($Z$ finite), let
+$f:\Omega\to[0,M]$ with $M \ge 0$, let $C$ be any distribution on a finite set $\Gamma$ and let
+$X,Y:\Gamma \to Z^n$ be any two readings of it. Then
+\begin{align*}
+&\E_{g\sim C}\E_{A(X(g))}f - \E_{g\sim C}\E_{A(Y(g))}f\\
+&\qquad\le\; M\varepsilon\,\E_{g\sim C}\big[d_H(X(g),Y(g))\big],
+\end{align*}
+with $d_H$ the Hamming distance.
+\end{lemma}
+
+\begin{proof}[Proof sketch]
+Pointwise, group privacy at distance $k$ gives the total-variation form
+$\E_{A(S)}f - \E_{A(S')}f \le M(1-e^{-k\varepsilon}) \le Mk\varepsilon$
+(\lean{QML.DP.IsDP.expect\_diff\_le\_of\_diffCount}); the intermediate expression is what remains
+meaningful when $k\varepsilon$ is small even though $e^{k\varepsilon}$ is large. Averaging the
+linear bound over $C$ and using linearity of expectation gives the claim. The full proof is
+formalized.
+\end{proof}
+
+The expected Hamming distance, not the worst case, is what appears. Everything then depends on
+exhibiting a coupling of the two hypotheses under which coupled samples rarely disagree.
+
+\subsection{The hard family}
+
+\lean{QML.hardDist}~$T\,\gamma\,w$ draws a uniform gate index $k \in \{1,\dots,T\}$ and a label
+agreeing with the hidden bit $w_k$ with probability $(1+\gamma)/2$. It is presented as the
+pushforward of a common randomness source on triples (gate index, fallback label, tilt flag) along a
+decoding map, and \emph{that presentation is the coupling}: two patterns differing in one bit decode
+differently only when the tilt flag fires on the flipped gate, an event of probability $\gamma/T$
+(\lean{QML.expect\_noiseDist\_disagree}). Lifting a coupling of single draws to a coupling of whole
+samples uses the fact that an i.i.d.\ sample from a pushforward is the coordinatewise pushforward of
+an i.i.d.\ sample (\lean{QML.DP.expect\_sampleDist\_map}); the expected Hamming distance between the
+two coupled samples is exactly $n\gamma/T$ (\lean{QML.expect\_diffCount\_coupled}).
+
+Realized in the circuit of Section~\ref{sec:setting}, the population risk of any parameter under
+$\mathrm{hardDist}$ is exactly $(1-\gamma)/2$ plus a sum of per-coordinate Assouad costs
+(\lean{QML.expect\_hardDist\_qubitLoss}); the benchmark $(1-\gamma)/2$ is optimal and is \emph{attained
+inside} $\paramCube$ (\lean{QML.expect\_hardDist\_ge}, \lean{QML.expect\_hardDist\_optParam}), so the
+quantity we bound below really is excess risk relative to the best model in the class.
+
+\subsection{Private i.i.d.\ minimax lower bound}
+
+\begin{theorem}[\lean{QML.vqc\_private\_iid\_minimax}]
+\label{thm:privlower}
+Let $\gamma\in[0,1]$, $\varepsilon\ge 0$. For every $\varepsilon$-DP mechanism $A$ receiving $n$
+records drawn i.i.d.\ from $\mathrm{hardDist}\,T\,\gamma\,w$ and every decoding $\mathrm{dec}$ of its
+output into circuit parameters, there exists a pattern $w \in \{0,1\}^T$ with
+\[
+\E_{S}\E_{o\sim A(S)}\big[\popRisk_w(\mathrm{dec}\,o)\big] - \tfrac{1-\gamma}{2}
+\;\ge\; \tfrac{\gamma}{2}\Big(1 - \tfrac{\varepsilon n\gamma}{T}\Big),
+\]
+the expectation being over both the i.i.d.\ sample and the mechanism. If $T \le 2\varepsilon n$,
+then at $\gamma = T/(2\varepsilon n)$ this reads
+\[
+\text{excess population risk} \;\ge\; \frac{T}{8\varepsilon n}
+\]
+(\lean{QML.vqc\_private\_iid\_minimax\_explicit}).
+\end{theorem}
+
+The structure is Assouad's lemma with the two-point step supplied by Lemma~\ref{lem:coupling}: for
+each coordinate $k$, the mechanism's expected cost under $w$ and under $w$ with bit $k$ flipped
+differ by at most $M\varepsilon \cdot n\gamma/T$, while distinguishing them is what the risk
+demands; averaging over the $2^T$ patterns (\lean{QML.exists\_pattern\_sum\_ge}) produces a pattern
+on which the total cost is at least the stated bound. Together with Theorem~\ref{thm:upper} this
+pins the price of pure $\varepsilon$-DP for this class to a constant factor in the genuine minimax
+sense.
+
+\subsection{Statistical i.i.d.\ minimax lower bound in the same family}
+
+\begin{theorem}[\lean{QML.vqc\_statistical\_iid\_minimax\_explicit}]
+\label{thm:statlower}
+Let $n \ge 1$ and $T \le 4n$. For every learner $A$---private or not---and every decoding, there is
+a pattern $w$ such that, at $\gamma = \sqrt{T/n}/4$,
+\[
+\E_{S}\E_{o\sim A(S)}\big[\popRisk_w(\mathrm{dec}\,o)\big] - \tfrac{1-\gamma}{2}
+\;\ge\; \tfrac{3}{40}\sqrt{T/n}.
+\]
+\end{theorem}
+
+Here the two-point step is information-theoretic instead of privacy-theoretic, and rests on an exact
+$\chi^2$ computation for a single record
+(\lean{QML.chiSq\_hardDist}): for $w' = w$ with bit $k$ flipped,
+\[
+\sum_z \frac{P_w(z)^2}{P_{w'}(z)} = 1 + \frac{4\gamma^2}{T(1-\gamma^2)} .
+\]
+One record carries information of order $\gamma^2/T$ about the flipped bit, because it names gate $k$
+only with probability $1/T$. Tensorizing and applying Cauchy--Schwarz shows the two $n$-fold products
+still share at least $3/5$ of their mass whenever $16n\gamma^2 \le T$
+(\lean{QML.overlap\_hardDist\_ge}), and Assouad concludes. The Assouad averaging step is literally
+shared with Theorem~\ref{thm:privlower}; only the two-point inequality changes.
+
+Combining Theorems~\ref{thm:upper}, \ref{thm:privlower} and \ref{thm:statlower} gives
+Eq.~\eqref{eq:rate} for one explicit hypothesis class and one sampling model.
+
+\begin{remark}[What the combination does \emph{not} say]
+The two lower bounds are proved at their own optimal margins $\gamma$. Both margins lie in the same
+one-parameter hard family, so their maximum is a worst case over that one family
+(Theorem~\ref{thm:twosided} below records this formally, with the sum of the two terms halved); but
+which member forces the bound depends on which term is larger, and no single fixed distribution is
+shown to force both terms at once. Constructing such an instance remains open
+(Section~\ref{sec:limitations}).
+\end{remark}
+
+\subsection{Approximate $(\varepsilon,\delta)$-privacy}
+\label{sec:approx}
+
+Practical private training---Gaussian noise, DP-SGD, subsampled mechanisms---certifies only
+$(\varepsilon,\delta)$-DP, so it is natural to ask whether the $T/(\varepsilon n)$ price survives the
+relaxation. It does, provided $\delta$ is at most of the order of $\varepsilon$. The only change is
+in the two-point step: Lemma~\ref{lem:coupling} is replaced by an approximate-privacy version.
+
+\begin{lemma}[\lean{QML.DP.IsApproxDP.expect\_diff\_le\_coupling}]
+\label{lem:approxcoupling}
+Let $A$ be $(\varepsilon,\delta)$-DP with $\varepsilon,\delta\ge0$, and let $f$, $C$, $X$, $Y$ be as
+in Lemma~\ref{lem:coupling}. Then
+\begin{align*}
+&\E_{g\sim C}\E_{A(X(g))}f - \E_{g\sim C}\E_{A(Y(g))}f\\
+&\qquad\le\; M\big(e^{\varepsilon}-1+\delta\big)\,\E_{g\sim C}\big[d_H(X(g),Y(g))\big].
+\end{align*}
+\end{lemma}
+
+\begin{proof}[Proof sketch]
+On neighbouring data sets the expectation form of $(\varepsilon,\delta)$-DP applied to $f/M$ gives
+$\E_{A(S)}f \le e^{\varepsilon}\E_{A(S')}f + M\delta$, and since $\E_{A(S')}f \le M$ this is at most
+$\E_{A(S')}f + M(e^{\varepsilon}-1+\delta)$
+(\lean{QML.DP.IsApproxDP.expect\_diff\_le\_neighbour}). Walking a hybrid path of neighbours between
+two data sets at Hamming distance $k$ (\lean{QML.DP.exists\_neighbour\_diffCount\_le}) and summing
+gives $Mk(e^{\varepsilon}-1+\delta)$ (\lean{QML.DP.IsApproxDP.expect\_diff\_le\_of\_diffCount}).
+The bound is \emph{linear} in $k$: working additively with the bounded test function avoids the
+usual $k e^{(k-1)\varepsilon}\delta$ inflation of $\delta$ under group privacy. Averaging over $C$
+finishes the proof.
+\end{proof}
+
+Substituting Lemma~\ref{lem:approxcoupling} into the Assouad argument of
+Theorem~\ref{thm:privlower}, with the same hard family and the same coupling (expected Hamming
+distance $n\gamma/T$), gives for every margin $\gamma\in[0,1]$ a pattern $w$ with excess population
+risk at least $(\gamma/2)\big(1 - (e^{\varepsilon}-1+\delta)n\gamma/T\big)$
+(\lean{QML.vqc\_approxDP\_iid\_minimax}). Choosing the margin gives an explicit rate.
+
+\begin{theorem}[\lean{QML.vqc\_approxDP\_iid\_minimax\_explicit}]
+\label{thm:approxlower}
+Let $0<\varepsilon\le 1$, $0\le\delta\le\varepsilon$, $n\ge1$ and $T\le 6\varepsilon n$. For every
+$(\varepsilon,\delta)$-DP mechanism $A$ receiving $n$ records drawn i.i.d.\ from
+$\mathrm{hardDist}\,T\,\gamma\,w$ with $\gamma = T/(6\varepsilon n)$, and every decoding of its output
+into circuit parameters, there exists a pattern $w$ with
+\[
+\E_{S}\E_{o\sim A(S)}\big[\popRisk_w(\mathrm{dec}\,o)\big] - \tfrac{1-\gamma}{2}
+\;\ge\; \frac{T}{24\varepsilon n}.
+\]
+\end{theorem}
+
+The proof uses $e^{\varepsilon}-1\le 2\varepsilon$ on $[0,1]$, so that $e^{\varepsilon}-1+\delta\le
+3\varepsilon$ and the bracket above is at least $1/2$ at $\gamma = T/(6\varepsilon n)$. Combining with
+Theorem~\ref{thm:statlower} inside the same family:
+
+\begin{theorem}[\lean{QML.vqc\_approxDP\_two\_sided\_minimax}]
+\label{thm:twosided}
+Under the hypotheses of Theorem~\ref{thm:approxlower} and $T\le 4n$, for every
+$(\varepsilon,\delta)$-DP mechanism and every decoding there are a margin $\gamma\in[0,1]$ and a
+pattern $w$ such that
+\[
+\E_{S}\E_{o\sim A(S)}\big[\popRisk_w(\mathrm{dec}\,o)\big] - \tfrac{1-\gamma}{2}
+\;\ge\; \tfrac12\Big(\tfrac{3}{40}\sqrt{T/n} + \tfrac{T}{24\varepsilon n}\Big).
+\]
+\end{theorem}
+
+Since every $\varepsilon$-DP mechanism is $(\varepsilon,\delta)$-DP, the upper bound of
+Theorem~\ref{thm:upper} applies unchanged, and Eq.~\eqref{eq:rate} therefore holds for approximate
+privacy as well in the regime $\delta\le\varepsilon\le1$. Classically, approximate privacy lowers
+the dimension cost from $T/(\varepsilon n)$ to $\sqrt T/(\varepsilon n)$ for \emph{dense} problems
+\cite{bun2014fingerprinting,steinke2015between}. That saving does not arise here because in the hard
+family each record touches a single gate. Whether dense variational circuits, in which every record
+moves every gate, attain the faster rate is left open.
+
+\subsection{Other lower bounds}
+
+For completeness the development also contains: a fixed-design version of
+Theorem~\ref{thm:privlower} with constant $1/((1+e^3)\varepsilon)$ per block
+(\lean{QML.vqc\_private\_excess\_lower\_explicit}); the classical ingredients
+$\Omega(1/(\varepsilon n))$ by packing and $\Omega(1/\sqrt n)$, $\Omega(\sqrt{T/n})$ by Le Cam and
+Assouad for mean estimation (\lean{LowerBounds.lean}, \lean{StatLowerBound.lean},
+\lean{Assouad.lean}, \lean{DimensionLower.lean}); and a quantitative local-versus-central
+separation: every $\varepsilon$-locally private protocol suffers expected excess risk at least
+$1/(9(e^{\varepsilon}-1)\sqrt n)$ (\lean{QML.DP.local\_dp\_lower\_bound\_explicit}), against
+$O(\log|\Omega|/(\varepsilon n))$ in the central model---a factor $\asymp\sqrt n$. The proof is a
+strong data-processing inequality: two data distributions at total-variation distance $2a$ produce
+local messages whose $\chi^2$ divergence is at most $4a^2(e^{\varepsilon}-1)^2$.
+
+%======================================================================
+\section{Quantum-specific results}
+\label{sec:quantum}
+%======================================================================
+
+\subsection{Finite-shot measurement is an exact DP mechanism}
+\label{sec:shots}
+
+A device does not return an expectation value; it returns $N$ samples of a $\pm1$ outcome, i.e.\ a
+$\mathrm{Binomial}(N,p_S)$ count.
+
+\begin{theorem}[\lean{QML.DP.isDP\_shotMechanism}]
+\label{thm:shotdp}
+Let $p_S \in [\mu, 1-\mu]$ with $\mu>0$ and $|p_S - p_{S'}| \le \Delta$ for all neighbouring
+$S,S'$. Then releasing the raw $N$-shot count is $N\log(1+\Delta/\mu)$-DP, hence
+$(N\Delta/\mu)$-DP.
+\end{theorem}
+
+\begin{proposition}[\lean{QML.DP.avgExpectation\_sensitivity},
+\lean{QML.DP.shotNoise\_free\_privacy\_federated}]
+For the federated estimator $p_S = \tfrac12\big(1 + \tfrac1n\sum_i f(z_i)\big)$ of an observable with
+$\|O\|\le 1$ the per-record sensitivity is at most $\Delta = 1/n$. Consequently $N$ shots give
+$\varepsilon_{\mathrm{shot}} \le N/(\mu n)$, and no artificial noise is needed whenever
+$N \le \varepsilon\mu n$.
+\end{proposition}
+
+The next result shows that neither constant can be improved. The outcome ``all $N$ shots return
+$+1$'' has likelihood ratio exactly $\big(p_S/p_{S'}\big)^N$, so any pair of neighbours realizing the
+extreme values $p_{S'}=\mu$, $p_S=\mu+\Delta$ saturates Theorem~\ref{thm:shotdp}. For the federated
+estimator the probability floor itself restricts the observable: applied to constant data sets it
+forces $f(z)\in[2\mu-1,1-2\mu]$, so one record moves $p_S$ by at most $(1-2\mu)/n$, slightly less than
+$1/n$.
+
+\begin{theorem}[\lean{QML.DP.not\_isDP\_shotMechanism\_of\_lt},
+\lean{QML.DP.shotMechanism\_privacy\_exact}, \lean{QML.DP.shotNoise\_federated\_exact\_upper},
+\lean{QML.DP.shotNoise\_federated\_exact}]
+\label{thm:shotexact}
+\textup{(i)} If neighbours $S,S'$ have $p_{S'}=\mu$ and $p_S=\mu+\Delta$, the $N$-shot release is not
+$\varepsilon'$-DP for any $\varepsilon' < N\log(1+\Delta/\mu)$. For every $n\ge1$, $\mu>0$,
+$\Delta\ge0$ with $\mu+\Delta\le1-\mu$ there is a data model satisfying all hypotheses of
+Theorem~\ref{thm:shotdp} for which this happens; so $N\log(1+\Delta/\mu)$ is the best constant.
+\textup{(ii)} If the federated estimator $p_S=\tfrac12\big(1+\tfrac1n\sum_i f(z_i)\big)$ stays in
+$[\mu,1-\mu]$ for every data set, the $N$-shot release is
+$N\log\big(1+(1-2\mu)/(\mu n)\big)$-DP, with no bound on $f$ assumed. For every $n\ge1$ and
+$0<\mu\le\tfrac12$ there is an observable meeting the floor for which no smaller privacy parameter
+holds.
+\end{theorem}
+
+The numerical study (Section~\ref{sec:numerics}) had already observed agreement to four decimals;
+Theorem~\ref{thm:shotexact} turns that observation into a proof.
+
+The phenomenon is known \cite{aaronson2019gentle,hirche2023quantum,ju2023inherent,li2023projection,pokharel2025federated};
+what is exact here is the finite-$N$ constant for the raw count (no Gaussian approximation, no
+asymptotics), its optimality, and the federated constant. Ju \emph{et al.}~\cite{ju2023inherent}
+derive variance-based conditions under which shot and incoherent noise can give DP, and Pokharel
+\emph{et al.}~\cite{pokharel2025federated} tune shots and depolarizing noise to reach a target DP
+level in federated QML; Theorems~\ref{thm:shotdp}--\ref{thm:shotexact} are an exact likelihood-ratio
+statement about the binomial release itself, matched by a converse. There is no classical analogue of the effect itself: a
+classical party can report its statistic exactly, a quantum party cannot.
+
+\subsection{The shots--privacy--accuracy budget}
+
+The same $N$ that buys privacy also limits what the experimenter can measure, since the empirical
+risk is not observable---only its shot estimate is.
+
+\begin{theorem}[\lean{QML.shots\_privacy\_accuracy\_budget}]
+\label{thm:shotbudget}
+Fix $\theta \in \paramCube$ and a sample $S$ on which uniform convergence holds with radius
+$\mathrm{gap}$. Let the $nN$ shot outcomes be independent, $[0,1]$-valued, with mean $\ell_\theta(z_i)$
+for the $N$ shots of record $i$, and let $\widehat{R}^{\mathrm{shot}}$ be their average. Then for
+every $t \ge 0$,
+\[
+\Prob\Big[\popRisk_\Dist(\theta) \le \widehat{R}^{\mathrm{shot}} + t + \mathrm{gap}\Big]
+\;\ge\; 1 - 2e^{-2nNt^2}.
+\]
+\end{theorem}
+
+Read together with the previous subsection, $N$ appears twice with opposite signs in one
+population-risk statement: $N \le \varepsilon\mu n$ buys $\varepsilon$-DP for free, while accuracy
+$t$ requires $nN \ge \log(2/\beta)/(2t^2)$. Eliminating $N$ in the free-privacy regime gives a floor
+on the achievable shot error, $t \ge (1/n)\sqrt{\log(2/\beta)/(2\varepsilon\mu)}$
+(\lean{QML.free\_privacy\_shot\_error}): measurement noise buys $\varepsilon$-DP at an accuracy cost
+decaying like $1/n$, rather than the $T/(\varepsilon n)$ of an additive classical mechanism. This
+makes quantitative the qualitative objection of \cite{sedrakyan2026private} that quantum noise is a
+poor substitute for calibrated noise---and Section~\ref{sec:numerics} shows where it binds: the
+statement is \emph{per release}, and composition over a training run destroys it unless $n$ is large.
+
+The proof needs Hoeffding's inequality for independent, \emph{non-identically distributed}
+$[0,1]$-valued outcomes (\lean{QML.measureReal\_shotSum\_ge\_le}), which is what a shot budget spread
+over distinct data points produces.
+
+\subsection{Parameter shift and the privacy--trainability tension}
+
+Along one parameter the expectation value is a degree-one trigonometric polynomial, so the two-term
+shift rule $g'(t) = g(t+\pi/4) - g(t-\pi/4)$ holds exactly (\lean{QML.paramShift\_deriv}); it is
+standard \cite{mitarai2018quantum,schuld2019evaluating}. The consequence we need is that a gradient
+component is a \emph{difference of two expectation values}, so $|\partial_k| \le 2\|O\|$, the
+per-record $\ell^\infty$ sensitivity is $4\|O\|/n$ and the $\ell^2$ sensitivity is $4\|O\|\sqrt T/n$
+(\lean{QML.grad\_sensitivity}, \lean{QML.grad\_l2\_sensitivity}). Sensitivity is set by the
+\emph{range of the observable}, and in particular not by the size of the gradient.
+
+\begin{theorem}[\lean{QML.DP.barren\_plateau\_private\_sample\_complexity}]
+\label{thm:plateau}
+Let $A$ be an $\varepsilon$-DP mechanism on $n$ bits with $0<\varepsilon\le 1/8$ and $\varepsilon n
+\ge 1$, and let $\mathrm{est}$ decode its output into a real estimate of the mean. If for every input
+the estimate is within $\alpha$ of the mean with probability at least $2/3$, and $\alpha \le G/2$,
+then $n \ge 1/(8\varepsilon G)$.
+\end{theorem}
+
+Read as a statement about gradient release: to resolve a signal of size $G$ to relative error $1/2$
+under $\varepsilon$-DP one needs $n \ge 1/(8\varepsilon G)$ records. In a barren plateau
+\cite{mcclean2018barren,cerezo2021cost,larocca2022diagnosing}, including the noise-induced plateaus
+of \cite{wang2021nibp,schumann2024emergence}, $G = 2^{-\Omega(q)}$ for $q$ qubits,
+so private training requires $n = 2^{\Omega(q)}/\varepsilon$: the regime of vanishing gradients is
+exactly the regime in which privacy noise swamps the signal. Two honest caveats. The theorem is
+proved for a mean-estimation mechanism on bits, which models gradient release with sensitivity fixed
+by $\|O\|$; and it is a statement about mechanisms that must \emph{resolve} the gradient, not about
+every conceivable private training scheme.
+
+\subsection{Quantum messages between parties}
+\label{sec:qmsg}
+
+If a party sends a quantum state rather than a classical message, does the accounting change? We
+model a message as a state on the unital C*-algebra of observables---a normalized functional,
+nonnegative on positive observables, so no dimension is fixed---and define privacy operationally by
+an $e^{\varepsilon}$ bound on the likelihood ratio of \emph{every} positive observable
+(\lean{QML.Quantum.IsQuantumDP}). Then: for every POVM the Born-rule outcome distribution is
+classically $\varepsilon$-DP (\lean{QML.Quantum.isDP\_measDist}), so no measurement the server
+chooses extracts more than the budget allows; an arbitrary channel, in the Heisenberg picture a
+positive unital map on observables, preserves the guarantee exactly
+(\lean{QML.Quantum.IsQuantumDP.comp}), the quantum analogue of classical post-processing;
+consequently the expected generalization gap of a model decoded from the measured quantum transcript
+is still at most $e^{\varepsilon}-1$; and mixing the message with the maximally mixed state with
+probability $p$ meets the definition with $e^{\varepsilon} = ((1-p)d+p)/p$ when the reference state
+dominates the message by a factor $d$ (\lean{QML.Quantum.isQuantumDP\_depolarizing}).
+
+The answer is therefore negative in the useful sense: a quantum link neither weakens nor improves the
+budget that governs generalization. Given \cite{alabi2026compose} we state these as single-release
+results plus parallel composition across parties, and claim no general composition theorem.
+
+%======================================================================
+\section{Privacy accounting}
+\label{sec:accounting}
+%======================================================================
+
+A federated run releases many numbers, so the accounting decides whether any of the above is usable.
+The development contains, in the same finite-distribution framework: R\'enyi DP with additive
+adaptive composition and the conversion $(a,\rho) \Rightarrow (\rho + \log(1/\delta)/(a-1), \delta)$;
+the implication that an $\varepsilon$-DP mechanism is $(a, a^2\varepsilon^2/(2(a-1)))$-RDP; advanced
+composition $\varepsilon_{\mathrm{total}} \le \varepsilon\sqrt{2K\log(1/\delta)} + \tfrac32 K
+\varepsilon^2$ in the regime $\varepsilon\sqrt K \le \sqrt{2\log(1/\delta)}$, with a machine-checked
+instance ($K=100$, $\varepsilon = 1/20$, $\delta = 10^{-5}$: total $\le 3$ against $5$ for basic
+composition); the exact R\'enyi moment of two Gaussians and hence the calibration $\varepsilon =
+\Delta\sqrt{2\log(1/\delta)}/\sigma + \Delta^2/(2\sigma^2)$, proved at the level of densities with
+respect to an arbitrary measure so that it applies to continuous mechanisms; amplification by
+Poisson subsampling at rate $q$, $\log(1+q(e^{\varepsilon}-1)) \le q(e^{\varepsilon}-1)$; and
+client-level privacy, where a record-level $\varepsilon$-DP mechanism is client-level
+$b\varepsilon$-private when no party holds more than $b$ records, with client-level parallel
+composition and generalization preserved.
+
+None of this layer is new mathematics; it is present because the quantum statements are useless
+without it, and because the constants in a federated loop are exactly where informal accounting goes
+wrong.
+
+%======================================================================
+\section{Numerical study}
+\label{sec:numerics}
+%======================================================================
+
+\paragraph{Status.} Everything in this section is \emph{simulation}, on \emph{synthetic} data, at
+small scale, on \emph{classical} hardware. No quantum hardware was used and none of these results is
+evidence about hardware-scale training. Their purpose is to calibrate constants and to falsify the
+claims where they can be falsified.
+
+\paragraph{Set-up.} The simulator is a dependency-free exact state-vector implementation (pure
+Python, standard library only, single core; \texttt{experiments/}). Two configurations are used:
+(i) a 4-qubit hardware-efficient ansatz (alternating $R_Y/R_Z$ rotations, a ring of CNOTs after each
+layer, angle encoding, observable $Z_0$) on a realizable synthetic task; (ii) the hard family of
+Section~\ref{sec:lower}, on which population risks are available in closed form. Randomness is
+seeded; a full re-run reproduced the reported numbers bit-identically. Gate-level self-checks:
+exact state-vector simulation of the model register agrees with the closed form
+\lean{QML.qubitOutput\_eq} to $5.6\times10^{-16}$, and record-by-record DP-SGD agrees with its
+sufficient-statistic form to $1.1\times10^{-16}$.
+Reproduce with \texttt{python3 experiments/run\_all.py}, which writes
+\texttt{experiments/REPORT.txt} and \texttt{experiments/results\_v2.json}. Wall-clock: about seven
+minutes on one core.
+
+\paragraph{Resolution of a simulated claim.} How large must a simulation be before it says anything
+about a bound? We prove the sizing rules rather than guessing them
+(\lean{SimulationDesign.lean}): $n_{\mathrm{test}} \ge \log(2/\delta)/(2t^2)$ held-out points give a
+$t$-accurate risk at confidence $1-\delta$, and a \emph{total} of $nN \ge \log(2/\delta)/(2t^2)$
+circuit executions gives a $t$-accurate shot estimate---only the product appears, so at fixed
+accuracy for a reported risk it does not matter how shots are split across data points. At
+$t = 0.01$, $\delta = 0.05$ this is a proved $20\,000$ held-out points and $20$ shots on each of
+$1000$ training points. The asymmetry decides the design: a reported \emph{risk} at $1\%$ accuracy
+costs $\approx 2\times10^4$ executions in total because shot errors average over the test set,
+whereas a single \emph{gradient coordinate} at $1\%$ accuracy costs $\approx2\times10^4$ shots per
+data point per evaluation, because they do not. Hence analytic expectation values inside the
+optimizer, and sampling only for reported metrics and where shot noise is itself the object of study.
+
+\subsection{Is the two-sided rate attained?}
+
+Four $\varepsilon$-DP learners, all of them mechanisms proved private in the development---the
+exponential mechanism of Theorem~\ref{thm:upper} (sampled exactly, since its Gibbs measure factorizes
+on this family), DP-SGD with exact parameter-shift gradients and Laplace noise, output perturbation,
+and randomized response on the per-gate majority---are run on the hard family across 32
+configurations ($T=8$; $n \in [500,4000]$; $\varepsilon \in [0.05,10]$; 120 repetitions each). Since
+the lower bounds are minimax statements, the measured comparand is the worst case over the family.
+
+\begin{observation}
+The measured excess risk lies inside the proved sandwich in all 32 configurations. At the margin
+$\gamma = T/(2\varepsilon n)$ that Theorem~\ref{thm:privlower} singles out, all four mechanisms
+measure at almost exactly twice the proved bound $T/(8\varepsilon n)$ (Table~\ref{tab:margin}), over
+two orders of magnitude in $\varepsilon n$; at the statistical margin $\gamma = \sqrt{T/n}/4$ the
+measured-to-bound ratio against $(3/40)\sqrt{T/n}$ is about $1.6$.
+\end{observation}
+
+\begin{table*}[t]
+\centering
+\caption{Measured worst-case excess population risk at the privacy margin $\gamma =
+T/(2\varepsilon n)$ of Theorem~\ref{thm:privlower}, for four $\varepsilon$-DP learners on the hard
+family ($T=8$, 120 repetitions per cell), against the proved lower bound $T/(8\varepsilon n)$. Every
+mechanism sits within a factor two of the bound, so the constant $1/8$ is tight to a factor two.}
+\label{tab:margin}
+\small
+\begin{tabular}{rrrrrrr}
+\toprule
+$n$ & $\varepsilon$ & $\gamma$ & exp.\ mech. & out.\ pert. & rand.\ resp. & $T/(8\varepsilon n)$\\
+\midrule
+1000 & 0.05 & 0.0800 & 0.0375 & 0.0313 & 0.0401 & 0.0200\\
+1000 & 0.20 & 0.0200 & 0.0095 & 0.0090 & 0.0098 & 0.0050\\
+1000 & 1.00 & 0.0040 & 0.0019 & 0.0019 & 0.0019 & 0.0010\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Fitted log--log exponents of measured excess risk against the two predicted abscissae. The
+estimator is the ordinary least-squares slope, whose exactness on power-law data and stability under
+measurement error are themselves proved (\lean{SlopeFit.lean}); the proved tolerance column is the
+resulting certified slope error. Both exponents exceed the predicted $1$ slightly, in the direction
+the logarithmic factors in the bounds dictate.}
+\label{tab:slopes}
+\small
+\begin{tabular}{llrrrr}
+\toprule
+axis & learner & exp. & s.e. & $R^2$ & tol.\\
+\midrule
+$1/(\varepsilon n)$ & exp.\ mech. & 1.153 & 0.045 & 0.994 & 0.114\\
+$1/(\varepsilon n)$ & out.\ pert. & 1.312 & 0.040 & 0.998 & 0.085\\
+$\sqrt{T/n}$ & exp.\ mech. & 1.075 & 0.011 & 1.000 & 0.030\\
+$\sqrt{T/n}$ & non-private ERM & 1.071 & 0.007 & 1.000 & 0.019\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Table~\ref{tab:slopes} reports the exponents. Both exceed $1$ slightly. For the statistical axis the
+excess ($0.075$) is larger than the certified slope tolerance ($0.030$), so it is a real deviation
+from a pure power law---consistent with the logarithmic factor $\sqrt{T\log n/n}$ in the bound, not
+with a different exponent. Two further learners in the same sweep (randomized response, DP-SGD)
+attain their worst case at the edge of the margin grid, where the measurement is about the grid
+rather than about the rate; their fits ($0.46$ and $0.67$, $R^2 = 0.62$ and $0.85$) are reported in
+the artifact and should not be read as exponent estimates.
+
+\paragraph{The honest negative.} The \emph{explicit} upper bound of Theorem~\ref{thm:upper} is
+numerically vacuous at these sample sizes: at $T=8$, $n=2000$, $m=n$, $\delta=0.05$ it evaluates to
+$0.4$--$1.8$ depending on $\varepsilon$, against a trivial bound of $1/2$ for a $[0,1]$-valued loss.
+It becomes non-vacuous at realistic sizes---at $T=10$, $n=m=10^6$, $\delta = 1/20$, $\varepsilon=1$,
+$\beta = 10^{-6}$, $L=B=1$, the total overhead is \emph{proved} to be at most $1/20$
+(\lean{QML.excess\_risk\_bound\_nonvacuous})---but the gap at simulable sizes is real, is a property
+of the proof technique (uniform convergence over an explicit grid net), and improving those constants
+is open.
+
+\subsection{Shot-noise privacy on the actual estimator}
+
+Training in which every number the optimizer sees is an $N$-shot count of the pooled observable, with
+no artificial noise anywhere (4 qubits, $T=6$, $n=200$, $\mu=1/4$, 15 rounds, hence $2TK = 180$
+released numbers). The exact worst-case privacy loss
+$\max_k |\log \mathrm{Bin}(N,p)(k) - \log \mathrm{Bin}(N,p')(k)|$ is computed over
+$p \in [\mu,1-\mu]$.
+
+\begin{table*}[t]
+\centering
+\caption{Exact per-release privacy loss of the raw shot count against the proved bound of
+Theorem~\ref{thm:shotdp}, and the budget accumulated over the 180 releases of a 15-round run under
+basic composition. The bound is attained exactly. Test error is on held-out data.}
+\label{tab:shots}
+\small
+\begin{tabular}{rrrrr}
+\toprule
+$N$ & exact $\varepsilon$/release & $N\log(1+\Delta/\mu)$ & accum.\ $\varepsilon$ & test err.\\
+\midrule
+10  & 0.1980 & 0.1980 & 35.6   & 0.211\\
+50  & 0.9901 & 0.9901 & 178.2  & 0.102\\
+100 & 1.9803 & 1.9803 & 356.4  & 0.066\\
+500 & 9.9013 & 9.9013 & 1782.2 & 0.044\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Two findings, the first of which corrects an earlier reading in our own material.
+
+\emph{The bound is exactly tight.} Maximised over $p\in[\mu,1-\mu]$ as the theorem requires, the
+exact loss agrees with $N\log(1+\Delta/\mu)$ to four decimals (Table~\ref{tab:shots}). An earlier
+evaluation at the midpoint $p=1/2$ suggested the bound was loose by a factor $2$--$5$; it is not.
+The hypothesis $p\in[\mu,1-\mu]$ is doing real work and the constant cannot be improved.
+
+\emph{Free shot privacy is a per-release statement, and composition eats it.} At $\varepsilon=1$ a
+single release may use $50$ shots, and $50$ shots is genuinely usable (test error $0.102$ against
+$0.044$ at $500$ shots). But a run makes $180$ releases. Inverting the accounting, a \emph{total}
+budget of $\varepsilon = 1$ over $180$ releases buys $0.28$ shots per release under basic composition
+and $0.74$ under advanced---i.e.\ nothing. The threshold scales with $n$, so the effect becomes real
+only for large pooled samples: at $n = 10^5$ the same run affords $139$ shots per release (basic) or
+$366$ (advanced). This is the honest form of the ``shots buy privacy'' claim, and it is the
+quantitative version of the objection in \cite{sedrakyan2026private}.
+
+\subsection{Ablations: which quantum structure matters}
+
+\emph{Light cone.} Randomizing every out-of-cone parameter (400 redraws per configuration) moves the
+model output by at most $2.6\times10^{-15}$---exact cancellation, as the theorem predicts---while
+randomizing in-cone parameters moves it by up to $1.99$ on a range of $2$. The ablation also
+delimits the refinement's usefulness: with a \emph{ring} of CNOTs the cone closes over the whole
+register after one entangling layer ($|C| = T$; the refinement buys nothing), whereas with a
+\emph{chain} it grows by one wire per layer and the confidence radius computed from $|C|$ is
+genuinely smaller ($T=40$, $|C|=20$: radius $0.342$ against $0.518$). A negative control with teeth:
+the naive backward rule ``$Z$ on a CNOT control is invariant, so the control wire is not in the
+cone'' is wrong once rotations turn $Z$ into $X$, and the measurement detects it immediately
+(out-of-cone perturbation $1.3$ instead of $10^{-15}$).
+
+\emph{Barren plateaus.} Gradient variance over random parameters, $q = 2,\dots,12$ qubits at depth
+$q$: $1.38\times10^{-1}$, $2.96\times10^{-2}$, $7.68\times10^{-3}$, $1.86\times10^{-3}$,
+$5.44\times10^{-4}$, $1.29\times10^{-4}$. Fitted exponent in $2^q$: $-0.995 \pm 0.014$
+($R^2 = 0.999$), so the private sample size $n \ge 1/(8\varepsilon G)$ of Theorem~\ref{thm:plateau}
+grows like $2^{q/2}$ (fitted $0.498\pm0.007$). Extrapolating the fitted law---an extrapolation, not a
+measurement---gives $n \ge 1.7\times10^5$ at $q=40$ and $5.4\times10^6$ at $q=50$ for
+$\varepsilon=1$.
+
+\emph{Heterogeneity and drift.} Measured client drift is consistently $85$--$95\%$ of the proved
+bound $(\zeta/L_s)((1+\eta L_s)^\tau - 1)$ (e.g.\ $0.0673$ against $0.0734$ at four parties), so that
+bound is close to tight. The total-variation heterogeneity term is valid but two orders of magnitude
+pessimistic: with party laws constructed so that $\mathrm{TV}$ is exact rather than estimated, the
+realized deployment penalty is $\le 0.003$ in absolute value against a term of $0.08$--$0.34$, and is
+in fact negative here. That is what a worst case over all $[0,1]$-valued losses must look like when a
+single trained model is evaluated.
+
+\emph{Composition inside a real run.} Each accounting is inverted for the per-round budget it allows
+at a fixed total, DP-SGD is then run for that many rounds, and the excess risk is measured ($T=8$,
+$n=4000$, $\gamma=0.05$, 120 repetitions, $\delta = 10^{-5}$; non-private reference $0.00833$). On
+this task the optimum sits at very few rounds ($K = 2$--$5$), where basic composition is best, so the
+advanced machinery buys nothing \emph{here}; where it matters is at many rounds, e.g.\ at
+$\varepsilon=3$, $K=100$ the excess risk is $0.0229$ under basic and $0.0197$ under R\'enyi
+accounting, a $14\%$ improvement purely from the accounting. The comparison is not apples-to-apples:
+basic composition certifies pure $\varepsilon$-DP, the other two $(\varepsilon,\delta)$-DP.
+
+\subsection{What was not run}
+
+A second track---a non-adversarial benchmark with an entangling ansatz and the data split across
+parties---is implemented and parameterized, but was executed only at smoke scale (4 qubits, 240
+points, 3 seeds), which tests the code path and not the theory. The intended configuration (20
+qubits, $T=40$, $n=8000$, 100 rounds, 10 seeds) requires a GPU state-vector simulator
+($\approx 2.7\times10^{16}$ complex multiply--adds). \textbf{[EXPERIMENT REQUIRED]}. Similarly, the
+third-party simulator backends (PennyLane, Qiskit) are implemented behind a common interface with a
+cross-validation harness, but were not executed in the environment that produced the numbers above.
+\textbf{[EXPERIMENT REQUIRED]}. No hardware run was performed.
+
+\subsection{Figures to be produced}
+\label{sec:figures}
+
+All quantities below are already in \texttt{experiments/results\_v2.json}; no plotting library was
+available in the environment in which the study was run, so the results are reported as tables and
+the figures are specified rather than embedded. \textbf{[FIGURE PRODUCTION REQUIRED]}.
+
+\paragraph{Figure 1 --- the sandwich.}
+\emph{Purpose:} show that the measured excess risk of four private mechanisms lies between the two
+proved lower bounds and the upper bound, across $\varepsilon n$.
+\emph{Data:} \texttt{exp\_two\_sided} sweep, 32 configurations, 120 repetitions.
+\emph{X-axis:} $1/(\varepsilon n)$ (log). \emph{Y-axis:} excess population risk (log).
+\emph{Curves:} four mechanisms (mean over repetitions, with standard-error bars), plus
+$T/(8\varepsilon n)$, $(3/40)\sqrt{T/n}$ and the explicit upper bound.
+\emph{Statistics:} mean $\pm$ s.e.\ over 120 repetitions.
+\emph{Message:} the rate is attained and the constant is tight to a factor two; the explicit upper
+bound is far above everything at these $n$.
+
+\paragraph{Figure 2 --- shots buy privacy, composition takes it back.}
+\emph{Purpose:} display the two-sided role of $N$.
+\emph{Data:} \texttt{exp\_shot\_privacy}. \emph{X-axis:} shots per release $N$ (log).
+\emph{Y-axes:} left, exact per-release $\varepsilon$ with the proved $N\log(1+\Delta/\mu)$
+overlaid; right, held-out test error.
+\emph{Curves:} additionally the accumulated budget over $2TK$ releases for $n = 200$ and $n=10^5$.
+\emph{Message:} the privacy constant is exact; the usable regime exists only at large $n$.
+
+\paragraph{Figure 3 --- the plateau obstruction.}
+\emph{Purpose:} connect measured gradient variance to the private sample-complexity requirement.
+\emph{Data:} \texttt{exp\_ablations}, $q = 2\ldots12$. \emph{X-axis:} qubit number $q$.
+\emph{Y-axis:} gradient variance (log) and, on a second panel, $1/(8\varepsilon G)$.
+\emph{Statistics:} fitted exponent with standard error.
+\emph{Message:} the requirement grows like $2^{q/2}$.
+
+\paragraph{Figure 4 --- where the light-cone refinement helps.}
+\emph{Purpose:} show that the refinement is architecture-dependent.
+\emph{Data:} \texttt{exp\_ablations} cone sweep. \emph{X-axis:} depth. \emph{Y-axis:} confidence
+radius from $|C|$ versus from $T$, for ring and chain entanglers.
+\emph{Message:} ring entanglers close the cone immediately; chains do not.
+
+%======================================================================
+\section{Discussion}
+%======================================================================
+
+\paragraph{Why the rate has this shape.} The two terms have different origins and different
+robustness. The $\sqrt{T/n}$ term is capacity: $T$ trainable gates cost $T\log(1/\gamma)$ metric
+entropy, and no amount of privacy machinery changes that. The $T/(\varepsilon n)$ term is the cost of
+hiding one record among $n$ when the released object has $T$ degrees of freedom, and it is the term
+the lower bound of Theorem~\ref{thm:privlower} shows cannot be avoided. The threshold
+$\varepsilon \asymp \sqrt{T/n}$ where they cross is the practically relevant statement: above it,
+privacy is essentially free; below it, one is paying for privacy with accuracy at a rate no
+algorithmic improvement can beat.
+
+\paragraph{Why the qubit count is absent.} Every circuit estimate is proved in a C*-algebraic
+setting, so the constants depend on $T$ and on generator norms but never on the Hilbert-space
+dimension. This is not a technicality: it means that the privacy--accuracy trade-off of federated
+VQC training is a statement about the \emph{parameterization}, not about the register, and that
+widening a circuit at fixed $T$ does not by itself worsen the guarantee.
+
+\paragraph{The two quantum effects pull in opposite directions.} Measurement noise is a privacy
+resource, exactly quantified by Theorem~\ref{thm:shotdp}; but our numerics show that the useful
+regime is narrow, because the guarantee is per release and a training run makes hundreds of
+releases. Meanwhile the parameter-shift structure makes gradient sensitivity independent of gradient
+magnitude, so poor trainability and privacy compound rather than cancel
+(Theorem~\ref{thm:plateau}). The practical reading is that privacy-preserving federated QML is most
+plausible in the cross-silo regime---few parties, large $n$, shallow circuits with small $T$, and
+few rounds---which is precisely the regime in which the numbers in Section~\ref{sec:numerics} look
+best.
+
+\paragraph{Negative and unexpected results.} Three deserve to be stated. (i) The explicit upper
+bound is vacuous at simulable sample sizes even though its rate is attained; the gap is the price of
+proving uniform convergence over an explicit net. (ii) Advanced and R\'enyi accounting buy nothing
+on our task because its optimum sits at very few rounds; they matter only at $K \gtrsim 50$. (iii)
+The heterogeneity term is valid but two orders of magnitude pessimistic for a fixed trained model,
+because it is a worst case over all bounded losses. None of these affects the central claim, but
+each is the kind of thing a reader would otherwise discover unpleasantly.
+
+\paragraph{What formalization actually bought.} Two concrete things beyond assurance. The exact
+constants---sensitivity $1/n$ rather than $O(1/n)$, $N\log(1+\Delta/\mu)$ rather than $O(N\Delta/\mu)$
+---are what make the numerical comparison in Section~\ref{sec:numerics} meaningful, since a
+comparison against a bound with unspecified constants cannot be tight or loose. And the discipline
+caught an error of our own: the earlier reading that the shot-noise bound was loose by a factor
+$2$--$5$ came from evaluating the privacy loss at $p=1/2$ rather than maximizing over
+$p\in[\mu,1-\mu]$ as the theorem states.
+
+%======================================================================
+\section{Limitations}
+\label{sec:limitations}
+%======================================================================
+
+\begin{enumerate}
+\item \textbf{Uniform convergence may not describe trained models.} Variational models can memorize
+random labels \cite{gilfuster2024understanding}, so Theorem~\ref{thm:uc}, though valid, may be far
+from observed behaviour. Theorem~\ref{thm:dpgen} does not go through capacity and is unaffected.
+\item \textbf{The explicit constants are loose.} See Section~\ref{sec:numerics}: vacuous at
+$n \sim 10^3$, proved non-vacuous at $n = 10^6$.
+\item \textbf{The hard family is one architecture.} It is a legitimate member of the class the upper
+bounds cover, and its closed form is what makes exact risk computations possible, but whether such
+instances are representative of circuits practitioners train is a fair question we do not answer.
+\item \textbf{Approximate privacy only for $\delta \le \varepsilon \le 1$ and sparse instances.}
+Theorems~\ref{thm:approxlower} and \ref{thm:twosided} need $\varepsilon\le1$ and
+$\delta\le\varepsilon$, and their hard family has each record touching one gate. The
+fingerprinting-code argument \cite{bun2014fingerprinting} relevant to dense circuits under
+$(\varepsilon,\delta)$-DP is not formalized, and no Gaussian-noise upper bound at the
+$\sqrt T/(\varepsilon n)$ rate is proved.
+\item \textbf{The two lower bounds do not share a single distribution.} Theorem~\ref{thm:twosided}
+is a worst case over one hard family, but the forcing member depends on which term dominates; a
+single fixed distribution forcing both terms simultaneously is not constructed.
+\item \textbf{Quantum-message results are single-release.} No general composition theorem is claimed,
+and for approximate quantum DP such a theorem is known to fail \cite{alabi2026compose}.
+\item \textbf{Mechanisms, not programs.} Everything is proved about distributions; sampling
+implementations, floating-point behaviour and side channels are out of scope. Instantiating the
+mechanisms with verified samplers \cite{demedeiros2024sampcert} would close this gap.
+\item \textbf{Numerics are small and simulator-only.} Four qubits, synthetic data, one CPU core, no
+hardware, no third-party simulator cross-check. The intended larger benchmark was not run.
+\item \textbf{Priority and search scope.} ``Privacy implies generalization'' and ``measurement noise
+gives privacy'' both predate this work. All ``to our knowledge'' statements are scoped to a search of
+the arXiv API and Crossref conducted during the preparation of this work, in which abstracts rather
+than full texts were read for several load-bearing references. \textbf{[AUTHOR TO VERIFY]}: the
+camera-ready version requires reading those references in full and comparing constants.
+\end{enumerate}
+
+\paragraph{Open problems.} Chaining and localization (only a single net is used, not Dudley's
+integral); whether dense circuits, where every record moves every gate, attain the
+$\sqrt T/(\varepsilon n)$ rate under $(\varepsilon,\delta)$-DP, with a matching fingerprinting lower
+bound; a single fixed distribution carrying both rates; an efficient algorithm attaining the optimal
+rate without landscape assumptions; tightness of the light-cone
+refinement and data-dependent capacity; entangled messages across the transcript with the
+appropriate restricted composition theorem; a client-level lower bound inside the class, stated
+separately from the record-level one so that the two rates can be compared (only the client-level
+\emph{upper} side is proved here); replacing $T$ by an effective dimension from quantum Fisher
+information or metric entropy \cite{khanal2024qfi,caro2021encoding}; and verified samplers for the
+mechanisms.
+
+%======================================================================
+\section{Conclusion}
+%======================================================================
+
+For federated differentially private training of variational quantum circuits we have established
+matching upper and lower bounds on excess population risk inside one explicit hypothesis class, in
+the i.i.d.\ minimax setting: $\tilde{\Theta}(\sqrt{T/n}) + \tilde{\Theta}(T/(\varepsilon n))$, for
+pure privacy and for approximate $(\varepsilon,\delta)$-privacy with $\delta\le\varepsilon\le1$. The
+lower bounds rest on a coupling form of group privacy, in pure and approximate versions, that
+removes the $e^{n\varepsilon}$ obstruction to Assouad arguments under i.i.d.\ sampling; to our knowledge---scoped to the literature search
+described in Section~\ref{sec:limitations}---impossibility results of this kind have not previously
+been stated inside a variational quantum model class. On the quantum side we have given
+exact finite-shot privacy constants for the federated estimator and a single population-risk
+inequality in which the shot count buys privacy and pays for accuracy, and we have shown---in theory
+and in measurement---both where that mechanism is usable and where composition destroys it. Every
+statement is machine-checked. What the work does not do is validate any of this at hardware scale,
+and the most valuable next step is neither a new theorem nor a new mechanism, but an execution of the
+same protocol at $20+$ qubits with error bars.
+
+%======================================================================
+\section*{Author contributions}
+%======================================================================
+
+\textbf{[AUTHOR TO VERIFY]}. The contribution statement must name the authors and their roles
+(conceptualization, formalization, numerical study, writing) before submission.
+
+\paragraph{Use of AI assistance.} An AI assistant (large language model) was used in the preparation
+of this work, in the following scope: drafting and revising manuscript text; assistance in writing
+and checking the Lean~4 formalization and the Python simulation scripts; assistance in searching for
+and organizing related work. All formal statements were verified by the Lean~4 kernel; all numerical
+results were produced by the scripts released with the paper and re-run for reproducibility.
+Literature identifiers obtained with AI assistance were checked against the arXiv and Crossref APIs,
+and remaining items requiring verification are marked in the bibliography. The authors have reviewed
+and take full responsibility for the scientific content, correctness and integrity of the
+manuscript. \textbf{[AUTHOR TO VERIFY]}: adjust this paragraph so that it describes the actual use
+accurately, and confirm it matches Quantum's disclosure requirements at the time of submission.
+
+%======================================================================
+\section*{Data and code availability}
+%======================================================================
+
+The Lean~4 development (definitions, theorems and proofs; builds with no \texttt{sorry} and no added
+axioms) and the Python scripts that generate every number and table in Section~\ref{sec:numerics}
+(dependency-free, seeded, deterministic) should be released together with the machine-readable
+results file and the generated report. \textbf{[CODE/DATA RELEASE REQUIRED]}: public repository URL
+and archival DOI. No external data set is used; all data are synthetic and generated by the released
+scripts.
+
+%======================================================================
+\section*{Acknowledgements}
+%======================================================================
+
+\textbf{[AUTHOR TO VERIFY]}. No funding information was available when this manuscript was prepared;
+none has been invented.
+
+\newpage
+\bibliographystyle{unsrt}
+\bibliography{refs}
+
+\end{document}

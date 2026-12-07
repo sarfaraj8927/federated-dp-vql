@@ -1,0 +1,503 @@
+Numerical programme accompanying the formal development
+=======================================================
+Everything below is empirical: it checks and probes the theorems in
+RequestProject/QML/, it does not prove anything.  Reproduce with
+    python3 experiments/run_all.py
+(wall clock for this run: 411 s)
+
+
+0. Self-checks
+   exact state-vector simulation of the model register against the closed form proved
+   by QML.qubitOutput_eq:                      max |difference| = 5.551e-16
+   DP-SGD written out record by record against its sufficient-statistic form:
+                                               max |difference| = 1.110e-16
+
+------------------------------------------------------------------------------
+
+1. The two-sided rate, measured
+
+A. Sandwich: measured worst case over the family against the proved bounds
+   (T = 8; 'worst' = max over the swept margins of the mean excess population risk)
+
+| n    | eps   | T/(8 eps n) | (3/40)sqrt(T/n) | expmech | dpsgd  | output_pert | rr_majority | nonprivate | upper (explicit) | sandwiched? |
+|------|-------|-------------|-----------------|---------|--------|-------------|-------------|------------|------------------|-------------|
+| 500  | 0.05  | 0.0400      | 0.0095          | 0.3046  | 0.5204 | 0.1167      | 0.4823      | 0.0217     | 5.658            | yes         |
+| 500  | 0.10  | 0.0200      | 0.0095          | 0.1985  | 0.4960 | 0.0713      | 0.4604      | 0.0216     | 3.198            | yes         |
+| 500  | 0.20  | 0.0100      | 0.0095          | 0.1047  | 0.4980 | 0.0388      | 0.4417      | 0.0217     | 1.969            | yes         |
+| 500  | 0.50  | 0.0040      | 0.0095          | 0.0463  | 0.4240 | 0.0267      | 0.3635      | 0.0217     | 1.231            | yes         |
+| 500  | 1.00  | 0.0020      | 0.0095          | 0.0334  | 0.3192 | 0.0227      | 0.2500      | 0.0220     | 0.985            | yes         |
+| 500  | 2.00  | 0.0010      | 0.0095          | 0.0273  | 0.1470 | 0.0229      | 0.1313      | 0.0219     | 0.862            | yes         |
+| 500  | 5.00  | 0.0004      | 0.0095          | 0.0233  | 0.0674 | 0.0216      | 0.0215      | 0.0218     | 0.788            | yes         |
+| 500  | 10.00 | 0.0002      | 0.0095          | 0.0219  | 0.0422 | 0.0215      | 0.0219      | 0.0218     | 0.764            | yes         |
+| 1000 | 0.05  | 0.0200      | 0.0067          | 0.1933  | 0.3131 | 0.0650      | 0.3087      | 0.0161     | 3.195            | yes         |
+| 1000 | 0.10  | 0.0100      | 0.0067          | 0.0960  | 0.3176 | 0.0341      | 0.3033      | 0.0165     | 1.840            | yes         |
+| 1000 | 0.20  | 0.0050      | 0.0067          | 0.0537  | 0.3123 | 0.0234      | 0.2880      | 0.0162     | 1.163            | yes         |
+| 1000 | 0.50  | 0.0020      | 0.0067          | 0.0271  | 0.2354 | 0.0177      | 0.2400      | 0.0163     | 0.757            | yes         |
+| 1000 | 1.00  | 0.0010      | 0.0067          | 0.0199  | 0.1469 | 0.0153      | 0.1847      | 0.0161     | 0.621            | yes         |
+| 1000 | 2.00  | 0.0005      | 0.0067          | 0.0178  | 0.0793 | 0.0154      | 0.0740      | 0.0158     | 0.554            | yes         |
+| 1000 | 5.00  | 0.0002      | 0.0067          | 0.0164  | 0.0352 | 0.0158      | 0.0165      | 0.0159     | 0.513            | yes         |
+| 1000 | 10.00 | 0.0001      | 0.0067          | 0.0166  | 0.0246 | 0.0160      | 0.0162      | 0.0163     | 0.499            | yes         |
+| 2000 | 0.05  | 0.0100      | 0.0047          | 0.0912  | 0.1672 | 0.0327      | 0.1583      | 0.0111     | 1.807            | yes         |
+| 2000 | 0.10  | 0.0050      | 0.0047          | 0.0508  | 0.1629 | 0.0194      | 0.1467      | 0.0109     | 1.068            | yes         |
+| 2000 | 0.20  | 0.0025      | 0.0047          | 0.0283  | 0.1574 | 0.0140      | 0.1463      | 0.0109     | 0.698            | yes         |
+| 2000 | 0.50  | 0.0010      | 0.0047          | 0.0173  | 0.1246 | 0.0112      | 0.1227      | 0.0110     | 0.476            | yes         |
+| 2000 | 1.00  | 0.0005      | 0.0047          | 0.0135  | 0.0784 | 0.0107      | 0.0800      | 0.0109     | 0.402            | yes         |
+| 2000 | 2.00  | 0.0003      | 0.0047          | 0.0126  | 0.0389 | 0.0113      | 0.0437      | 0.0109     | 0.365            | yes         |
+| 2000 | 5.00  | 0.0001      | 0.0047          | 0.0114  | 0.0207 | 0.0109      | 0.0111      | 0.0109     | 0.343            | yes         |
+| 2000 | 10.00 | 0.0001      | 0.0047          | 0.0111  | 0.0159 | 0.0111      | 0.0111      | 0.0110     | 0.335            | yes         |
+| 4000 | 0.05  | 0.0050      | 0.0034          | 0.0453  | 0.0821 | 0.0175      | 0.0800      | 0.0072     | 1.028            | yes         |
+| 4000 | 0.10  | 0.0025      | 0.0034          | 0.0259  | 0.0838 | 0.0107      | 0.0757      | 0.0070     | 0.627            | yes         |
+| 4000 | 0.20  | 0.0013      | 0.0034          | 0.0160  | 0.0823 | 0.0089      | 0.0707      | 0.0071     | 0.427            | yes         |
+| 4000 | 0.50  | 0.0005      | 0.0034          | 0.0103  | 0.0628 | 0.0079      | 0.0632      | 0.0071     | 0.306            | yes         |
+| 4000 | 1.00  | 0.0003      | 0.0034          | 0.0087  | 0.0396 | 0.0073      | 0.0422      | 0.0071     | 0.266            | yes         |
+| 4000 | 2.00  | 0.0001      | 0.0034          | 0.0080  | 0.0229 | 0.0072      | 0.0180      | 0.0071     | 0.246            | yes         |
+| 4000 | 5.00  | 0.0001      | 0.0034          | 0.0073  | 0.0121 | 0.0070      | 0.0074      | 0.0071     | 0.234            | yes         |
+| 4000 | 10.00 | 0.0000      | 0.0034          | 0.0072  | 0.0104 | 0.0072      | 0.0071      | 0.0071     | 0.230            | yes         |
+
+A'. The same measurement at the two margins the theorems single out, rather than
+    at the worst point of the swept grid (the grid maximum is grid-dependent; these
+    two columns are not).  Left block: gamma = T/(2 eps n), the margin of the
+    privacy lower bound.  Right block: gamma = sqrt(T/n)/4, the statistical one.
+
+| n    | eps   | gamma_priv | expmech | output_pert | rr_majority | dpsgd  | T/(8 eps n) | gamma_stat | expmech | nonprivate | (3/40)sqrt(T/n) |
+|------|-------|------------|---------|-------------|-------------|--------|-------------|------------|---------|------------|-----------------|
+| 500  | 0.05  | 0.1600     | 0.0733  | 0.0600      | 0.0742      | 0.0831 | 0.0400      | 0.0316     | 0.0152  | 0.0129     | 0.0095          |
+| 500  | 0.10  | 0.0800     | 0.0380  | 0.0336      | 0.0414      | 0.0403 | 0.0200      | 0.0316     | 0.0148  | 0.0130     | 0.0095          |
+| 500  | 0.20  | 0.0400     | 0.0188  | 0.0168      | 0.0196      | 0.0196 | 0.0100      | 0.0316     | 0.0152  | 0.0129     | 0.0095          |
+| 500  | 0.50  | 0.0160     | 0.0074  | 0.0072      | 0.0081      | 0.0082 | 0.0040      | 0.0316     | 0.0152  | 0.0130     | 0.0095          |
+| 500  | 1.00  | 0.0080     | 0.0039  | 0.0039      | 0.0039      | 0.0040 | 0.0020      | 0.0316     | 0.0139  | 0.0131     | 0.0095          |
+| 500  | 2.00  | 0.0040     | 0.0019  | 0.0019      | 0.0020      | 0.0019 | 0.0010      | 0.0316     | 0.0133  | 0.0128     | 0.0095          |
+| 500  | 5.00  | 0.0016     | 0.0008  | 0.0008      | 0.0008      | 0.0008 | 0.0004      | 0.0316     | 0.0133  | 0.0129     | 0.0095          |
+| 500  | 10.00 | 0.0008     | 0.0004  | 0.0004      | 0.0004      | 0.0004 | 0.0002      | 0.0316     | 0.0132  | 0.0128     | 0.0095          |
+| 1000 | 0.05  | 0.0800     | 0.0375  | 0.0313      | 0.0401      | 0.0397 | 0.0200      | 0.0224     | 0.0108  | 0.0091     | 0.0067          |
+| 1000 | 0.10  | 0.0400     | 0.0180  | 0.0155      | 0.0194      | 0.0200 | 0.0100      | 0.0224     | 0.0108  | 0.0092     | 0.0067          |
+| 1000 | 0.20  | 0.0200     | 0.0095  | 0.0090      | 0.0098      | 0.0103 | 0.0050      | 0.0224     | 0.0106  | 0.0091     | 0.0067          |
+| 1000 | 0.50  | 0.0080     | 0.0039  | 0.0038      | 0.0039      | 0.0040 | 0.0020      | 0.0224     | 0.0103  | 0.0091     | 0.0067          |
+| 1000 | 1.00  | 0.0040     | 0.0019  | 0.0019      | 0.0019      | 0.0019 | 0.0010      | 0.0224     | 0.0092  | 0.0089     | 0.0067          |
+| 1000 | 2.00  | 0.0020     | 0.0010  | 0.0010      | 0.0010      | 0.0010 | 0.0005      | 0.0224     | 0.0094  | 0.0091     | 0.0067          |
+| 1000 | 5.00  | 0.0008     | 0.0004  | 0.0004      | 0.0004      | 0.0004 | 0.0002      | 0.0224     | 0.0091  | 0.0091     | 0.0067          |
+| 1000 | 10.00 | 0.0004     | 0.0002  | 0.0002      | 0.0002      | 0.0002 | 0.0001      | 0.0224     | 0.0092  | 0.0091     | 0.0067          |
+| 2000 | 0.05  | 0.0400     | 0.0182  | 0.0158      | 0.0208      | 0.0204 | 0.0100      | 0.0158     | 0.0078  | 0.0059     | 0.0047          |
+| 2000 | 0.10  | 0.0200     | 0.0095  | 0.0091      | 0.0102      | 0.0099 | 0.0050      | 0.0158     | 0.0075  | 0.0059     | 0.0047          |
+| 2000 | 0.20  | 0.0100     | 0.0049  | 0.0045      | 0.0049      | 0.0051 | 0.0025      | 0.0158     | 0.0070  | 0.0059     | 0.0047          |
+| 2000 | 0.50  | 0.0040     | 0.0021  | 0.0020      | 0.0019      | 0.0019 | 0.0010      | 0.0158     | 0.0066  | 0.0059     | 0.0047          |
+| 2000 | 1.00  | 0.0020     | 0.0009  | 0.0009      | 0.0010      | 0.0010 | 0.0005      | 0.0158     | 0.0061  | 0.0059     | 0.0047          |
+| 2000 | 2.00  | 0.0010     | 0.0005  | 0.0005      | 0.0005      | 0.0005 | 0.0003      | 0.0158     | 0.0062  | 0.0060     | 0.0047          |
+| 2000 | 5.00  | 0.0004     | 0.0002  | 0.0002      | 0.0002      | 0.0002 | 0.0001      | 0.0158     | 0.0060  | 0.0059     | 0.0047          |
+| 2000 | 10.00 | 0.0002     | 0.0001  | 0.0001      | 0.0001      | 0.0001 | 0.0001      | 0.0158     | 0.0059  | 0.0059     | 0.0047          |
+| 4000 | 0.05  | 0.0200     | 0.0094  | 0.0085      | 0.0099      | 0.0103 | 0.0050      | 0.0112     | 0.0054  | 0.0046     | 0.0034          |
+| 4000 | 0.10  | 0.0100     | 0.0046  | 0.0044      | 0.0050      | 0.0051 | 0.0025      | 0.0112     | 0.0052  | 0.0046     | 0.0034          |
+| 4000 | 0.20  | 0.0050     | 0.0024  | 0.0023      | 0.0023      | 0.0025 | 0.0013      | 0.0112     | 0.0049  | 0.0046     | 0.0034          |
+| 4000 | 0.50  | 0.0020     | 0.0010  | 0.0010      | 0.0010      | 0.0010 | 0.0005      | 0.0112     | 0.0048  | 0.0046     | 0.0034          |
+| 4000 | 1.00  | 0.0010     | 0.0005  | 0.0005      | 0.0005      | 0.0005 | 0.0003      | 0.0112     | 0.0047  | 0.0046     | 0.0034          |
+| 4000 | 2.00  | 0.0005     | 0.0002  | 0.0002      | 0.0002      | 0.0003 | 0.0001      | 0.0112     | 0.0047  | 0.0046     | 0.0034          |
+| 4000 | 5.00  | 0.0002     | 0.0001  | 0.0001      | 0.0001      | 0.0001 | 0.0001      | 0.0112     | 0.0047  | 0.0046     | 0.0034          |
+| 4000 | 10.00 | 0.0001     | 0.0001  | 0.0001      | 0.0001      | 0.0000 | 0.0000      | 0.0112     | 0.0046  | 0.0046     | 0.0034          |
+
+B. Privacy crossover at T = 8, n = 2000: excess risk versus 1/(eps n)
+
+| eps    | 1/(eps n) | T/(8 eps n) | expmech | output_pert | rr_majority | dpsgd   |
+|--------|-----------|-------------|---------|-------------|-------------|---------|
+| 0.020  | 2.50e-02  | 0.02500     | 0.21512 | 0.08425     | 0.39050     | 0.39320 |
+| 0.036  | 1.41e-02  | 0.01406     | 0.13723 | 0.04273     | 0.38300     | 0.39850 |
+| 0.063  | 7.91e-03  | 0.00791     | 0.07832 | 0.02755     | 0.40350     | 0.38714 |
+| 0.112  | 4.45e-03  | 0.00445     | 0.04526 | 0.01907     | 0.36500     | 0.35497 |
+| 0.200  | 2.50e-03  | 0.00250     | 0.02862 | 0.01443     | 0.36750     | 0.32100 |
+| 0.356  | 1.41e-03  | 0.00141     | 0.01906 | 0.01234     | 0.33800     | 0.20367 |
+| 0.632  | 7.91e-04  | 0.00079     | 0.01579 | 0.01181     | 0.27900     | 0.12653 |
+| 1.125  | 4.45e-04  | 0.00044     | 0.01326 | 0.01192     | 0.19900     | 0.07095 |
+| 2.000  | 2.50e-04  | 0.00025     | 0.01227 | 0.01153     | 0.08900     | 0.04139 |
+| 3.557  | 1.41e-04  | 0.00014     | 0.01209 | 0.01153     | 0.02800     | 0.02585 |
+| 6.325  | 7.91e-05  | 0.00008     | 0.01178 | 0.01156     | 0.01144     | 0.01991 |
+| 11.247 | 4.45e-05  | 0.00004     | 0.01170 | 0.01147     | 0.01167     | 0.01566 |
+| 20.000 | 2.50e-05  | 0.00003     | 0.01166 | 0.01164     | 0.01158     | 0.01457 |
+
+   fitted log-log exponent of (excess - non-private floor) against 1/(eps n),
+   restricted to the privacy-dominated regime; the prediction is 1.
+| learner     | points | exponent | std err | R^2    | proved slope tolerance | constant |
+|-------------|--------|----------|---------|--------|------------------------|----------|
+| expmech     | 6      | 1.153    | 0.045   | 0.9941 | 0.114                  | 16.239   |
+| output_pert | 4      | 1.312    | 0.040   | 0.9981 | 0.085                  | 8.864    |
+| rr_majority | 10     | 0.462    | 0.127   | 0.6217 | 0.705                  | 3.755    |
+| dpsgd       | 10     | 0.666    | 0.099   | 0.8497 | 0.391                  | 8.898    |
+
+   measured excess risk versus 1/(eps n)  (T = 8, n = 2000)
+      0.54 |                                                                
+           |                               R     R    S    S    S     S    S
+           |                          R          S                         E
+           |                     R         S                          E    O
+           |                          S                         E           
+           |                R    S                    E    E          O     
+           |          S     S                    E         O    O          -
+           |S    S    R     O    O    O    O     O    O               -     
+           |                                                    -           
+   0.00416 |                                               -                
+           |                                          -                     
+           |                                     -                          
+           |                               -                                
+           |                          -                                     
+           |                     -                                          
+           |                -                                               
+           |          -                                                     
+           |     -                                                          
+           |-                                                               
+  1.87e-05 |                                                                
+           +----------------------------------------------------------------
+            2.5e-05                                                    0.025
+            log10 1/(eps n)   (vertical: log10 excess population risk)
+            legend: - = lower bound T/(8 eps n)   E = expmech   O = output_pert   R = rr_majority   S = dpsgd
+
+C. Statistical crossover at eps = 10^6 (effectively non-private): excess risk versus sqrt(T/n)
+
+| n    | sqrt(T/n) | (3/40)sqrt(T/n) | expmech | nonprivate_erm |
+|------|-----------|-----------------|---------|----------------|
+| 250  | 0.1789    | 0.01342         | 0.03084 | 0.03075        |
+| 500  | 0.1265    | 0.00949         | 0.02178 | 0.02150        |
+| 1000 | 0.0894    | 0.00671         | 0.01466 | 0.01476        |
+| 2000 | 0.0632    | 0.00474         | 0.00995 | 0.01006        |
+| 4000 | 0.0447    | 0.00335         | 0.00710 | 0.00710        |
+| 8000 | 0.0316    | 0.00237         | 0.00481 | 0.00480        |
+
+   fitted log-log exponent against sqrt(T/n); the prediction is 1.
+| learner        | exponent | std err | R^2    | proved slope tolerance | constant |
+|----------------|----------|---------|--------|------------------------|----------|
+| expmech        | 1.075    | 0.011   | 0.9996 | 0.030                  | 0.198    |
+| nonprivate_erm | 1.071    | 0.007   | 0.9998 | 0.019                  | 0.195    |
+
+   measured excess risk versus sqrt(T/n)  (T = 8, eps = 10^6)
+    0.0333 |                                                                
+           |                                                               N
+           |                                                                
+           |                                                  N             
+           |                                                                
+           |                                                                
+           |                                      N                        -
+           |                                                                
+           |                         N                                      
+   0.00919 |                                                  -             
+           |                                                                
+           |             N                        -                         
+           |                                                                
+           |                                                                
+           |N                        -                                      
+           |                                                                
+           |             -                                                  
+           |                                                                
+           |-                                                               
+    0.0022 |                                                                
+           +----------------------------------------------------------------
+            0.0316                                                     0.179
+            log10 sqrt(T/n)   (vertical: log10 excess population risk)
+            legend: - = lower bound (3/40)sqrt(T/n)   E = expmech   N = nonprivate_erm
+
+------------------------------------------------------------------------------
+
+2. A non-adversarial task
+
+Federated DP-SGD on a non-adversarial task -- preset 'smoke', backend 'reference'
+   4 qubits, 8 gates, n = 240 across 4 parties, 6 rounds, 3 seeds.
+   THIS IS A SMOKE TEST OF THE CODE PATH, NOT EVIDENCE ABOUT THE THEORY.
+   At this scale the numbers below say nothing about hardware-scale behaviour;
+   the 'paper' preset on a GPU simulator is what would.
+
+| eps   | test error | test risk | degradation vs non-private | T/(eps n) | ratio degradation / (T/(eps n)) |
+|-------|------------|-----------|----------------------------|-----------|---------------------------------|
+| 0.10  | 0.4472     | 0.4814    | 0.0251                     | 0.33333   | 0.075                           |
+| 0.30  | 0.4708     | 0.4779    | 0.0216                     | 0.11111   | 0.195                           |
+| 1.00  | 0.4264     | 0.4697    | 0.0134                     | 0.03333   | 0.403                           |
+| 3.00  | 0.4222     | 0.4626    | 0.0063                     | 0.01111   | 0.566                           |
+| 10.00 | 0.4153     | 0.4571    | 0.0008                     | 0.00333   | 0.234                           |
+| inf   | 0.4167     | 0.4563    | 0.0000                     | -         | -                               |
+
+   The useful reading is the last column: if the privacy term of the upper bound
+   tracks the measured degradation, the ratio is roughly constant across eps even
+   though the constant itself is far from 1.
+
+------------------------------------------------------------------------------
+
+3. Shot-noise privacy on the actual estimator
+
+Shot noise as the privacy mechanism: exact privacy loss and test error versus N
+   circuit: 4 qubits, 6 trainable gates; n = 200 pooled records, 500 test points,
+   15 rounds, 180 releases per run, mu = 0.25, sensitivity Delta = 1/n = 0.0050,
+   free-privacy threshold of QML.DP.shotNoise_free_privacy_federated at eps = 1.0:  N <= eps*mu*n = 50 shots.
+
+| N (shots) | exact eps per release | proved N log(1+D/mu) | total eps (basic) | test error | test risk | N <= eps mu n |
+|-----------|-----------------------|----------------------|-------------------|------------|-----------|---------------|
+| 1         | 0.0198                | 0.0198               | 3.564             | 0.4552     | 0.4832    | yes           |
+| 2         | 0.0396                | 0.0396               | 7.129             | 0.4916     | 0.4990    | yes           |
+| 5         | 0.0990                | 0.0990               | 17.822            | 0.4052     | 0.4636    | yes           |
+| 10        | 0.1980                | 0.1980               | 35.645            | 0.2112     | 0.3565    | yes           |
+| 25        | 0.4951                | 0.4951               | 89.112            | 0.1480     | 0.3272    | yes           |
+| 50        | 0.9901                | 0.9901               | 178.224           | 0.1020     | 0.3119    | yes           |
+| 100       | 1.9803                | 1.9803               | 356.447           | 0.0664     | 0.3028    | no            |
+| 200       | 3.9605                | 3.9605               | 712.895           | 0.0432     | 0.2976    | no            |
+| 500       | 9.9013                | 9.9013               | 1782.236          | 0.0436     | 0.2943    | no            |
+| 1000      | 19.8026               | 19.8026              | 3564.473          | 0.0444     | 0.2968    | no            |
+
+   crossing points at the target eps = 1.0:
+     largest N with per-release loss   <= eps : 50
+     largest N with accumulated budget <= eps : None
+   (the second is the honest one: 180 releases are made, and basic composition
+    multiplies the per-release loss by that count.)
+
+   How many shots per release a *total* budget of eps = 1.0 actually buys, as a
+   function of the number of released numbers (delta = 1e-5 for the advanced bound):
+| releases K | eps/release (basic) | shots (basic) | eps/release (advanced) | shots (advanced) | advanced regime valid |
+|------------|---------------------|---------------|------------------------|------------------|-----------------------|
+| 12         | 0.08333             | 4.21          | 0.05668                | 2.86             | yes                   |
+| 60         | 0.01667             | 0.84          | 0.02535                | 1.28             | yes                   |
+| 180        | 0.00556             | 0.28          | 0.01463                | 0.74             | yes                   |
+| 600        | 0.00167             | 0.08          | 0.00802                | 0.40             | yes                   |
+| 1800       | 0.00056             | 0.03          | 0.00463                | 0.23             | yes                   |
+
+   The same quantity as the pooled sample grows (K = 180 releases, eps = 1.0):
+| n       | free threshold eps*mu*n (one release) | shots/release (basic, K releases) | shots/release (advanced) |
+|---------|---------------------------------------|-----------------------------------|--------------------------|
+| 200     | 50                                    | 0.3                               | 0.7                      |
+| 1000    | 250                                   | 1.4                               | 3.7                      |
+| 10000   | 2500                                  | 13.9                              | 36.6                     |
+| 100000  | 25000                                 | 138.9                             | 365.9                    |
+| 1000000 | 250000                                | 1388.9                            | 3658.7                   |
+
+   accuracy and privacy against the shot count (same axes)
+  5.12e+03 |                                                                
+           |                                                               A
+           |                                                         A      
+           |                                                A               
+           |                                          A                     
+           |                                    A                           
+           |                             A                                  
+           |                     A                                          
+           |               A                                               e
+      11.8 |                                                         e      
+           |      A                                                         
+           |A                                               e               
+           |                                          e                     
+           |-     -        -     -       -      -     -     -        -     -
+           |x     x        x             e                                  
+           |                     e       x                                  
+           |               e                    x                           
+           |      e                                   x     x        x     x
+           |e                                                               
+    0.0138 |                                                                
+           +----------------------------------------------------------------
+            1                                                          1e+03
+            log10 shots N   (vertical: log10 test error / privacy loss)
+            legend: x = test error   e = exact eps per release   A = accumulated eps   - = target eps
+
+------------------------------------------------------------------------------
+
+4. Non-i.i.d. parties: client drift and heterogeneity
+
+Client drift and heterogeneity across non-i.i.d. parties
+   4 qubits, 6 gates, pooled n = 600, 5 local steps at step size 0.40,
+   empirical smoothness Ls = 0.122 of the pooled gradient field.
+
+| parties | skew | zeta (dissimilarity) | measured drift | bound (zeta/Ls)((1+eta Ls)^tau - 1) | bound 3 eta zeta tau | small-step regime | respected |
+|---------|------|----------------------|----------------|-------------------------------------|----------------------|-------------------|-----------|
+| 2       | 0.00 | 0.01110              | 0.02153        | 0.02448                             | 0.06662              | yes               | yes       |
+| 2       | 0.30 | 0.00956              | 0.01742        | 0.02108                             | 0.05736              | yes               | yes       |
+| 2       | 0.60 | 0.01225              | 0.02295        | 0.02701                             | 0.07348              | yes               | yes       |
+| 2       | 0.90 | 0.01181              | 0.02317        | 0.02603                             | 0.07084              | yes               | yes       |
+| 4       | 0.00 | 0.03329              | 0.06730        | 0.07340                             | 0.19972              | yes               | yes       |
+| 4       | 0.30 | 0.02918              | 0.06092        | 0.06433                             | 0.17505              | yes               | yes       |
+| 4       | 0.60 | 0.01832              | 0.03753        | 0.04039                             | 0.10991              | yes               | yes       |
+| 4       | 0.90 | 0.03541              | 0.06826        | 0.07809                             | 0.21249              | yes               | yes       |
+| 8       | 0.00 | 0.04398              | 0.08404        | 0.09699                             | 0.26391              | yes               | yes       |
+| 8       | 0.30 | 0.04751              | 0.09449        | 0.10477                             | 0.28508              | yes               | yes       |
+| 8       | 0.60 | 0.04200              | 0.08467        | 0.09261                             | 0.25199              | yes               | yes       |
+| 8       | 0.90 | 0.03444              | 0.07212        | 0.07593                             | 0.20661              | yes               | yes       |
+
+| parties | skew | risk penalty of the drifted model | bound L * drift | deployment penalty | heterogeneity term sum w_j TV_j | respected |
+|---------|------|-----------------------------------|-----------------|--------------------|---------------------------------|-----------|
+| 2       | 0.00 | 0.00260                           | 0.01224         | -0.00000           | 0.00000                         | yes       |
+| 2       | 0.30 | 0.00245                           | 0.01054         | -0.00107           | 0.11250                         | yes       |
+| 2       | 0.60 | 0.00311                           | 0.01350         | -0.00213           | 0.22500                         | yes       |
+| 2       | 0.90 | 0.00278                           | 0.01302         | -0.00325           | 0.33750                         | yes       |
+| 4       | 0.00 | 0.00428                           | 0.03670         | 0.00000            | 0.00000                         | yes       |
+| 4       | 0.30 | 0.00490                           | 0.03217         | -0.00091           | 0.09375                         | yes       |
+| 4       | 0.60 | 0.00449                           | 0.02020         | -0.00179           | 0.18750                         | yes       |
+| 4       | 0.90 | 0.00492                           | 0.03905         | -0.00270           | 0.28125                         | yes       |
+| 8       | 0.00 | 0.00867                           | 0.04849         | 0.00000            | 0.00000                         | yes       |
+| 8       | 0.30 | 0.01217                           | 0.05239         | -0.00081           | 0.08437                         | yes       |
+| 8       | 0.60 | 0.01141                           | 0.04630         | -0.00158           | 0.16875                         | yes       |
+| 8       | 0.90 | 0.00796                           | 0.03797         | -0.00236           | 0.25313                         | yes       |
+
+   The party laws share the class-conditionals of the deployment law and differ only
+   in the label marginal, so the total-variation column is exact, not an estimate,
+   and the two expectations are computed in closed form (no sampling noise).  The
+   bound holds in every row with two orders of magnitude to spare, and the realized
+   penalty is in fact negative here -- skewing towards the majority class happens to
+   help on this task.  The heterogeneity term is thus valid but pessimistic: it is a
+   worst case over all losses, whereas a fixed model sees only one.
+
+   The drift bound is by contrast close to tight: the measured drift is 85-95% of
+   the exact bound (zeta/Ls)((1+eta Ls)^tau - 1) and about a third of the simplified
+   small-step form 3 eta zeta tau.
+
+------------------------------------------------------------------------------
+
+5. Composition inside a real training run
+
+Composition inside a real training run (hard family, T = 8, n = 4000, gamma = 0.05)
+   DP-SGD is run for K rounds at the per-round budget each accounting allows for the
+   given total; the excess population risk is measured (120 repetitions, delta = 1e-05).
+   Non-private reference (same learner, no noise): excess risk 0.00833.
+
+| eps total | rounds K | eps/round basic | excess  | eps/round advanced | excess  | eps/round Renyi | excess  | best accounting |
+|-----------|----------|-----------------|---------|--------------------|---------|-----------------|---------|-----------------|
+| 0.5       | 1        | 0.5000          | 0.01127 | 0.1010             | 0.01577 | 0.1020          | 0.01571 | basic           |
+| 0.5       | 2        | 0.2500          | 0.01096 | 0.0714             | 0.02041 | 0.0721          | 0.02034 | basic           |
+| 0.5       | 5        | 0.1000          | 0.01626 | 0.0452             | 0.02199 | 0.0456          | 0.02197 | basic           |
+| 0.5       | 10       | 0.0500          | 0.02200 | 0.0319             | 0.02283 | 0.0323          | 0.02288 | basic           |
+| 0.5       | 20       | 0.0250          | 0.02458 | 0.0226             | 0.02412 | 0.0228          | 0.02427 | advanced        |
+| 0.5       | 50       | 0.0100          | 0.02228 | 0.0143             | 0.02273 | 0.0144          | 0.02265 | basic           |
+| 0.5       | 100      | 0.0050          | 0.02473 | 0.0101             | 0.02475 | 0.0102          | 0.02475 | basic           |
+| 0.5       | 200      | 0.0025          | 0.02516 | 0.0071             | 0.02527 | 0.0072          | 0.02532 | basic           |
+| 1.0       | 1        | 1.0000          | 0.01070 | 0.1963             | 0.01314 | 0.1999          | 0.01308 | basic           |
+| 1.0       | 2        | 0.5000          | 0.00979 | 0.1388             | 0.01435 | 0.1413          | 0.01423 | basic           |
+| 1.0       | 5        | 0.2000          | 0.01112 | 0.0878             | 0.01734 | 0.0894          | 0.01715 | basic           |
+| 1.0       | 10       | 0.1000          | 0.01649 | 0.0621             | 0.02025 | 0.0632          | 0.02024 | basic           |
+| 1.0       | 20       | 0.0500          | 0.02164 | 0.0439             | 0.02249 | 0.0447          | 0.02233 | basic           |
+| 1.0       | 50       | 0.0200          | 0.02410 | 0.0278             | 0.02276 | 0.0283          | 0.02263 | renyi           |
+| 1.0       | 100      | 0.0100          | 0.02363 | 0.0196             | 0.02413 | 0.0200          | 0.02417 | basic           |
+| 1.0       | 200      | 0.0050          | 0.02668 | 0.0139             | 0.02537 | 0.0141          | 0.02540 | advanced        |
+| 3.0       | 1        | 3.0000          | 0.01040 | 0.5355             | 0.01072 | 0.5568          | 0.01069 | basic           |
+| 3.0       | 2        | 1.5000          | 0.00988 | 0.3787             | 0.01030 | 0.3937          | 0.01026 | basic           |
+| 3.0       | 5        | 0.6000          | 0.00868 | 0.2395             | 0.01052 | 0.2490          | 0.01030 | basic           |
+| 3.0       | 10       | 0.3000          | 0.00896 | 0.1694             | 0.01166 | 0.1761          | 0.01143 | basic           |
+| 3.0       | 20       | 0.1500          | 0.01261 | 0.1198             | 0.01473 | 0.1245          | 0.01427 | basic           |
+| 3.0       | 50       | 0.0600          | 0.01960 | 0.0757             | 0.01730 | 0.0787          | 0.01700 | renyi           |
+| 3.0       | 100      | 0.0300          | 0.02286 | 0.0536             | 0.02022 | 0.0557          | 0.01971 | renyi           |
+| 3.0       | 200      | 0.0150          | 0.02370 | 0.0379             | 0.02236 | 0.0394          | 0.02218 | renyi           |
+
+   Best achievable excess risk at each total budget, and the round count and
+   accounting that achieve it:
+| eps total | best excess | at K rounds | accounting | best under basic only | at K |
+|-----------|-------------|-------------|------------|-----------------------|------|
+| 0.5       | 0.01096     | 2           | basic      | 0.01096               | 2    |
+| 1.0       | 0.00979     | 2           | basic      | 0.00979               | 2    |
+| 3.0       | 0.00868     | 5           | basic      | 0.00868               | 5    |
+
+   Accumulated budget during a run at eps/round = 0.05 (the curve a practitioner
+   watches; delta = 1e-05):
+| round | basic  | advanced | Renyi (optimised order) |
+|-------|--------|----------|-------------------------|
+| 1     | 0.050  | 0.244    | 0.242                   |
+| 2     | 0.100  | 0.347    | 0.344                   |
+| 5     | 0.250  | 0.555    | 0.549                   |
+| 10    | 0.500  | 0.796    | 0.784                   |
+| 25    | 1.250  | 1.293    | 1.264                   |
+| 50    | 2.500  | 1.884    | 1.826                   |
+| 100   | 5.000  | 2.774    | 2.662                   |
+| 200   | 10.000 | 4.143    | 3.930                   |
+
+   Caveat on the comparison: basic composition certifies *pure* eps-DP, while the
+   advanced and Renyi rows certify (eps, delta)-DP with delta = 1e-05.  They are
+   therefore not the same guarantee, and a run that is only feasible under the
+   advanced accounting has bought its extra rounds with that delta.
+
+   accumulated privacy budget against the round index
+      11.7 |                                                                
+           |                                                            bbbb
+           |                                                        bbbbb   
+           |                                                     bbbb       
+           |                                                 bbbbb   arrrrrr
+           |                                              bbbb arrrrrrr     
+           |                                          bbbrrrrrrrr           
+           |                                      arrrrrrr                  
+           |                                rrrrrrr                         
+      0.82 |                         arr rrrbbbb                            
+           |                   r r r r   bbb                                
+           |             r  r        bbb                                    
+           |        r            b b                                        
+           |r                  b                                            
+           |                b                                               
+           |             b                                                  
+           |        b                                                       
+           |                                                                
+           |b                                                               
+    0.0427 |                                                                
+           +----------------------------------------------------------------
+            1                                                            200
+            log10 round   (vertical: log10 accumulated eps)
+            legend: b = basic   a = advanced   r = Renyi
+
+------------------------------------------------------------------------------
+
+6. Ablations isolating the quantum structure
+
+A. The light cone: out-of-cone gates cannot move the output
+
+| qubits | gates T | entanglers | cone size |C| | max |change| out of cone | max |change| in cone | radius from T | radius from |C| |
+|--------|---------|------------|---------------|--------------------------|----------------------|---------------|-----------------|
+| 4      | 12      | False      | 3             | 1.22e-15                 | 1.989                | 0.2555        | 0.1245          |
+| 4      | 12      | True       | 12            | 0.00e+00                 | 1.920                | 0.2555        | 0.2555          |
+| 6      | 18      | True       | 18            | 0.00e+00                 | 0.864                | 0.3216        | 0.3216          |
+| 8      | 8       | chain      | 2             | 2.33e-15                 | 1.978                | 0.2047        | 0.1035          |
+| 8      | 16      | chain      | 5             | 2.33e-15                 | 1.920                | 0.3006        | 0.1601          |
+| 8      | 24      | chain      | 9             | 2.22e-15                 | 1.757                | 0.3805        | 0.2181          |
+| 8      | 40      | chain      | 20            | 2.55e-15                 | 1.177                | 0.5179        | 0.3419          |
+
+   The prediction is exact cancellation out of the cone: every entry of the fifth
+   column is at floating-point level, over 400 random redraws per row, while the
+   sixth is O(1).  With a *ring* of CNOTs the cone closes over the whole register
+   after a single entangling layer, so |C| = T and the refinement buys nothing;
+   with a *chain* it grows by one wire per layer and the confidence radius computed
+   from |C| is genuinely smaller until the cone saturates.  That is the honest scope
+   of the light-cone bound: it is a statement about shallow circuits.
+
+B. The barren plateau: gradient variance and the sample size private training needs
+
+| qubits q | gates | grad variance | typical |grad| | implied n >= 1/(8 eps G), eps = 1 |
+|----------|-------|---------------|----------------|-----------------------------------|
+| 2        | 4     | 1.376e-01     | 3.709e-01      | 0.3                               |
+| 4        | 16    | 2.959e-02     | 1.720e-01      | 0.7                               |
+| 6        | 36    | 7.683e-03     | 8.765e-02      | 1.4                               |
+| 8        | 64    | 1.860e-03     | 4.313e-02      | 2.9                               |
+| 10       | 100   | 5.438e-04     | 2.332e-02      | 5.4                               |
+| 12       | 144   | 1.287e-04     | 1.135e-02      | 11.0                              |
+
+   fitted exponents against 2^q (a variance decaying like 2^{-q} gives exponent -1,
+   and the implied sample size the exponent +1/2):
+| quantity          | exponent in 2^q | std err | R^2    |
+|-------------------|-----------------|---------|--------|
+| gradient variance | -0.995          | 0.014   | 0.9992 |
+| required n        | 0.498           | 0.007   | 0.9992 |
+
+   extrapolating the fitted law to qubit counts this environment cannot simulate
+   (an extrapolation, not a measurement):
+| qubits q | extrapolated variance | extrapolated n needed at eps = 1 |
+|----------|-----------------------|----------------------------------|
+| 16       | 8.050e-06             | 4.406e+01                        |
+| 20       | 5.101e-07             | 1.750e+02                        |
+| 30       | 5.155e-10             | 5.505e+03                        |
+| 40       | 5.210e-13             | 1.732e+05                        |
+| 50       | 5.266e-16             | 5.447e+06                        |
+
+   gradient variance and the private sample size against the register dimension
+      15.5 |                                                                
+           |                                                               n
+           |                                                  n             
+           |                                      n                         
+           |                         n                                      
+           |             n                                                  
+           |n                                                               
+           |v                                                               
+           |                                                                
+    0.0517 |                                                                
+           |             v                                                  
+           |                                                                
+           |                         v                                      
+           |                                                                
+           |                                      v                         
+           |                                                                
+           |                                                  v             
+           |                                                                
+           |                                                               v
+  9.16e-05 |                                                                
+           +----------------------------------------------------------------
+            4                                                        4.1e+03
+            log10 2^q   (vertical: log10 variance / required sample size)
+            legend: v = gradient variance   n = required n

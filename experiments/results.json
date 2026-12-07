@@ -1,0 +1,519 @@
+{
+  "experiment_1_2": {
+    "setting": {
+      "qubits": 4,
+      "gates": 6,
+      "n_train": 1000,
+      "n_test": 1000,
+      "parties": 5,
+      "rounds": 5,
+      "learning_rate": 1.0,
+      "repetitions": 5,
+      "delta": 0.05,
+      "B": 3.141592653589793,
+      "L": 0.5
+    },
+    "uniform_bound": 0.17584843085638716,
+    "runs": [
+      {
+        "epsilon": 0.1,
+        "empirical_risk": 0.46802582535383275,
+        "test_risk": 0.46953612229564723,
+        "generalization_gap": 0.001510296941814504,
+        "max_abs_gap": 0.007710004201864795,
+        "test_error_rate": 0.4318000000000001
+      },
+      {
+        "epsilon": 0.3,
+        "empirical_risk": 0.40793267145801276,
+        "test_risk": 0.41365358363389537,
+        "generalization_gap": 0.005720912175882631,
+        "max_abs_gap": 0.010702928504121856,
+        "test_error_rate": 0.30300000000000005
+      },
+      {
+        "epsilon": 1.0,
+        "empirical_risk": 0.38157497925013667,
+        "test_risk": 0.38972027243317797,
+        "generalization_gap": 0.00814529318304138,
+        "max_abs_gap": 0.009215483652853573,
+        "test_error_rate": 0.2354
+      },
+      {
+        "epsilon": 3.0,
+        "empirical_risk": 0.3769527841439296,
+        "test_risk": 0.3854783715167561,
+        "generalization_gap": 0.008525587372826559,
+        "max_abs_gap": 0.009315271737390884,
+        "test_error_rate": 0.2102
+      },
+      {
+        "epsilon": 10.0,
+        "empirical_risk": 0.37569096352603815,
+        "test_risk": 0.38431048364268017,
+        "generalization_gap": 0.008619520116642044,
+        "max_abs_gap": 0.00950497342929435,
+        "test_error_rate": 0.2012
+      },
+      {
+        "epsilon": null,
+        "empirical_risk": 0.3752076200665204,
+        "test_risk": 0.3838611744358813,
+        "generalization_gap": 0.00865355436936086,
+        "max_abs_gap": 0.009577590489082355,
+        "test_error_rate": 0.1976
+      }
+    ],
+    "bound_respected": true
+  },
+  "experiment_3": {
+    "privacy_loss": [
+      {
+        "n": 100,
+        "shots": 10,
+        "mu": 0.1,
+        "exact_privacy_loss": 0.20202707317519497,
+        "proved_bound_N_log": 0.9531017980432493,
+        "linearised_bound": 1.0,
+        "bound_respected": true
+      },
+      {
+        "n": 100,
+        "shots": 10,
+        "mu": 0.25,
+        "exact_privacy_loss": 0.20202707317519497,
+        "proved_bound_N_log": 0.3922071315328133,
+        "linearised_bound": 0.4,
+        "bound_respected": true
+      },
+      {
+        "n": 100,
+        "shots": 100,
+        "mu": 0.1,
+        "exact_privacy_loss": 2.0202707317519497,
+        "proved_bound_N_log": 9.531017980432493,
+        "linearised_bound": 10.0,
+        "bound_respected": true
+      },
+      {
+        "n": 100,
+        "shots": 100,
+        "mu": 0.25,
+        "exact_privacy_loss": 2.0202707317519497,
+        "proved_bound_N_log": 3.922071315328133,
+        "linearised_bound": 4.0,
+        "bound_respected": true
+      },
+      {
+        "n": 100,
+        "shots": 1000,
+        "mu": 0.1,
+        "exact_privacy_loss": 20.202707317519526,
+        "proved_bound_N_log": 95.31017980432493,
+        "linearised_bound": 100.0,
+        "bound_respected": true
+      },
+      {
+        "n": 100,
+        "shots": 1000,
+        "mu": 0.25,
+        "exact_privacy_loss": 20.202707317519526,
+        "proved_bound_N_log": 39.22071315328133,
+        "linearised_bound": 40.0,
+        "bound_respected": true
+      },
+      {
+        "n": 1000,
+        "shots": 10,
+        "mu": 0.1,
+        "exact_privacy_loss": 0.020020026706730754,
+        "proved_bound_N_log": 0.09950330853168092,
+        "linearised_bound": 0.09999999999999999,
+        "bound_respected": true
+      },
+      {
+        "n": 1000,
+        "shots": 10,
+        "mu": 0.25,
+        "exact_privacy_loss": 0.020020026706730754,
+        "proved_bound_N_log": 0.03992021269537457,
+        "linearised_bound": 0.04,
+        "bound_respected": true
+      },
+      {
+        "n": 1000,
+        "shots": 100,
+        "mu": 0.1,
+        "exact_privacy_loss": 0.2002002670673022,
+        "proved_bound_N_log": 0.9950330853168092,
+        "linearised_bound": 1.0,
+        "bound_respected": true
+      },
+      {
+        "n": 1000,
+        "shots": 100,
+        "mu": 0.25,
+        "exact_privacy_loss": 0.2002002670673022,
+        "proved_bound_N_log": 0.3992021269537457,
+        "linearised_bound": 0.4,
+        "bound_respected": true
+      },
+      {
+        "n": 1000,
+        "shots": 1000,
+        "mu": 0.1,
+        "exact_privacy_loss": 2.002002670673164,
+        "proved_bound_N_log": 9.950330853168092,
+        "linearised_bound": 10.0,
+        "bound_respected": true
+      },
+      {
+        "n": 1000,
+        "shots": 1000,
+        "mu": 0.25,
+        "exact_privacy_loss": 2.002002670673164,
+        "proved_bound_N_log": 3.9920212695374566,
+        "linearised_bound": 4.0,
+        "bound_respected": true
+      },
+      {
+        "n": 10000,
+        "shots": 10,
+        "mu": 0.1,
+        "exact_privacy_loss": 0.002000200026670562,
+        "proved_bound_N_log": 0.009995003330834232,
+        "linearised_bound": 0.01,
+        "bound_respected": true
+      },
+      {
+        "n": 10000,
+        "shots": 10,
+        "mu": 0.25,
+        "exact_privacy_loss": 0.002000200026670562,
+        "proved_bound_N_log": 0.0039992002132689134,
+        "linearised_bound": 0.004,
+        "bound_respected": true
+      },
+      {
+        "n": 10000,
+        "shots": 100,
+        "mu": 0.1,
+        "exact_privacy_loss": 0.020002000266700293,
+        "proved_bound_N_log": 0.09995003330834232,
+        "linearised_bound": 0.09999999999999999,
+        "bound_respected": true
+      },
+      {
+        "n": 10000,
+        "shots": 100,
+        "mu": 0.25,
+        "exact_privacy_loss": 0.020002000266700293,
+        "proved_bound_N_log": 0.03999200213268913,
+        "linearised_bound": 0.04,
+        "bound_respected": true
+      },
+      {
+        "n": 10000,
+        "shots": 1000,
+        "mu": 0.1,
+        "exact_privacy_loss": 0.2000200026670882,
+        "proved_bound_N_log": 0.9995003330834232,
+        "linearised_bound": 1.0,
+        "bound_respected": true
+      },
+      {
+        "n": 10000,
+        "shots": 1000,
+        "mu": 0.25,
+        "exact_privacy_loss": 0.2000200026670882,
+        "proved_bound_N_log": 0.3999200213268913,
+        "linearised_bound": 0.4,
+        "bound_respected": true
+      }
+    ],
+    "free_shot_budget": [
+      {
+        "epsilon": 0.1,
+        "mu": 0.1,
+        "n": 1000,
+        "max_free_shots": 10
+      },
+      {
+        "epsilon": 0.1,
+        "mu": 0.1,
+        "n": 10000,
+        "max_free_shots": 100
+      },
+      {
+        "epsilon": 0.1,
+        "mu": 0.25,
+        "n": 1000,
+        "max_free_shots": 25
+      },
+      {
+        "epsilon": 0.1,
+        "mu": 0.25,
+        "n": 10000,
+        "max_free_shots": 250
+      },
+      {
+        "epsilon": 1.0,
+        "mu": 0.1,
+        "n": 1000,
+        "max_free_shots": 100
+      },
+      {
+        "epsilon": 1.0,
+        "mu": 0.1,
+        "n": 10000,
+        "max_free_shots": 1000
+      },
+      {
+        "epsilon": 1.0,
+        "mu": 0.25,
+        "n": 1000,
+        "max_free_shots": 250
+      },
+      {
+        "epsilon": 1.0,
+        "mu": 0.25,
+        "n": 10000,
+        "max_free_shots": 2500
+      }
+    ],
+    "all_bounds_respected": true
+  },
+  "experiment_4": {
+    "gates": 12,
+    "cone": [
+      0,
+      4,
+      8
+    ],
+    "outside_cone": [
+      1,
+      2,
+      3,
+      5,
+      6,
+      7,
+      9,
+      10,
+      11
+    ],
+    "max_output_change_outside_cone": 1.2212453270876722e-15,
+    "max_output_change_inside_cone": 1.9677973018578454,
+    "bound_with_gate_count": 0.6232840611959274,
+    "bound_with_cone_size": 0.2798832276188616
+  },
+  "experiment_5": [
+    {
+      "epsilon_per_round": 0.05,
+      "rounds": 1,
+      "delta": 1e-05,
+      "basic_composition": 0.05,
+      "advanced_composition": 0.24367629560940407,
+      "regime_condition_holds": true,
+      "advanced_better": false
+    },
+    {
+      "epsilon_per_round": 0.05,
+      "rounds": 5,
+      "delta": 1e-05,
+      "basic_composition": 0.25,
+      "advanced_composition": 0.5552415065723368,
+      "regime_condition_holds": true,
+      "advanced_better": false
+    },
+    {
+      "epsilon_per_round": 0.05,
+      "rounds": 10,
+      "delta": 1e-05,
+      "basic_composition": 0.5,
+      "advanced_composition": 0.7962135646925732,
+      "regime_condition_holds": true,
+      "advanced_better": false
+    },
+    {
+      "epsilon_per_round": 0.05,
+      "rounds": 25,
+      "delta": 1e-05,
+      "basic_composition": 1.25,
+      "advanced_composition": 1.2933814780470203,
+      "regime_condition_holds": true,
+      "advanced_better": false
+    },
+    {
+      "epsilon_per_round": 0.05,
+      "rounds": 50,
+      "delta": 1e-05,
+      "basic_composition": 2.5,
+      "advanced_composition": 1.8840351061037781,
+      "regime_condition_holds": true,
+      "advanced_better": true
+    },
+    {
+      "epsilon_per_round": 0.05,
+      "rounds": 100,
+      "delta": 1e-05,
+      "basic_composition": 5.0,
+      "advanced_composition": 2.7742629560940406,
+      "regime_condition_holds": true,
+      "advanced_better": true
+    },
+    {
+      "epsilon_per_round": 0.05,
+      "rounds": 200,
+      "delta": 1e-05,
+      "basic_composition": 10.0,
+      "advanced_composition": 4.143070212207556,
+      "regime_condition_holds": true,
+      "advanced_better": true
+    },
+    {
+      "epsilon_per_round": 0.1,
+      "rounds": 1,
+      "delta": 1e-05,
+      "basic_composition": 0.1,
+      "advanced_composition": 0.49485259121880815,
+      "regime_condition_holds": true,
+      "advanced_better": false
+    },
+    {
+      "epsilon_per_round": 0.1,
+      "rounds": 5,
+      "delta": 1e-05,
+      "basic_composition": 0.5,
+      "advanced_composition": 1.1479830131446735,
+      "regime_condition_holds": true,
+      "advanced_better": false
+    },
+    {
+      "epsilon_per_round": 0.1,
+      "rounds": 10,
+      "delta": 1e-05,
+      "basic_composition": 1.0,
+      "advanced_composition": 1.6674271293851466,
+      "regime_condition_holds": true,
+      "advanced_better": false
+    },
+    {
+      "epsilon_per_round": 0.1,
+      "rounds": 25,
+      "delta": 1e-05,
+      "basic_composition": 2.5,
+      "advanced_composition": 2.7742629560940406,
+      "regime_condition_holds": true,
+      "advanced_better": false
+    },
+    {
+      "epsilon_per_round": 0.1,
+      "rounds": 50,
+      "delta": 1e-05,
+      "basic_composition": 5.0,
+      "advanced_composition": 4.143070212207556,
+      "regime_condition_holds": true,
+      "advanced_better": true
+    },
+    {
+      "epsilon_per_round": 0.1,
+      "rounds": 100,
+      "delta": 1e-05,
+      "basic_composition": 10.0,
+      "advanced_composition": 6.298525912188081,
+      "regime_condition_holds": true,
+      "advanced_better": true
+    },
+    {
+      "epsilon_per_round": 0.1,
+      "rounds": 200,
+      "delta": 1e-05,
+      "basic_composition": 20.0,
+      "advanced_composition": 9.786140424415112,
+      "regime_condition_holds": true,
+      "advanced_better": true
+    }
+  ],
+  "experiment_6": [
+    {
+      "gates": 8,
+      "n": 200,
+      "epsilon": 0.5,
+      "margin_gamma": 0.04,
+      "measured_excess_risk": 0.01887499999999993,
+      "proved_lower_bound": 0.01,
+      "optimal_margin_bound_T_over_8_eps_n": 0.01,
+      "lower_bound_respected": true
+    },
+    {
+      "gates": 8,
+      "n": 200,
+      "epsilon": 0.5,
+      "margin_gamma": 0.08,
+      "measured_excess_risk": 0.03862499999999985,
+      "proved_lower_bound": 0.0,
+      "optimal_margin_bound_T_over_8_eps_n": 0.01,
+      "lower_bound_respected": true
+    },
+    {
+      "gates": 8,
+      "n": 200,
+      "epsilon": 1.0,
+      "margin_gamma": 0.02,
+      "measured_excess_risk": 0.009674999999999974,
+      "proved_lower_bound": 0.005,
+      "optimal_margin_bound_T_over_8_eps_n": 0.005,
+      "lower_bound_respected": true
+    },
+    {
+      "gates": 8,
+      "n": 200,
+      "epsilon": 1.0,
+      "margin_gamma": 0.04,
+      "measured_excess_risk": 0.018149999999999923,
+      "proved_lower_bound": 0.0,
+      "optimal_margin_bound_T_over_8_eps_n": 0.005,
+      "lower_bound_respected": true
+    },
+    {
+      "gates": 8,
+      "n": 1000,
+      "epsilon": 0.5,
+      "margin_gamma": 0.008,
+      "measured_excess_risk": 0.0037249999999999844,
+      "proved_lower_bound": 0.002,
+      "optimal_margin_bound_T_over_8_eps_n": 0.002,
+      "lower_bound_respected": true
+    },
+    {
+      "gates": 8,
+      "n": 1000,
+      "epsilon": 0.5,
+      "margin_gamma": 0.016,
+      "measured_excess_risk": 0.00763499999999997,
+      "proved_lower_bound": 0.0,
+      "optimal_margin_bound_T_over_8_eps_n": 0.002,
+      "lower_bound_respected": true
+    },
+    {
+      "gates": 16,
+      "n": 2000,
+      "epsilon": 1.0,
+      "margin_gamma": 0.004,
+      "measured_excess_risk": 0.0019912499999999917,
+      "proved_lower_bound": 0.001,
+      "optimal_margin_bound_T_over_8_eps_n": 0.001,
+      "lower_bound_respected": true
+    },
+    {
+      "gates": 16,
+      "n": 2000,
+      "epsilon": 1.0,
+      "margin_gamma": 0.008,
+      "measured_excess_risk": 0.003924999999999986,
+      "proved_lower_bound": 0.0,
+      "optimal_margin_bound_T_over_8_eps_n": 0.001,
+      "lower_bound_respected": true
+    }
+  ]
+}

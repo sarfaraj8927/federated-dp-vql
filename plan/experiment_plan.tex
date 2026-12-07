@@ -1,0 +1,900 @@
+% Experimental programme and IQM hardware migration plan
+% for the project "Federated differentially private variational quantum learning:
+% a two-sided excess-risk theory".
+%
+% Compile with:  tectonic -X compile experiment_plan.tex
+%            or: pdflatex experiment_plan (twice)
+
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+
+\newcommand{\eps}{\varepsilon}
+\newcommand{\todo}{\textsc{to do}}
+\newcommand{\done}{\textsc{done}}
+\newcommand{\partialst}{\textsc{partial}}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\file}[1]{\texttt{#1}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{protocolrule}{Rule}
+\theoremstyle{definition}
+\newtheorem{remark}{Remark}
+
+\title{\textbf{The experimental programme, the frameworks that run it,\\
+and a formal plan for migrating the essential experiments\\ to IQM hardware}}
+\author{Companion document to the federated differentially private\\
+variational quantum learning development}
+\date{12 September 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+This document does three things. Part~I enumerates \emph{every} experiment the research programme
+needs in order to be established --- thirty numbered experiments in six tracks, each stated as a
+claim, a falsification criterion, a design, a scale and a cost --- and records honestly which of
+them have already been run, which have been run only at token scale, and which have not been run
+at all. Part~II assigns a simulation framework to each experiment and justifies the assignment on
+the axes that actually differ between stacks (per-record differentiability, sampling fidelity,
+qubit reach, and the ability to keep the privacy mechanism under the experiment's own control).
+Part~III is a formal, phased migration plan for taking the essential experiments to IQM
+superconducting hardware: a threat-model gate that must be passed before any private data may be
+sent to a cloud QPU, a compilation contract for the IQM native gate set, seven execution phases
+with explicit entry and exit criteria, shot budgets that are \emph{machine-checked} rather than
+estimated, a privacy-accounting appendix specific to device execution, and a risk register with
+abort criteria. Two new machine-checked results support Part~III and were added to the Lean
+development for it: a hardware reading rule, which says that a device number may be compared with
+a proved population-risk bound at resolution \emph{device bias $+$ shot error $+$ sampling error}
+and no finer, and a readout-error theorem, which says that symmetric readout noise can only
+\emph{improve} the shot-noise privacy parameter, never degrade it.
+\end{abstract}
+
+\tableofcontents
+
+\bigskip
+\noindent\fbox{\begin{minipage}{0.97\textwidth}
+\small
+\textbf{How to read the status labels.}
+\done{} --- executed and reported in \file{EXPERIMENTS.md} with numbers.
+\partialst{} --- the code path runs and has been executed at a scale too small to support a claim
+(typically 4 qubits, synthetic data, few seeds); the experiment is \emph{not} evidence yet.
+\todo{} --- designed here, not run.
+\textbf{Proved vs.\ measured.} Statements attributed to a \lean{QML.*} name are theorems in the
+Lean development and hold unconditionally. Everything else in this document --- schedules, costs,
+device parameters, and all judgements about which framework is preferable --- is engineering
+judgement. Hardware and vendor details are given as of writing and must be re-checked against the
+current IQM documentation before a run; nothing in Part~III depends on a particular device
+generation.
+\end{minipage}}
+
+\section{What has to be established, and what an experiment can contribute}
+\label{sec:scope}
+
+The theory is two-sided. For a variational circuit with $T$ trainable gates trained under
+$\eps$-differential privacy on $n$ pooled records held by $m$ parties, the excess population risk
+of the released model obeys
+\begin{equation}
+\label{eq:sandwich}
+\underbrace{\max\Bigl\{\tfrac{T}{8\eps n},\ \tfrac{3}{40}\sqrt{\tfrac{T}{n}}\Bigr\}}_{\text{lower bounds, minimax}}
+\;\le\; \text{excess risk} \;\le\;
+\underbrace{\widetilde O\!\Bigl(\sqrt{\tfrac{T}{n}}\Bigr) + \widetilde O\!\Bigl(\tfrac{T}{\eps n}\Bigr)}_{\text{attained by an explicit $\eps$-DP mechanism}} .
+\end{equation}
+Both sides are machine-checked. An experiment therefore cannot \emph{establish} them, and the
+programme below is not designed as if it could. What experiments can do, and what every entry in
+the catalogue is written to do, is exactly one of five things:
+
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item \textbf{Falsify a modelling assumption.} The theorems are about a mathematical object; the
+experiment asks whether the code, the simulator, and eventually the device implement that object.
+A discrepancy is a real finding (Experiment~A1, A2, D3).
+\item \textbf{Measure a constant.} The bounds are non-asymptotic but their constants are the
+product of a proof technique. Measuring the ratio between the proved bound and reality is the only
+way to know whether the technique is merely valid or also useful (B1, C1).
+\item \textbf{Measure an exponent.} A fitted slope on log--log axes, reported with the proved
+tolerance of \lean{QML.abs\_lsSlope\_sub\_le}, is a genuine test of a rate (C2, D4).
+\item \textbf{Explore an open problem} where no theorem yet exists, in order to decide which
+conjecture to attempt (C3, C4, D7).
+\item \textbf{Test transferability to a device}, where the mathematical idealisations --- exact
+expectation values, independent shots, a static circuit --- are all false (Track~H).
+\end{enumerate}
+
+\begin{protocolrule}[Resolution]
+\label{rule:resolution}
+No measured number may be compared with a proved bound at a resolution finer than the one its own
+design licenses. For a simulator that resolution is $t + \mathrm{gap}$ with
+$\log(2/\delta) \le 2\,nN\,t^2$ (\lean{QML.simulation\_design}); for a device it is
+$b + t + \mathrm{gap}$, where $b$ is the measured systematic device offset
+(\lean{QML.hardware\_design}). Every plotted point carries that resolution as its error bar, and
+a claim of agreement or disagreement inside it is not a claim.
+\end{protocolrule}
+
+\begin{protocolrule}[Privacy is not a simulation property]
+\label{rule:privacy}
+The choice of simulator cannot change $\eps$: privacy is a property of the released message as a
+function of the data, and the state-vector code is post-processing of nothing private. Backend
+choice is therefore a question of cost and correctness only. The corollary has teeth: the four
+ways an experiment can silently lose its privacy guarantee --- averaging before clipping,
+accounting that does not match the loop, floating-point noise sampling, and a mismatch between the
+subsampling in the code and the subsampling in the amplification theorem --- are all properties of
+the training loop, and each is checked explicitly in Track~A.
+\end{protocolrule}
+
+\section{Part I: the experiment catalogue}
+\label{sec:catalogue}
+
+Thirty experiments in six tracks. Track~A certifies the apparatus, B tests the upper bound, C the
+lower bounds, D the quantum-specific content, E the privacy accounting, F the federated realism,
+and H the hardware migration (Part~III). The summary table gives the assignment at a glance; the
+subsections give the design.
+
+{\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.05\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.07\textwidth}@{}}
+\caption{Master table: experiment, what it tests, recommended framework, status.}
+\label{tab:master}\\
+\toprule
+\textbf{ID} & \textbf{Experiment} & \textbf{Primary claim under test} & \textbf{Framework} & \textbf{Status}\\
+\midrule
+\endfirsthead
+\multicolumn{5}{@{}l}{\small\itshape Table~\ref{tab:master} continued}\\
+\toprule
+\textbf{ID} & \textbf{Experiment} & \textbf{Primary claim under test} & \textbf{Framework} & \textbf{Status}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+A1 & Simulator vs.\ closed form & \lean{qubitOutput\_\allowbreak eq} & reference simulator & \done\\
+A2 & Cross-stack certification & implementation-independence & PennyLane / Qiskit / CUDA-Q vs.\ reference & \todo\\
+A3 & Gradient-rule certification & \lean{paramShift\_\allowbreak deriv}, \lean{grad\_\allowbreak sensitivity} & PennyLane (adjoint, p.-shift), finite diff. & \todo\\
+A4 & Sizing calibration & \lean{shotCount\_\allowbreak design} & plain Python & \done\\
+A5 & DP-loop certification & per-record clipping; accounting matches loop & plain Python $+$ accountant library & \partialst\\
+\midrule
+B1 & Generalization gap vs.\ uniform bound & \lean{federated\_\allowbreak vqc\_\allowbreak generalization} & PennyLane \texttt{lightning.qubit}\,$+$\,JAX & \partialst\\
+B2 & Privacy--utility curve in $\eps$ & privacy term $\widetilde O(T/\eps n)$ & idem & \partialst\\
+B3 & Shape test in $(T,n)$ & $\sqrt{T/n}$ dependence of the gap & idem & \todo\\
+B4 & Non-vacuity frontier & \lean{Numerics} verified instances & plain Python & \todo\\
+B5 & Flagship 20-qubit benchmark & end-to-end excess risk at scale & CUDA-Q / \texttt{lightning.gpu} & \partialst\\
+B6 & Party-count and client-level scaling & \lean{IsDP.isClientDP} conversion & PennyLane $+$ plain Python & \todo\\
+\midrule
+C1 & Two-sided sandwich, 4 mechanisms & Eq.~\eqref{eq:sandwich} & plain NumPy & \done\\
+C2 & Exponent fits & rates, with \lean{abs\_\allowbreak lsSlope\_\allowbreak sub\_\allowbreak le} tolerance & plain NumPy & \done\\
+C3 & One instance forcing both rates & open problem 3 & plain NumPy & \todo\\
+C4 & Approximate-DP regime & open problem 2 ($\sqrt T$ vs.\ $T$) & plain NumPy $+$ accountant & \todo\\
+C5 & Local vs.\ central separation & \lean{local\_\allowbreak dp\_\allowbreak lower\_\allowbreak bound} $\sqrt n$ gap & plain NumPy & \todo\\
+\midrule
+D1 & Exact shot privacy loss vs.\ bound & \lean{isDP\_\allowbreak shotMechanism} & binomial sampling, plain Python & \done\\
+D2 & Shot noise on the real estimator & \lean{shotNoise\_\allowbreak free\_\allowbreak privacy\_\allowbreak federated} & shot-based device (Aer / \texttt{lightning}) & \done\\
+D3 & Light cone, ring vs.\ chain & \lean{qOutput\_\allowbreak circuit\_\allowbreak eq\_\allowbreak of\_\allowbreak agree\_\allowbreak on\_\allowbreak cone} & reference / PennyLane & \done\\
+D4 & Barren-plateau variance to $q\!=\!24$ & $2^{-q}$ law; plateau obstruction & \texttt{lightning.gpu} / CUDA-Q \texttt{mgpu} & \partialst\\
+D5 & Private sample complexity in a plateau & \lean{barren\_\allowbreak plateau\_\allowbreak private\_\allowbreak sample\_\allowbreak complexity} & CUDA-Q $+$ plain Python & \todo\\
+D6 & Quantum messages between parties & \lean{isDP\_\allowbreak measDist} POVM privacy & \texttt{default.mixed} / Aer density matrix & \todo\\
+D7 & Encoding ablation ($L$, $B$) & Lipschitz inputs of the bound & PennyLane & \todo\\
+\midrule
+E1 & Composition curves & basic / advanced / R\'enyi & plain Python & \done\\
+E2 & Composition inside a run & accounting choice $\to$ accuracy & plain NumPy & \done\\
+E3 & Subsampling amplification & \lean{isRemovalDP\_\allowbreak poissonSub} & plain NumPy & \todo\\
+E4 & Discrete vs.\ floating-point mechanism & \lean{dlap} & plain Python & \todo\\
+E5 & Client-level budget conversion & \lean{IsDP.isClientDP} & plain NumPy & \todo\\
+\midrule
+F1 & Client drift tightness & \lean{localGD\_\allowbreak drift\_\allowbreak le} & reference / PennyLane & \done\\
+F2 & Heterogeneity TV term & \lean{popRisk\_\allowbreak target\_\allowbreak le\_\allowbreak mixture} & reference / PennyLane & \done\\
+F3 & Partial participation, unequal parties & federated realism & PennyLane & \todo\\
+\midrule
+H0 & Noisy dress rehearsal & pipeline correctness under device noise & IQM fake backends (Qiskit) & \todo\\
+H1 & Device characterization & inputs $b$, $r$, $\mu$ of the bounds & \texttt{iqm-benchmarks} (QCVV) & \todo\\
+H2 & Expectation-value fidelity & $|H - $ ideal$|\le b$ & \texttt{qiskit-iqm} on QPU & \todo\\
+H3 & Device evaluation of trained models & \lean{hardware\_\allowbreak design} reading rule & \texttt{qiskit-iqm} on QPU & \todo\\
+H4 & Shot-noise DP on the device & \lean{isDP\_\allowbreak shotMechanism\_\allowbreak readout} & \texttt{qiskit-iqm} on QPU & \todo\\
+H5 & Hardware-in-the-loop private training & excess risk of a device-trained model & \texttt{qiskit-iqm} $+$ classical mechanism & \todo\\
+H6 & Cone leakage / crosstalk & hardware validity of the cone refinement & \texttt{qiskit-iqm} on QPU & \todo\\
+\end{longtable}}
+
+\subsection{Track A --- certification of the measurement apparatus}
+
+Nothing in Tracks B--H is evidence until Track~A passes. These are cheap and they are gates.
+
+\paragraph{A1 Simulator vs.\ closed form (\done).}
+The reference state-vector simulator is compared with the closed form of \lean{QML.qubitOutput\_eq}
+on random parameters. \emph{Falsified if} the maximum absolute difference exceeds $10^{-12}$.
+Measured: $5.6\times 10^{-16}$.
+
+\paragraph{A2 Cross-stack certification (\todo).}
+\file{experiments/compare\_backends.py} compares every installed backend against the reference on
+random inputs (tolerance $10^{-9}$), checks the parameter-shift gradient against a central finite
+difference, and checks that the sampled estimator is unbiased within its own Hoeffding tolerance.
+\emph{Falsified if} any backend disagrees beyond tolerance --- which is nearly always a convention
+error (endianness, rotation half-angle, gradient factor $\tfrac12$) rather than a bug in either
+stack. This is the single cheapest way to avoid a plausible-looking curve that answers a different
+question. \emph{Prerequisite for every B, D, F and H entry.}
+
+\paragraph{A3 Gradient-rule certification (\todo).}
+Adjoint differentiation is the right tool for the sweeps ($O(1)$ circuit simulations instead of
+$2T$) but is not implementable on a device, and the sensitivity bounds that drive the accounting
+(\lean{QML.grad\_sensitivity} and \lean{QML.grad\_l2\_sensitivity}, with constants $4\|O\|/n$ and $4\|O\|\sqrt T/n$) are stated for
+parameter-shift. Run one full configuration of B1 with both, and compare curves at the resolution
+of Rule~\ref{rule:resolution}. \emph{Falsified if} the curves differ beyond that resolution.
+
+\paragraph{A4 Sizing calibration (\done).}
+\file{experiments/shot\_budget.py} tabulates the proved rules
+$n_{\text{test}} \ge \log(2/\delta)/(2t^2)$ and $nN \ge \log(2/\delta)/(2t^2)$. Its output fixes the
+error bar of every later plot. The practical content: a \emph{reported risk} at $1\%$ accuracy
+costs about $2\times10^4$ circuit executions \emph{in total} because shot errors average across
+data points, while a \emph{single gradient coordinate} at $1\%$ costs $2\times10^4$ shots
+\emph{per record per shift}, because those errors do not average. This asymmetry is the reason the
+hardware plan evaluates on device and trains in simulation (\S\ref{sec:whyhardware}).
+
+\paragraph{A5 DP-loop certification (\partialst).}
+Four checks, each targeting one of the failure modes of Rule~\ref{rule:privacy}:
+(i) per-record clipping before averaging, verified by recomputing the update record by record ---
+done, agreement $1.1\times 10^{-16}$;
+(ii) the accounted $\eps$ equals the budget the loop actually spends, verified by replaying the
+transcript through an independent accountant implementation --- \todo;
+(iii) the sampler is the mechanism that was proved, checked by swapping in the discrete Laplace
+mechanism of \lean{QML.DP.dlap} and confirming the utility curve is unchanged within
+resolution --- \todo;
+(iv) the subsampling in the code is the subsampling in \lean{QML.DP.isRemovalDP\_poissonSub} (Poisson, not
+fixed-size) --- \todo.
+
+\subsection{Track B --- the upper bound and the trained model}
+
+\paragraph{B1 Generalization gap against the proved uniform bound (\partialst).}
+Federated DP training, $m$ parties, $K$ rounds, Laplace noise calibrated to the per-record
+$\ell^1$ gradient sensitivity $2T/n$ and the per-round budget $\eps/K$; measure
+$|\widehat R - R|$ and compare with \lean{QML.federated\_vqc\_generalization}.
+\emph{Falsified if} any run's gap exceeds the bound. Run so far: 4 qubits, $T=6$, $n=m_{\text{test}}=1000$,
+5 parties, 5 rounds, 5 seeds; bound $0.1758$, worst measured gap $0.011$. \emph{Required scale:}
+8--12 qubits, $T \in \{6,12,24\}$, $n \in \{10^3,10^4\}$, 10 seeds, with the resolution of A4
+reported per point.
+
+\paragraph{B2 Privacy--utility curve (\partialst).}
+Sweep $\eps \in \{0.05,0.1,0.3,1,3,10,\infty\}$ and locate the knee. The theory predicts the
+privacy term becomes comparable to the statistical term near $\eps \approx \sqrt{T/n}\cdot\text{polylog}$.
+\emph{Falsified if} the knee moves with $\eps$ in a way inconsistent with that scaling once $T$ and
+$n$ are varied. Observed so far, at one $(T,n)$: test error $0.198$ non-private, $0.201$ at
+$\eps=10$, $0.235$ at $\eps=1$, $0.432$ at $\eps=0.1$; and the gap is \emph{independent of} $\eps$,
+as \lean{QML.DP.federated\_dp\_generalization} predicts. That independence is the sharpest
+qualitative prediction the theory makes about a trained model and it should be re-measured at every
+scale.
+
+\paragraph{B3 Shape test in $(T,n)$ (\todo).}
+Hold $\eps$ fixed and fit the gap against $\sqrt{T/n}$ over a grid of at least five $T$ and five
+$n$. Report the fitted exponent with the proved tolerance of \lean{QML.abs\_lsSlope\_sub\_le}.
+\emph{Falsified if} the exponent differs from $1/2$ in $\sqrt{T/n}$ by more than the tolerance plus
+a logarithmic allowance.
+
+\paragraph{B4 Non-vacuity frontier (\todo).}
+Purely arithmetic: map the region of $(T,n,\eps,\delta)$ in which the explicit upper bound falls
+below the trivial value $1/2$ for a $[0,1]$-valued loss. This is the honest answer to the referee
+objection that the bound is numerically vacuous at simulated scales, and it costs nothing to
+produce. Known anchors: vacuous at $T=8$, $n=2000$; non-vacuous at $T=10$, $n=10^6$.
+
+\paragraph{B5 Flagship benchmark (\partialst).}
+A standard-shaped QML task --- entangling ansatz, 20 qubits, $T=40$, $n=8000$ split across parties,
+100 rounds, 10 seeds --- run with and without privacy, with error bars. This is the experiment that
+converts the work from ``verified theory with an illustration'' to ``verified theory with
+evidence''. Cost model: $\approx 2.7\times10^{16}$ complex multiply-adds; a GPU stack is required.
+Currently executed only at smoke scale (4 qubits, 240 points, 3 seeds), which tests the code path
+and nothing else.
+
+\paragraph{B6 Party count and client-level privacy (\todo).}
+Vary $m$ at fixed $n$, and compare record-level with client-level budgets through the proved
+conversion factor $b$ of \lean{QML.DP.IsDP.isClientDP}. \emph{Falsified if} the measured degradation from
+record-level to client-level privacy exceeds the proved conversion.
+
+\subsection{Track C --- the lower bounds}
+
+\paragraph{C1 The sandwich, four mechanisms (\done).}
+Exponential-mechanism private ERM, DP-SGD, output perturbation and randomized response, all on the
+hard family of \lean{QML.vqc\_private\_iid\_minimax}, worst case over the family. Sandwiched in all 32
+configurations; every private learner sits at almost exactly twice the proved lower bound
+$T/(8\eps n)$ across two orders of magnitude in $\eps n$.
+
+\paragraph{C2 Exponent fits (\done).}
+Privacy axis: fitted $1.15$ (expmech) against a prediction of $1$, proved tolerance $0.114$.
+Statistical axis: $1.075$ against $1$, tolerance $0.030$ --- a real deviation, consistent with the
+logarithmic factors in the bound rather than with a different exponent. Reporting the tolerance
+alongside the fit is what makes this a test rather than a plot.
+
+\paragraph{C3 A single instance forcing both rates (\todo, exploratory).}
+The two lower bounds are proved at their own optimal margins $\gamma$, so their maximum is a
+statement about a union of instance sets. Search numerically for a distribution in a parameterised
+family on which both $T/(8\eps n)$ and $\tfrac{3}{40}\sqrt{T/n}$ are simultaneously forced; the
+output is a conjecture to attempt, not a result.
+
+\paragraph{C4 The approximate-DP regime (\todo, exploratory).}
+Pure-$\eps$ theory predicts $\Omega(T/(\eps n))$; the fingerprinting argument for $(\eps,\delta)$-DP
+would give $\Omega(\sqrt T/(\eps n))$. Run Gaussian-mechanism learners at matched $(\eps,\delta)$
+and fit the $T$-exponent. \emph{Informative if} the fitted exponent is near $1/2$, which would say
+the pure-DP bound is not the right target for approximate DP and would direct the open problem.
+
+\paragraph{C5 Local versus central (\todo).}
+Measure the $\sqrt n$ separation of \lean{QML.DP.local\_dp\_lower\_bound} on the same hard family with parties that
+privatize individually versus a trusted aggregator.
+
+\subsection{Track D --- the quantum-specific content}
+
+\paragraph{D1 Exact shot privacy loss (\done).}
+$\max_k |\log \mathrm{Bin}(N,p)(k) - \log \mathrm{Bin}(N,p')(k)|$ maximised over $p\in[\mu,1-\mu]$
+against the proved $N\log(1+\Delta/\mu)$. Agreement to four decimals: the bound is \emph{exactly
+tight}, and the $\mu$ hypothesis is load-bearing.
+
+\paragraph{D2 Shot noise on the actual estimator (\done).}
+Every number the optimiser sees is an $N$-shot count; no artificial noise anywhere. The finding
+that must be carried into the hardware plan: free shot privacy is a \emph{per-release} statement
+and composition eats it. A run making $2TK=180$ releases at $n=200$ accumulates $\eps\approx178$ at
+$50$ shots per release; inverting, a \emph{total} budget of $\eps=1$ buys $0.28$ shots per release
+under basic composition. Free shot privacy becomes real only for large pooled samples
+($139$ shots per release at $n=10^5$).
+
+\paragraph{D3 Light cone (\done).}
+Out-of-cone parameter randomisation moves the output by $\le 2.6\times10^{-15}$; in-cone by up to
+$1.99$. The ablation also delimits the claim: with a CNOT \emph{ring} the cone closes over the whole
+register after one entangling layer and the refinement buys nothing; with a \emph{chain} it grows by
+one wire per layer and the confidence radius genuinely shrinks ($0.342$ vs.\ $0.518$ at $T=40$).
+
+\paragraph{D4 Barren plateaus (\partialst).}
+Gradient variance vs.\ qubit count: fitted $2^{-q}$ exponent $-0.995\pm0.014$ over $q=2\ldots12$.
+\emph{Required scale:} $q$ up to $24$, where the variance is $\sim 10^{-8}$ and the number of
+samples needed to resolve it is itself the experiment's cost driver. Extrapolation (not a
+measurement) gives a required private sample size $n \ge 1.7\times10^5$ at $q=40$.
+
+\paragraph{D5 Private sample complexity in a plateau (\todo).}
+Close the loop between D4 and privacy: because the parameter-shift sensitivity is set by the
+observable norm and not by the gradient magnitude, a vanishing gradient forces
+$n \gtrsim 1/(\eps G)$. Measure the actual $n$ at which DP-SGD stops making progress and compare
+with the proved threshold.
+
+\paragraph{D6 Quantum messages (\todo).}
+Parties send quantum states rather than classical messages; measure the privacy of a POVM release
+and confirm that an intervening channel is free post-processing (\lean{QML.Quantum.quantum\_message\_generalization}).
+Requires density-matrix simulation.
+
+\paragraph{D7 Encoding ablation (\todo).}
+The bound's inputs are the Lipschitz constant $L$ and the cube radius $B$, and these are properties
+of the encoding. Compare angle encoding, amplitude encoding and data re-uploading: measure the
+empirical Lipschitz constant and re-evaluate the bound with it. This is how the theory is made
+actionable for a practitioner choosing an ansatz.
+
+\subsection{Tracks E and F --- accounting and federated realism}
+
+E1 and E2 (\done) establish that the accounting choice matters only in the many-rounds regime
+($\ge14\%$ accuracy improvement from R\'enyi accounting at $\eps=3$, $K=100$; nothing at the
+optimum of $K\approx2$--$5$ for this task). E3--E5 (\todo) cover subsampling amplification, the
+discrete mechanism, and the client-level conversion. F1 and F2 (\done) found the drift bound tight
+to $85$--$95\%$ and the heterogeneity term valid but pessimistic by two orders of magnitude; F3
+(\todo) adds partial participation and unequal party sizes, which is what a deployment looks like.
+
+\section{Part II: which framework runs which experiment}
+\label{sec:frameworks}
+
+\subsection{The assignment, and the one rule that is easy to get wrong}
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.24\textwidth}p{0.28\textwidth}p{0.42\textwidth}@{}}
+\toprule
+\textbf{Role} & \textbf{Tool} & \textbf{Why this one}\\
+\midrule
+Main experiment driver & PennyLane $+$ \texttt{lightning.qubit}, JAX interface &
+differentiable by design; one flag between analytic, adjoint and parameter-shift gradients;
+\texttt{jax.vmap} over the data set, which is exactly what per-record DP clipping needs\\
+Independent cross-check & Qiskit (\texttt{quantum\_info.Statevector}, Aer) &
+catches convention errors a single stack hides; also the natural export path to hardware\\
+Ground truth / regression & the dependency-free reference simulator, \file{experiments/vqc.py} &
+$\sim200$ lines, no version drift, exact; the arbiter when two frameworks disagree\\
+Large-$q$ experiments (B5, D4, D5) & CUDA-Q (\texttt{nvidia}, \texttt{mgpu}) or \texttt{lightning.gpu} / Aer-GPU &
+the only entries that are genuinely GPU-bound\\
+Lower-bound Monte Carlo (C1--C5, E1--E5) & plain Python / NumPy, \emph{no quantum framework} &
+the hard family is a discrete distribution over gate indices and labels; a circuit SDK adds cost
+and risk and buys nothing\\
+Density-matrix work (D6) & PennyLane \texttt{default.mixed} or Aer \texttt{density\_matrix} &
+arbitrary unital channels, not device-calibrated ones\\
+Hardware (Track H) & \texttt{qiskit-iqm} / \texttt{iqm-client}, with \texttt{iqm-benchmarks} for characterization &
+Part~III\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The row most easily got wrong is the fifth. Roughly half of what this programme measures is not a
+quantum simulation problem at all: it is Monte Carlo over a privacy mechanism. Running it through a
+circuit simulator is a large constant-factor tax on the experiments that matter most.
+
+Two further standing rules. \emph{Do not use a shot-based device for the training loop unless shot
+noise is the object of study} --- the theorems separate shot error from statistical error, and an
+experiment that varies one at a time is the only one that can be read. \emph{Do not use adjoint
+differentiation and then claim hardware realism} --- use adjoint for the sweeps and certify one
+configuration against parameter-shift (A3).
+
+\subsection{PennyLane vs.\ Qiskit on the axes that matter here}
+
+\begin{itemize}[leftmargin=1.2em]
+\item \emph{Per-record gradients.} The central object is: clip each record's gradient, average, add
+noise. Averaging first and clipping afterwards is a different and much weaker mechanism.
+PennyLane's JAX interface makes the per-record path natural; in Qiskit it is done by hand.
+\textbf{Advantage PennyLane}, and it is the biggest practical difference.
+\item \emph{Speed at moderate $q$.} \texttt{lightning.qubit} and Aer are comparable. \textbf{Draw.}
+\item \emph{Noise and channels.} Qiskit's noise modelling is more detailed and hardware-calibrated;
+\texttt{default.mixed} is simpler and differentiable. \textbf{Qiskit for realism, PennyLane for
+differentiability.}
+\item \emph{Path to hardware.} For IQM specifically, the vendor-supported path is
+\texttt{qiskit-iqm} (with \texttt{cirq-iqm} and a PennyLane plugin as alternatives).
+\textbf{Advantage Qiskit} for Track~H.
+\item \emph{Reproducibility.} A privacy experiment's conclusion depends on random draws in a way an
+accuracy experiment does not. All sampling must stay under the experiment's own seeded generator
+and never come from a device-internal RNG that is not controlled. \textbf{Both, if written
+carefully}; on hardware this becomes a genuine limitation (\S\ref{sec:hwaccounting}).
+\end{itemize}
+
+\subsection{Cost model and recommended scale}
+
+A complex-128 state vector needs $16\cdot2^q$ bytes: 16\,MB at $q=20$, 16\,GB at $q=30$. The cost
+of a sweep is
+\[
+\text{circuits} \approx (\text{rounds})\times(\text{records})\times(2T \text{ for parameter-shift, or } \sim 1 \text{ for adjoint})\times(\text{seeds})\times(|\eps\text{-grid}|).
+\]
+For the flagship privacy--utility sweep this is $\sim 2\times10^6$ circuit evaluations with
+parameter-shift and $\sim10^5$ with adjoint. \textbf{Recommended: 8--12 qubits for all sweeps, and
+a separate single-purpose run at 20--28 qubits for B5, D4 and D5}, where qubit count is the
+independent variable and the number of configurations is small.
+
+\section{Part III: formal migration plan to IQM hardware}
+\label{sec:iqm}
+
+\subsection{Why hardware at all, and what it can and cannot establish}
+\label{sec:whyhardware}
+
+Nothing in Eq.~\eqref{eq:sandwich} requires a device: the theorems are asymptotic in $n$ and hold
+for any implementation of the model class. Hardware execution is nevertheless worth doing for three
+specific reasons, and a plan that promises more than these three is overselling.
+
+\begin{enumerate}[leftmargin=1.6em]
+\item \textbf{The quantum-specific claims are claims about devices.} Shot noise as an intrinsic
+privacy mechanism (D1, D2) is a statement about the sampling law that a measurement actually
+realises. On hardware that law is distorted by readout error, leakage and drift. Theorem
+\lean{QML.DP.isDP\_shotMechanism\_readout} (added for this plan) settles the direction of the
+distortion --- symmetric readout error \emph{improves} the privacy parameter --- but whether the
+device's sampling is independent across shots is an empirical question, and it is the one that
+decides whether the ``free privacy'' claim may be made about real equipment.
+\item \textbf{Evaluation on hardware is cheap; training on hardware is not.} By
+\lean{QML.hardware\_shot\_budget\_numeric}, $5000$ circuit executions in total certify a reported
+risk to $\pm0.02$ at $95\%$ confidence, because shot errors average across held-out records. A
+single gradient coordinate at the same accuracy costs $\sim10^4$ shots \emph{per record per shift}.
+The asymmetry is a factor of $\sim10^5$ and it dictates the plan: \emph{train in simulation,
+evaluate on device} (H3), and treat device training (H5) as a small, deliberately scoped
+demonstration.
+\item \textbf{The light-cone refinement is a structural prediction that hardware can break.}
+Exact cancellation of out-of-cone parameters (D3, at $10^{-15}$ in simulation) is destroyed by
+crosstalk. The measured out-of-cone leakage on device is therefore a direct, physically meaningful
+bound on how much of the cone-based capacity refinement survives (H6).
+\end{enumerate}
+
+Hardware cannot establish the rates: the sample sizes at which $\sqrt{T/n}$ and $T/(\eps n)$ are
+distinguishable are far beyond any device's throughput for a training loop. This must be stated in
+any paper reporting Track~H.
+
+\subsection{Gate 0: the threat model must be re-derived before any data is uploaded}
+\label{sec:threat}
+
+This is the first and the most important step, and it is not a technical one.
+
+\begin{protocolrule}[Cloud execution changes the adversary]
+\label{rule:threat}
+The theory guarantees that the \emph{released model} is $\eps$-differentially private with respect
+to the pooled sample. It says nothing about intermediate data sent to a third party. Angle-encoded
+circuits carry the \emph{raw record} in the rotation angles: submitting them to a cloud QPU
+discloses the data to the device operator in the clear, and no amount of noise added afterwards
+repairs that. \textbf{Therefore, before any hardware run:} exactly one of the following must hold,
+and which one must be recorded in the run manifest.
+\begin{enumerate}[label=(\roman*),leftmargin=1.8em]
+\item \emph{Public or synthetic data only.} The hardware runs use data that carry no privacy
+interest. \textbf{This is the default for H0--H4 and H6, and it costs nothing scientifically},
+because those experiments measure device physics, not privacy of real records.
+\item \emph{On-premises device.} The QPU sits inside the trust boundary (an on-site system rather
+than a cloud service), and the device operator is the trusted curator already assumed by the
+central model.
+\item \emph{Nothing data-dependent leaves the party.} The circuits submitted depend only on
+\emph{already privatized} parameters --- e.g.\ evaluation of a released model on a public test set.
+This is the only configuration in which real private records may be part of the study at all, and
+it is precisely configuration H3.
+\end{enumerate}
+\end{protocolrule}
+
+\begin{remark}
+Rule~\ref{rule:threat} is also what makes the hardware programme affordable: since H0--H4 and H6 use
+public or synthetic data, no privacy budget is spent on them, and all their shots are free in the
+accounting sense.
+\end{remark}
+
+\subsection{Target platform and software stack}
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.26\textwidth}p{0.68\textwidth}@{}}
+\toprule
+\textbf{Layer} & \textbf{Choice, and what it is used for}\\
+\midrule
+Access & IQM Resonance (cloud) for the main campaign; an on-premises IQM system if
+Rule~\ref{rule:threat}(ii) is the chosen route\\
+Device class & a square-lattice (``Crystal''-style) superconducting processor of $\ge 20$ qubits for
+H2--H6; a larger device only for the $q\ge20$ ablation H6/D4. A star-topology device with a central
+resonator is \emph{not} recommended for this study: the extra state-transfer operations change the
+gate count $T$ that the bounds are stated in\\
+Native gate set & phased $R_X$ (a single-qubit rotation parameterised by angle and phase) and CZ.
+Everything in the ansatz must be expressed in these two, before any claim about $T$ is made\\
+Submission SDK & \texttt{qiskit-iqm} (provider, backend, IQM-aware transpilation) over
+\texttt{iqm-client}; \texttt{cirq-iqm} or a PennyLane plugin are acceptable substitutes but must
+pass A2 against the reference simulator first\\
+Noisy dress rehearsal & the IQM fake backends shipped with \texttt{qiskit-iqm} (device-shaped noise
+models, no queue, no cost)\\
+Characterization & the IQM QCVV / benchmarking package: randomized benchmarking (Clifford,
+interleaved, mirror), readout-assignment matrices, GHZ-state fidelity, quantum volume\\
+Classical side & unchanged: the DP mechanism, the accountant and the analysis stay in the project's
+own Python, seeded by the experiment\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent\emph{Verification note.} Device names, qubit counts, per-job shot and circuit limits, and
+package APIs change between releases. Every number in \S\ref{sec:budgets} is expressed as a formula
+plus an assumed value, so that re-deriving it from the current documentation is a five-minute task.
+
+\subsection{The compilation contract}
+\label{sec:compilation}
+
+A theorem about a circuit with $T$ trainable gates is a theorem about \emph{the circuit that runs}.
+Transpilation to a device silently changes that object, and three of the project's quantities are
+affected. The contract below must be satisfied and machine-checked in the submission script.
+
+\begin{enumerate}[label=C\arabic*.,leftmargin=2.2em]
+\item \textbf{Trainable-gate count is invariant.} The ansatz is rewritten into phased-$R_X$/CZ form
+\emph{before} transpilation, and the map from the $T$ trainable parameters to device gate parameters
+is affine with a known Jacobian. \emph{Check:} the number of parameterised device instructions whose
+angle depends on a trainable parameter equals $T$; assert this in code. If the rewriting introduces
+extra parameterised gates, the sensitivity constants $2T/n$ and $4\|O\|\sqrt T/n$ must be
+recomputed with the new $T$, not the logical one.
+\item \textbf{The parameter-shift rule must still apply.} It holds for gates with a single-Pauli
+generator and eigenvalues $\pm\tfrac12$. A phased $R_X$ at fixed phase is such a gate; a
+\emph{compiled} sequence in which one logical parameter appears in several device gates is not.
+\emph{Check:} compare the device-shift gradient against a finite difference of the noiseless
+simulator on the same compiled circuit (this is A3, re-run post-transpilation).
+\item \textbf{The light cone must be recomputed after routing.} On a square lattice the compiler
+inserts SWAPs (or CZ-based equivalents) to satisfy connectivity, and each one enlarges the causal
+cone of the measured observable. The cone size $|C|$ that enters
+\lean{QML.federated\_vqc\_lightcone\_generalization} is a property of the \emph{transpiled} circuit.
+\emph{Check:} recompute $|C|$ from the transpiled DAG, and use the larger of the logical and
+transpiled values in any reported bound. A cone refinement claimed from the logical circuit and
+evaluated on a routed one is simply wrong.
+\end{enumerate}
+
+Two further conventions must be pinned in the same script, since they are the standard source of a
+plausible-but-wrong curve: qubit-ordering/endianness between the SDK and the reference simulator,
+and the half-angle convention $R_Y(\theta)=\exp(-i\theta Y/2)$.
+
+\subsection{How a device number is read: the proved resolution}
+\label{sec:resolution}
+
+The following were added to the Lean development for this plan and are machine-checked with no
+\texttt{sorry} and no added axioms.
+
+\begin{theorem}[\lean{QML.hardware\_total\_error}, \lean{QML.hardware\_design}]
+Let $H$ be the number the device pipeline prints, let the systematic device offset satisfy
+$|H - \text{(ideal shot average)}| \le b$, let the held-out empirical risk be $\mathrm{gap}$-accurate,
+and let the total number of circuit executions satisfy $\log(2/\delta)\le 2nNt^2$. Then, except with
+probability $\delta$ over the device's sampling randomness,
+\[
+|H - R(\text{population risk})| \;\le\; b + t + \mathrm{gap}.
+\]
+\end{theorem}
+
+\noindent Three consequences organise the whole hardware campaign.
+\begin{itemize}[leftmargin=1.2em]
+\item $b$ is \emph{not} reduced by more shots. Buying resolution below $b$ is impossible; measuring
+$b$ (phase H1--H2) is therefore a prerequisite, not an accessory.
+\item The comparison a hardware run can support is only as fine as $b$. If characterization returns
+$b=0.05$, no claim at the $0.02$ level may be made, whatever the shot count --- and the appropriate
+response is to report the coarser claim, not to add shots.
+\item Conversely, once $b$ is known, the shot count is fixed by a proved rule and not by taste:
+\lean{QML.hardware\_shot\_budget\_numeric} gives $5000$ total executions for $t=0.02$ at $95\%$.
+\end{itemize}
+
+\begin{theorem}[\lean{QML.DP.isDP\_shotMechanism\_readout}, \lean{QML.DP.readout\_privacy\_param\_le}]
+If the ideal single-shot probability lies in $[\mu,1-\mu]$ with per-record sensitivity $\Delta$, and
+the device's readout flips the outcome symmetrically with probability $r\le\tfrac12$, then releasing
+the raw $N$-shot count of the \emph{distorted} observable is
+$N\log\bigl(1+\Delta_r/\mu_r\bigr)$-differentially private with
+$\mu_r=(1-2r)\mu+r$ and $\Delta_r=(1-2r)\Delta$, and moreover
+$\Delta_r/\mu_r \le \Delta/\mu$: \textbf{readout error can only improve the shot-noise privacy
+parameter.}
+\end{theorem}
+
+\begin{theorem}[\lean{QML.DP.isDP\_readoutMitigation}]
+Any deterministic correction applied to a released count --- calibration-matrix inversion,
+extrapolation, rounding --- preserves the privacy parameter, provided the correction map itself does
+not depend on the private data.
+\end{theorem}
+
+\noindent The practical reading of the last two: \emph{mitigation is allowed} (it is
+post-processing) and \emph{detector noise is not a privacy risk}; both, however, cost accuracy and
+therefore enlarge $b$. The trade-off is between the resolution of the physics claim and nothing
+else --- not between accuracy and privacy.
+
+\subsection{The phases}
+\label{sec:phases}
+
+Each phase has an entry criterion (what must already be true), a procedure, an exit criterion (what
+must be measured before the next phase is allowed to start) and an abort criterion. No phase may be
+skipped, and a failed exit criterion sends the campaign back one phase rather than forward.
+
+\paragraph{H0 --- Dress rehearsal on a noisy device model. (no QPU time)}
+\emph{Entry:} A1--A3 pass; the compilation contract \S\ref{sec:compilation} is implemented and its
+three assertions fire in tests.
+\emph{Procedure:} run the entire H3 pipeline end to end against an IQM fake backend with a
+device-shaped noise model: submission, batching, retrieval, readout mitigation, risk estimation,
+resolution reporting. Identical seeds to the simulator run.
+\emph{Exit:} the pipeline returns a risk whose deviation from the noiseless value is explained by
+the noise model to within the model's own uncertainty; every artifact of \S\ref{sec:artifacts} is
+produced automatically.
+\emph{Abort:} any discrepancy that is not explained by the noise model --- it is a pipeline bug and
+will be invisible on hardware.
+
+\paragraph{H1 --- Device characterization. (small QPU allocation)}
+\emph{Entry:} H0 passed; device and calibration set selected and recorded.
+\emph{Procedure:} run the vendor QCVV suite on the specific qubit subset to be used: single- and
+two-qubit randomized benchmarking, mirror or interleaved RB on the actual ansatz layer pattern,
+readout-assignment matrices per qubit, and a repeat of the same suite at the start and end of the
+allocation to quantify drift.
+\emph{Exit:} numerical values for (a) the symmetric readout flip rate $r$ per qubit, (b) an
+estimated systematic offset budget $b$ for the observable $Z_0$ of the ansatz depth in use, and
+(c) a drift figure: the change in (a) and (b) across the allocation window.
+\emph{Abort:} if drift over the window exceeds $b$ itself, the campaign must be re-planned around
+shorter jobs with interleaved reference circuits; a run whose calibration moves more than its claimed
+resolution cannot support any claim.
+
+\paragraph{H2 --- Expectation-value fidelity. (small)}
+\emph{Entry:} H1 complete; $b$ and $r$ known.
+\emph{Procedure:} evaluate $\langle Z_0\rangle$ on 50--100 random parameter vectors of the trained
+ansatz, at the shot count fixed by \lean{QML.shotCount\_design}, and compare with the exact
+simulator value. Estimate $b$ directly as the maximum absolute deviation, and separately the mean
+deviation (a bias that mitigation may remove) from the scatter (which more shots do reduce).
+\emph{Exit:} a measured $b$, with the mitigated and unmitigated values both reported. This number is
+the resolution of everything that follows, and it is the headline datum of the hardware campaign.
+\emph{Abort:} $b > 0.1$ on a $[-1,1]$-valued observable makes risk claims uninformative; reduce
+depth or qubit count and repeat.
+
+\paragraph{H3 --- Device evaluation of simulator-trained private models. (the essential migration)}
+\emph{Entry:} H2 complete; B1/B2 re-run at 8--12 qubits in simulation; Rule~\ref{rule:threat}
+satisfied ((i) or (iii)).
+\emph{Procedure:} take the models released by the federated DP training runs of B1/B2 --- one per
+value of $\eps$, several seeds --- and evaluate their risk on the held-out set \emph{on the device}.
+Report the device risk, the simulator risk, and the resolution $b+t+\mathrm{gap}$ of
+\lean{QML.hardware\_design}. Interleave the $\eps$ values within a single job so that drift affects
+all of them equally, and randomise circuit order within the batch.
+\emph{Exit:} a privacy--utility curve measured on hardware, with proved error bars, plus the
+statement of whether the device and simulator curves agree within resolution.
+\emph{Why this is the essential experiment:} it is the only one that is (a) scientifically
+meaningful, (b) affordable ($\sim5\times10^3$ executions per point, \S\ref{sec:budgets}), and
+(c) compatible with the threat model without further assumptions, because the models being evaluated
+are already privatized --- their evaluation on public test data discloses nothing.
+\emph{Abort:} none; a disagreement beyond resolution is itself the finding, and points at either the
+compilation contract or an unmodelled device effect.
+
+\paragraph{H4 --- Shot noise as a privacy mechanism, on the device. (medium)}
+\emph{Entry:} H2 complete; $r$ measured per qubit in H1.
+\emph{Procedure:} for a fixed model and a fixed pair of neighbouring synthetic data sets, collect
+the \emph{raw per-shot records} (not just averages) of the released observable at several shot
+counts $N$ spanning the free-privacy threshold $N\le\eps\mu n$. Estimate the empirical single-shot
+probabilities, verify the interval hypothesis $p\in[\mu_r,1-\mu_r]$ with $\mu_r=(1-2r)\mu+r$, and
+compare the empirically realised worst-case privacy loss with $N\log(1+\Delta_r/\mu_r)$. Test the
+independence assumption explicitly: serial correlation of consecutive shot outcomes, and a
+$\chi^2$ goodness-of-fit of the count histogram against the binomial law.
+\emph{Exit:} either (a) the binomial model is not rejected, in which case the shot-noise privacy
+claim transfers to hardware with the improved constants, or (b) it is rejected, in which case the
+finding is reported as a limitation and the hardware pipeline must add a certified classical
+mechanism.
+\emph{Standing decision, independent of the outcome:} in H5 and in any deployment, the privacy
+guarantee is carried by a classical discrete mechanism, and device shot noise is treated as a bonus
+that is \emph{not} counted in the budget. Correlated errors, drift and a device RNG outside the
+experiment's control are three independent reasons not to let a physical process be the sole source
+of a formal guarantee.
+
+\paragraph{H5 --- Hardware-in-the-loop private training. (large, deliberately scoped)}
+\emph{Entry:} H3 and H4 complete; a written statement of which of Rule~\ref{rule:threat}'s three
+routes applies.
+\emph{Procedure:} train a small model ($4$--$6$ qubits, $T\le8$, $K\le10$ rounds) where every loss
+evaluation is performed on the device. \textbf{Use a mechanism whose private query is an average,
+not a per-record gradient:} output perturbation or the exponential mechanism over a grid net
+(\lean{QML.privateERM}, \lean{QML.DP.effMech}) need only \emph{empirical risk evaluations},
+whose shot errors average across records, whereas DP-SGD needs per-record gradients, whose shot
+errors do not (A4). This is the single most important design decision in the hardware plan and it is
+forced by a proved asymmetry, not by preference.
+\emph{Exit:} an excess-risk number for a device-trained private model, with resolution, compared
+against the same mechanism trained in simulation.
+\emph{Abort:} if the queue-limited wall clock of one round exceeds the allocation divided by
+$2K$, reduce $K$ rather than the shot count --- the shot count is fixed by a proved rule, the round
+count is not.
+
+\paragraph{H6 --- Cone leakage and crosstalk. (medium)}
+\emph{Entry:} H2 complete.
+\emph{Procedure:} the D3 ablation on hardware. Randomise the out-of-cone parameters of the
+\emph{transpiled} circuit (contract C3) and measure the induced change in $\langle Z_0\rangle$;
+repeat for in-cone parameters as a positive control. Run with a chain entangler, where the cone is a
+strict subset and the refinement has something to buy.
+\emph{Exit:} a measured out-of-cone leakage $\lambda$. The hardware-corrected capacity statement is
+then: the cone-based confidence radius is valid provided it is inflated by $\lambda$, which is a
+quantitative, device-specific, falsifiable statement and, as far as the project's own survey goes,
+the most novel thing hardware can contribute here.
+\emph{Abort:} none.
+
+\subsection{Budgets: shots, jobs and wall clock}
+\label{sec:budgets}
+
+The shot numbers below are \emph{proved}, not estimated: they are instances of
+\lean{QML.shotCount\_design} and \lean{QML.testSetSize\_design} and are machine-checked in
+\lean{QML.hardware\_shot\_budget\_numeric} and \lean{QML.hardware\_testSetSize\_numeric}. The
+wall-clock column is engineering judgement and assumes a throughput of $\sim10^3$--$10^4$ circuit
+executions per second of QPU time plus per-job overhead, with the queue excluded; both must be
+re-derived from the current service documentation.
+
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.05\textwidth}>{\raggedright\arraybackslash}p{0.34\textwidth}rr>{\raggedright\arraybackslash}p{0.25\textwidth}@{}}
+\toprule
+\textbf{Phase} & \textbf{Unit of work} & \textbf{Executions} & \textbf{Jobs} & \textbf{Basis}\\
+\midrule
+H1 & full QCVV suite, twice & $\sim2\times10^5$ & 2--6 & vendor defaults\\
+H2 & 100 parameter vectors $\times$ 5000 shots & $5\times10^5$ & 1--2 & $t=0.02$, $\delta=0.05$, per vector\\
+H3 & one $(\eps,\text{seed})$ point: 500 test records $\times$ 10 shots & $5\times10^3$ & 1 & \lean{QML.hardware\_\allowbreak shot\_\allowbreak budget\_\allowbreak numeric}\\
+H3 & full curve: 7 $\eps$ values $\times$ 5 seeds & $1.75\times10^5$ & 1--4 & idem, 35 points\\
+H4 & 6 shot counts $\times$ 2 neighbouring sets $\times$ 200 repeats & $\sim10^6$ & 4--12 & raw per-shot records\\
+H5 & $K\!=\!10$ rounds $\times$ grid of 64 candidates $\times$ 5000 & $3.2\times10^6$ & 10--40 & one risk evaluation per candidate\\
+H6 & 2 topologies $\times$ 200 redraws $\times$ 5000 & $2\times10^6$ & 2--8 & positive and negative controls\\
+\midrule
+\multicolumn{2}{@{}l}{\textbf{Total campaign}} & $\sim7\times10^6$ & $\sim30$--$70$ & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent Two observations that should drive the allocation request.
+\emph{First}, H3 --- the scientifically essential migration --- is the cheapest phase in the table
+at $5\times10^3$ executions per reported point: a complete hardware privacy--utility curve costs
+less than a single characterization suite. \emph{Second}, H5 is more than an order of magnitude more
+expensive than everything else combined except H6, which is why it is scoped as a demonstration and
+why its mechanism is chosen to need averages rather than per-record gradients.
+
+\subsection{Privacy accounting on a device: what changes and what does not}
+\label{sec:hwaccounting}
+
+\begin{enumerate}[label=\arabic*.,leftmargin=1.8em]
+\item \textbf{What does not change.} Post-processing, parallel and basic composition, and the
+DP-implies-generalization chain are properties of the mechanism, not of the machine. A device is
+post-processing of the privatized message and cannot weaken $\eps$
+(\lean{QML.DP.IsDP.map}, \lean{QML.DP.isDP\_readoutMitigation}).
+\item \textbf{Releases must be counted, not runs.} A training run makes $2TK$ releases; the budget
+composes over all of them. This was the correction that D2 produced in simulation and it is
+sharper on hardware, where each release is also a job.
+\item \textbf{Device randomness is not the experiment's randomness.} The sampling that realises
+shot noise is outside the experiment's control and cannot be seeded. Any guarantee that depends on
+it is unauditable. Hence the standing decision of H4: the formal budget is carried by a classical
+discrete mechanism (\lean{QML.DP.dlap}), sampled from a seeded generator, applied to the
+device's output. Shot noise is reported as measured, additional, unclaimed privacy.
+\item \textbf{Correlated errors break independence, not the bound's direction.} Leakage, crosstalk
+and drift correlate outcomes across shots, which invalidates the binomial model behind
+\lean{QML.DP.isDP\_shotMechanism} --- this is exactly what H4's $\chi^2$ and serial-correlation tests
+detect. It does not affect any guarantee carried by the classical mechanism.
+\item \textbf{Batching is a privacy decision, not just a throughput one.} Circuits from different
+parties placed in one job share a calibration snapshot and a device state, so their outputs are not
+independent. Parallel composition (\lean{QML.DP.isDP\_pi\_of\_local}) assumes independent releases
+from disjoint record blocks. Either submit per-party jobs, or use the conservative basic composition
+across the batch. The plan takes the second option and says so in the manifest.
+\item \textbf{Calibration data are not private data, but the calibration set ID must be recorded.}
+Mitigation matrices are derived from device calibration, not from records, so using them is
+post-processing. Recording the set ID is what makes the run reproducible and the drift analysis of
+H1 meaningful.
+\end{enumerate}
+
+\subsection{Risk register}
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.29\textwidth}p{0.1\textwidth}p{0.53\textwidth}@{}}
+\toprule
+\textbf{Risk} & \textbf{Phase} & \textbf{Mitigation / trigger}\\
+\midrule
+Calibration drift exceeds $b$ over the allocation window & H1--H6 & interleave reference circuits in
+every job; shorten jobs; report drift as part of $b$. Trigger: H1's start/end comparison\\
+Systematic offset too large for a useful claim & H2 & reduce depth or qubit count; report the coarser
+resolution rather than adding shots. Trigger: $b>0.1$\\
+Transpilation changes $T$ or the cone & all & contract C1--C3 assertions in the submission script;
+recompute bounds from the transpiled circuit\\
+Per-record gradients infeasible on device & H5 & mechanism chosen to need averages only (output
+perturbation / exponential mechanism)\\
+Shot outcomes not independent & H4 & report as a limitation; the formal budget never depends on them\\
+Raw data disclosure to the device operator & all & Gate 0 (Rule~\ref{rule:threat}) before any upload\\
+Queue latency dominates & H5 & reduce rounds, never shots; batch candidate evaluations into one job\\
+Vendor API or device change mid-campaign & all & pin SDK versions in the manifest; re-run H0 after
+any upgrade\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Artifacts, manifest and reproducibility}
+\label{sec:artifacts}
+
+Every hardware job must emit a manifest containing, at minimum: device identifier and qubit subset;
+calibration set identifier; SDK and package versions; the logical circuit, the transpiled circuit
+and the assertions of C1--C3 with their measured values; the shot count and the design rule that
+fixed it; the seed of every classical random draw; the threat-model route of Rule~\ref{rule:threat};
+the composition accounting used and the number of releases; and the resolution $b+t+\mathrm{gap}$ at
+which the resulting number may be read. Results are stored as JSON with one record per released
+number, so that the analysis is a pure function of the manifest plus the raw counts. A hardware
+result without its manifest is not a result: it cannot be compared with a bound, because the
+resolution at which the comparison is legitimate is not recoverable from the number alone.
+
+\section{Summary: the critical path}
+
+\begin{enumerate}[leftmargin=1.8em]
+\item \textbf{A2 and A3} (cross-stack and gradient certification) --- cheap, and everything depends
+on them.
+\item \textbf{B1--B2 at 8--12 qubits, and B5 at 20} --- the simulation evidence the theory currently
+lacks; B5 needs a GPU stack and is the single largest item in Part~I.
+\item \textbf{D4 to $q=24$} --- the plateau exponent, the one measurement that speaks to the
+trainability obstruction.
+\item \textbf{H0--H2} --- pipeline and characterization; produce $b$ and $r$, without which no
+device number is readable.
+\item \textbf{H3} --- device evaluation of privatized models: the essential migration, cheapest
+phase in the campaign, and the only one that is compatible with the threat model without extra
+assumptions.
+\item \textbf{H4 and H6} --- the two device measurements that can say something the simulator cannot:
+whether shot noise really is a privacy mechanism on real equipment, and how much of the light-cone
+refinement survives crosstalk.
+\item \textbf{H5} --- a scoped demonstration of device-side private training, with a mechanism
+chosen so that shot errors average.
+\end{enumerate}
+
+\appendix
+
+\section{The proved statements this plan relies on}
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.42\textwidth}p{0.53\textwidth}@{}}
+\toprule
+\textbf{Lean name} & \textbf{What it fixes in this plan}\\
+\midrule
+\lean{QML.shotCount\_design} & the shot budget; only the product $nN$ matters\\
+\lean{QML.testSetSize\_design} & the held-out set size\\
+\lean{QML.simulation\_design} & the resolution of a simulator number\\
+\lean{QML.hardware\_total\_error} & the three device error sources add\\
+\lean{QML.hardware\_design} & the resolution of a device number: $b+t+\mathrm{gap}$\\
+\lean{QML.hardware\_shot\_budget\_numeric} & $5000$ executions give $\pm0.02$ at $95\%$\\
+\lean{QML.hardware\_testSetSize\_numeric} & $5000$ held-out records give $\pm0.02$ at $95\%$\\
+\lean{QML.DP.isDP\_shotMechanism} & shot noise is $N\log(1+\Delta/\mu)$-DP\\
+\lean{QML.DP.isDP\_shotMechanism\_readout} & the same with $\mu_r=(1-2r)\mu+r$, $\Delta_r=(1-2r)\Delta$\\
+\lean{QML.DP.readout\_privacy\_param\_le} & readout error only improves the privacy parameter\\
+\lean{QML.DP.isDP\_readoutMitigation} & mitigation is post-processing\\
+\lean{QML.DP.shotNoise\_free\_privacy\_federated} & the free-privacy shot threshold $N\le\eps\mu n$\\
+\lean{QML.abs\_lsSlope\_sub\_le} & the tolerance attached to every fitted exponent\\
+\lean{QML.federated\_vqc\_generalization} & the uniform gap bound compared against in B1\\
+\lean{QML.federated\_vqc\_lightcone\_generalization} & the cone-refined bound tested in H6\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Pre-registration template}
+
+One page per experiment, written \emph{before} the run:
+(1) the claim, named by its Lean theorem or stated as an exploratory hypothesis;
+(2) the falsification criterion, as an inequality between a measured quantity and a computed one;
+(3) the design: circuit, data, parameters, seeds, repetitions;
+(4) the resolution, computed from \S\ref{sec:resolution} before any data is taken;
+(5) the framework and version;
+(6) for hardware, the threat-model route of Rule~\ref{rule:threat} and the manifest fields of
+\S\ref{sec:artifacts};
+(7) what will be reported if the criterion fires, and what if it does not.
+Item (4) is the one that is usually written afterwards, and writing it afterwards is what turns a
+measurement into a rationalisation.
+
+\end{document}

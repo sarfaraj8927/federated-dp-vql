@@ -18,6 +18,7 @@ the Lean development is in `../RequestProject/`.
 | `CONFERENCE_ASSESSMENT.md` | An honest venue assessment: what is strong, what reviewers will object to |
 | `VERIFICATION.md` | Claim-to-proof map: every formal claim to its Lean declaration, every empirical claim to its JSON cell |
 | `SHOT_NOISE_ONLY.md` | Item 1A: the shot-budget law, the composition wall, and what a noise-free learner would require |
+| `SHADOWS_AUDIT.md` | Why the one-release shadow escape does not deliver the additive rate, and what prior art occupies it |
 
 Documents are point-in-time records, and a few of them refer to artifacts that are not part of this
 repository (for example an extended compendium kept separately). Where they disagree with

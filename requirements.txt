@@ -1,0 +1,10 @@
+# The experiment suite uses only the Python standard library.
+# Nothing needs to be installed to reproduce experiments/REPORT.txt or results_v2.json.
+#
+# Optional, only for the GPU targets described in docs/NVIDIA_STACK.md:
+# cudaq>=0.9
+# pennylane>=0.38
+# pennylane-lightning[gpu]>=0.38
+# qiskit>=1.2
+# qiskit-aer-gpu>=0.15
+# qiskit-iqm>=0.1            # hardware track, plan/experiment_plan.tex H0-H6

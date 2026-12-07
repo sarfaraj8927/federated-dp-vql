@@ -64,7 +64,7 @@ lake build            # ~8k jobs; budget 16 GB RAM and a few hours on first buil
 A phone or small laptop will not build Mathlib. Use an x86 Linux machine or a cloud VM with at
 least 16 GB of RAM.
 
-**Experiments** (numpy/scipy only, no quantum SDK required):
+**Experiments** (standard library only, no quantum SDK required):
 
 ```bash
 python3 experiments/run_all.py           # full run, 7–20 min on one core depending on the machine

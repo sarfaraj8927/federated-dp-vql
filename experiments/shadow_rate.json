@@ -1,0 +1,107 @@
+{
+ "T": 40,
+ "mu": 0.25,
+ "rows": [
+  {
+   "n": 100,
+   "epsilon": 0.1,
+   "additive": 0.5,
+   "shadow": 4.0,
+   "shadow_over_additive": 8.0,
+   "additive_is_vacuous": false
+  },
+  {
+   "n": 100,
+   "epsilon": 1.0,
+   "additive": 0.05,
+   "shadow": 1.2649110640673518,
+   "shadow_over_additive": 25.298221281347033,
+   "additive_is_vacuous": false
+  },
+  {
+   "n": 100,
+   "epsilon": 10.0,
+   "additive": 0.005,
+   "shadow": 0.4,
+   "shadow_over_additive": 80.0,
+   "additive_is_vacuous": false
+  },
+  {
+   "n": 1000,
+   "epsilon": 0.1,
+   "additive": 0.05,
+   "shadow": 1.2649110640673518,
+   "shadow_over_additive": 25.298221281347033,
+   "additive_is_vacuous": false
+  },
+  {
+   "n": 1000,
+   "epsilon": 1.0,
+   "additive": 0.005,
+   "shadow": 0.4,
+   "shadow_over_additive": 80.0,
+   "additive_is_vacuous": false
+  },
+  {
+   "n": 1000,
+   "epsilon": 10.0,
+   "additive": 0.0005,
+   "shadow": 0.12649110640673517,
+   "shadow_over_additive": 252.9822128134703,
+   "additive_is_vacuous": false
+  },
+  {
+   "n": 10000,
+   "epsilon": 0.1,
+   "additive": 0.005,
+   "shadow": 0.4,
+   "shadow_over_additive": 80.0,
+   "additive_is_vacuous": false
+  },
+  {
+   "n": 10000,
+   "epsilon": 1.0,
+   "additive": 0.0005,
+   "shadow": 0.12649110640673517,
+   "shadow_over_additive": 252.9822128134703,
+   "additive_is_vacuous": false
+  },
+  {
+   "n": 10000,
+   "epsilon": 10.0,
+   "additive": 5e-05,
+   "shadow": 0.04,
+   "shadow_over_additive": 800.0,
+   "additive_is_vacuous": false
+  },
+  {
+   "n": 1000000,
+   "epsilon": 0.1,
+   "additive": 5e-05,
+   "shadow": 0.04,
+   "shadow_over_additive": 800.0,
+   "additive_is_vacuous": false
+  },
+  {
+   "n": 1000000,
+   "epsilon": 1.0,
+   "additive": 5e-06,
+   "shadow": 0.012649110640673518,
+   "shadow_over_additive": 2529.8221281347032,
+   "additive_is_vacuous": false
+  },
+  {
+   "n": 1000000,
+   "epsilon": 10.0,
+   "additive": 5e-07,
+   "shadow": 0.004,
+   "shadow_over_additive": 8000.000000000001,
+   "additive_is_vacuous": false
+  }
+ ],
+ "crossover": {
+  "0.1": 1600.0,
+  "1.0": 160.0,
+  "10.0": 16.0
+ }
+}

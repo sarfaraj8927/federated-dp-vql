@@ -112,7 +112,7 @@ A genuine noise-free learner would have to attain `Θ̃(√(T/n) + Tμ/S)` using
 The gap is the noise the optimizer needs in order for its output to be private when its input is a
 shot estimate.
 
-Three ways to close it, in increasing order of difficulty:
+Three candidate routes were considered. The second has now been audited and eliminated:
 
 1. **Post-processing only.** If the learner's output is a deterministic function of the released
    shot counts, its privacy is exactly `ε(S)` and the only cost is statistical: the shot error of
@@ -121,14 +121,17 @@ Three ways to close it, in increasing order of difficulty:
    far — the missing step is an end-to-end optimization guarantee for a deterministic readout of
    shot estimates.
 2. **One release, many shots.** If the architecture permits a single release of a high-dimensional
-   statistic (e.g. a classical shadow), composition disappears and `S` can be large. This connects
-   item 1A to the shadows direction and is the most promising route to a *positive* result.
+   statistic (e.g. a classical shadow), composition disappears and `S` can be large. This was
+   audited and **rejected**: the achievable rate is `√(T/(εμn))`, worse than the additive `T/(εn)`
+   at every sample size where the additive bound is meaningful, and prior work already covers DP
+   shadows. See `SHADOWS_AUDIT.md`.
 3. **Client-level privacy.** Each client releases once, so `M` is the number of clients rather than
    `2TK`; the threshold becomes `N = ε μ n_j` per client. This is the regime in which "free
    privacy" is actually free, and it is the version the federated framing should emphasize.
 
-Option 2 is the one I would pursue next: a single-shot-budget shadow release with a
-generalization bound would turn the negative composition result into a positive resource theorem.
+With option 2 closed, the highest-value positive direction is **item 2** — the dense `(ε,δ)`
+fingerprinting bound — rather than a noise-free learner. Item 1A stands as a sharp negative result:
+the exact per-release law, the composition wall, and the two obstructions to a one-release escape.
 
 ## Formalization plan
 

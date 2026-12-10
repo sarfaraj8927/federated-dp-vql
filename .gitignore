@@ -20,6 +20,7 @@ build/
 *.synctex.gz
 *.fls
 *.fdb_latexmk
+*.blg
 
 # Editors / OS
 .DS_Store

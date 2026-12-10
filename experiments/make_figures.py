@@ -107,6 +107,49 @@ def fig_shots(res):
     save(fig, "fig3_shots.pdf")
 
 
+def fig_plateau(res):
+    b = res["experiment_6_ablations"]["barren"]
+    qs = [r["qubits"] for r in b["rows"]]
+    var = [r["grad_variance"] for r in b["rows"]]
+    nreq = [r["required_n_private"] for r in b["rows"]]
+    fit_v = b["fit_variance_vs_2q"]
+    fit_n = b["fit_required_n_vs_2q"]
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.6, 2.5))
+    ax1.plot(qs, var, "o", markersize=3, label="measured variance")
+    ax1.plot(qs, [fit_v["constant"] * 2 ** (fit_v["exponent"] * q) for q in qs], "k--",
+             lw=0.8, label="fit: exponent %.3f $\\pm$ %.3f" % (fit_v["exponent"], fit_v["stderr"]))
+    ax1.set_yscale("log")
+    ax1.set_xlabel("qubits $q$")
+    ax1.set_ylabel("gradient variance")
+    ax1.legend(frameon=False)
+    ax2.plot(qs, nreq, "s", markersize=3, label="implied $n$ at $\\varepsilon=1$")
+    ax2.plot(qs, [fit_n["constant"] * 2 ** (fit_n["exponent"] * q) for q in qs], "k--",
+             lw=0.8, label="fit: exponent %.3f $\\pm$ %.3f" % (fit_n["exponent"], fit_n["stderr"]))
+    ax2.set_yscale("log")
+    ax2.set_xlabel("qubits $q$")
+    ax2.set_ylabel("required $n$")
+    ax2.legend(frameon=False)
+    fig.tight_layout()
+    save(fig, "fig5_plateau.pdf")
+
+
+def fig_lightcone(res):
+    rows = res["experiment_6_ablations"]["light_cone"]
+    T = [r["gates"] for r in rows]
+    fig, ax = plt.subplots(figsize=(3.3, 2.5))
+    ax.plot(T, [r["radius_from_T"] for r in rows], "s", markersize=3,
+            label="radius from $T$")
+    ax.plot(T, [r["radius_from_cone"] for r in rows], "o", markersize=3,
+            label="radius from $|C|$")
+    for r in rows:
+        ax.annotate(str(r["entangle"]), (r["gates"], r["radius_from_cone"]),
+                    fontsize=5, textcoords="offset points", xytext=(2, -6))
+    ax.set_xlabel("trainable gates $T$")
+    ax.set_ylabel("confidence radius")
+    ax.legend(frameon=False)
+    save(fig, "fig6_lightcone.pdf")
+
+
 def fig_benchmark():
     path = os.path.join(HERE, "results_benchmark_cpu8.json")
     if not os.path.exists(path):
@@ -138,6 +181,8 @@ def main():
     fig_privacy_rate(res)
     fig_statistical_rate(res)
     fig_shots(res)
+    fig_plateau(res)
+    fig_lightcone(res)
     fig_benchmark()
 
 

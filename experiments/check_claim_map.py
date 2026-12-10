@@ -16,6 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 MAP = os.path.join(ROOT, "docs", "VERIFICATION.md")
 QML = os.path.join(ROOT, "RequestProject", "QML")
+MANUSCRIPT = os.path.join(ROOT, "manuscript", "main.tex")
 
 DECL = re.compile(
     r"^\s*(?:@\[[^\]]*\]\s*)?(?:private\s+|protected\s+|noncomputable\s+|partial\s+)*"
@@ -38,7 +39,6 @@ def main():
     problems = 0
     checked = 0
     cache = {}
-
     for row in rows:
         cells = [c.strip() for c in row.strip().strip("|").split("|")]
         if len(cells) < 3:
@@ -68,6 +68,20 @@ def main():
             base = full.split(".")[-1]
             if base not in available:
                 print(f"  MISSING DECL {full} in {', '.join(mods)}")
+                problems += 1
+
+    # every Lean name quoted in the manuscript (appendix table and text) must exist too
+    if os.path.exists(MANUSCRIPT):
+        global_names = set()
+        for fn in os.listdir(QML):
+            if fn.endswith(".lean"):
+                global_names |= declarations(os.path.join(QML, fn))
+        tex = open(MANUSCRIPT, encoding="utf-8").read()
+        for name in sorted(set(re.findall(r"\\lean\{([^}]*)\}", tex))):
+            name = name.replace("\\_", "_")
+            checked += 1
+            if name.split(".")[-1] not in global_names:
+                print(f"  MISSING DECL {name} (quoted in manuscript)")
                 problems += 1
 
     print(f"checked {checked} declarations, {problems} problem(s)")

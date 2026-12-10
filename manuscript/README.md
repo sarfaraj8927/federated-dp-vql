@@ -25,14 +25,15 @@ If you compile with `pdflatex` for an arXiv posting, uncomment the `\pdfoutput=1
 The manuscript states only what the project's own material establishes. Bracketed markers mark
 information the material does not contain and that must be supplied before submission:
 
-* `[AUTHOR TO VERIFY]` — authors, affiliations, funding, acknowledgements, and the bibliographic
-  details and full-text comparisons that the literature survey could not settle;
-* `[EXPERIMENT REQUIRED]` — the larger benchmark and the third-party-simulator cross-check, both
-  implemented but not executed;
-* `[FIGURE PRODUCTION REQUIRED]` — figures are specified (purpose, data, axes, curves, statistics,
-  message) rather than embedded, because the numerical study was run without a plotting library;
-  all underlying numbers are in `../experiments/results_v2.json`;
-* `[CODE/DATA RELEASE REQUIRED]` — the public repository/DOI for the formal development and scripts.
+* `[AUTHOR TO VERIFY]` — affiliation, funding, acknowledgements, author contributions, and the
+  bibliographic details and full-text comparisons that the literature survey could not settle;
+* `[EXPERIMENT REQUIRED]` — the 20-qubit benchmark only. The third-party-simulator cross-check was
+  executed on CPU (PennyLane agrees with the reference simulator to `2.2e-16`), and the benchmark
+  was run at CPU scale (8 qubits); both are documented in `../analysis/ANALYSIS.md`;
+* ~~`[FIGURE PRODUCTION REQUIRED]`~~ — resolved: six vector figures are embedded in `main.tex`,
+  generated from `../experiments/results_v2.json` by `../experiments/make_figures.py`;
+* ~~`[CODE/DATA RELEASE REQUIRED]`~~ — resolved: the code/data availability statement points to
+  https://github.com/sarfaraj8927/federated-dp-vql (an archival DOI is still to be obtained).
 
 Nothing was invented to fill these gaps. The manuscript also reports the project's negative results
 (the explicit upper bound is numerically vacuous at simulable sample sizes; free shot privacy does

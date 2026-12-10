@@ -22,6 +22,9 @@
   worth running, in which order, with kill criteria, given no local GPU and no hardware. Built
   around the fact that only experiment 2 (the benchmark) and the barren-plateau sweep gain from a
   GPU; everything else is CPU Monte Carlo or arithmetic.
+* **`Q1_ROADMAP.md`** — the path to a Q1 submission (target: Quantum): the gap list, the
+  workstreams (submission hygiene + arXiv, client-level lower bound, shot noise as free privacy,
+  experiments, framing), milestones with decision gates, and the submission checklist.
 
 ## The Lean results added for this plan
 

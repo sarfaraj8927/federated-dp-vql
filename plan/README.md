@@ -18,6 +18,10 @@
      privacy-accounting section, a risk register, and a manifest/reproducibility specification.
 * **`experiment_plan.tex`** — source. Rebuild with `tectonic -X compile experiment_plan.tex`
   (or `pdflatex experiment_plan` twice).
+* **`RESOURCE_PLAN.md`** — the minimum-compute path through the programme: which experiments are
+  worth running, in which order, with kill criteria, given no local GPU and no hardware. Built
+  around the fact that only experiment 2 (the benchmark) and the barren-plateau sweep gain from a
+  GPU; everything else is CPU Monte Carlo or arithmetic.
 
 ## The Lean results added for this plan
 

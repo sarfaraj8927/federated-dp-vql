@@ -25,6 +25,9 @@ import os
 import sys
 import time
 
+if hasattr(sys.stdout, "reconfigure"):        # Windows consoles default to cp1252
+    sys.stdout.reconfigure(encoding="utf-8")
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import exp_ablations                                          # noqa: E402
@@ -119,9 +122,9 @@ def main():
               % ("  --quick" if q else "", elapsed, ", reduced repetitions" if q else ""))
     text = header + "\n\n" + ("\n\n" + "-" * 78 + "\n\n").join(sections) + "\n"
 
-    with open(os.path.join(HERE, "REPORT.txt"), "w") as f:
+    with open(os.path.join(HERE, "REPORT.txt"), "w", encoding="utf-8") as f:
         f.write(text)
-    with open(os.path.join(HERE, "results_v2.json"), "w") as f:
+    with open(os.path.join(HERE, "results_v2.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, indent=2, default=str)
     print(text)
     print("written: experiments/REPORT.txt, experiments/results_v2.json", file=sys.stderr)

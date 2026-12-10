@@ -1,0 +1,57 @@
+{
+  "preset": "cpu8",
+  "backend": "reference",
+  "task": "teacher",
+  "config": {
+    "qubits": 8,
+    "T": 16,
+    "n": 1200,
+    "n_test": 4612,
+    "parties": 4,
+    "rounds": 40,
+    "seeds": 3,
+    "task": "teacher"
+  },
+  "rows": [
+    {
+      "epsilon": 0.3,
+      "test_error": 0.5615784908933218,
+      "test_risk": 0.49103788123155345,
+      "seeds": 3,
+      "degradation": 0.07153147227358181,
+      "privacy_term_T_over_eps_n": 0.044444444444444446
+    },
+    {
+      "epsilon": 0.5,
+      "test_error": 0.5615784908933218,
+      "test_risk": 0.4974606160515651,
+      "seeds": 3,
+      "degradation": 0.07795420709359346,
+      "privacy_term_T_over_eps_n": 0.02666666666666667
+    },
+    {
+      "epsilon": 1.0,
+      "test_error": 0.3746024862677075,
+      "test_risk": 0.5002357110821422,
+      "seeds": 3,
+      "degradation": 0.08072930212417051,
+      "privacy_term_T_over_eps_n": 0.013333333333333334
+    },
+    {
+      "epsilon": 3.0,
+      "test_error": 0.19593813240821045,
+      "test_risk": 0.42897139388285327,
+      "seeds": 3,
+      "degradation": 0.009464984924881625,
+      "privacy_term_T_over_eps_n": 0.0044444444444444444
+    },
+    {
+      "epsilon": null,
+      "test_error": 0.07415437987857762,
+      "test_risk": 0.41950640895797164,
+      "seeds": 3,
+      "degradation": 0.0,
+      "privacy_term_T_over_eps_n": null
+    }
+  ]
+}

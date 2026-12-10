@@ -29,9 +29,13 @@ import os
 import random
 import sys
 
+if hasattr(sys.stdout, "reconfigure"):        # Windows consoles default to cp1252
+    sys.stdout.reconfigure(encoding="utf-8")
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import backends  # noqa: E402
+import vqc       # noqa: E402
 
 TOL = 1e-9
 GRAD_TOL = 1e-6
@@ -127,6 +131,16 @@ def main():
     print("  %-10s %s  |sampled − analytic| = %.3e (tolerance %.3e)"
           % ("shots", "OK      " if dev <= tol else "FAIL    ", dev, tol))
     ok = ok and dev <= tol
+
+    if vqc.HAVE_NUMPY:
+        a1 = vqc.check_adjoint_vs_param_shift()
+        a2 = vqc.check_adjoint_batch_vs_param_shift()
+        worst = max(a1, a2)
+        print("  %-10s %s  max |adjoint − param shift| = %.3e (single), %.3e (batched)"
+              % ("adjoint", "OK      " if worst <= GRAD_TOL else "FAIL    ", a1, a2))
+        ok = ok and worst <= GRAD_TOL
+    else:
+        print("  %-10s SKIPPED  numpy not installed" % "adjoint")
 
     print()
     if ok:

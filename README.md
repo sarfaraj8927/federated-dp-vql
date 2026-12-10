@@ -73,6 +73,8 @@ python3 experiments/reconcile.py         # re-check every number printed in the 
 python3 experiments/check_claim_map.py   # re-check every Lean name in docs/VERIFICATION.md
 python3 experiments/exp_shot_frontier.py # shot-budget frontier for the privacy analysis
 python3 experiments/exp_dense_coupling.py # dense-vs-sparse coupling scaling (item 2)
+python3 experiments/exp_benchmark.py --preset cpu8 --eps 0.5,1,3,inf  # CPU-scale benchmark (adjoint gradients)
+python3 experiments/make_figures.py      # vector figures for the manuscript (needs matplotlib)
 ./scripts/check.sh                       # all three checks at once
 ```
 

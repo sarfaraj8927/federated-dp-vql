@@ -46,7 +46,14 @@ import vqc
 
 
 class ReferenceBackend:
-    """Exact state-vector simulation, pure Python, no dependencies."""
+    """Exact state-vector simulation, pure Python, no dependencies.
+
+    When NumPy is installed the state-vector arithmetic runs on it and
+    ``grad_batch`` uses reverse-mode (adjoint) differentiation: one forward and
+    one backward sweep give all ``T`` gradient coordinates at once, instead of
+    the ``2T`` forward sweeps of parameter shift.  Without NumPy everything
+    falls back to the pure-Python implementation in ``vqc.py``.
+    """
 
     name = "reference"
 
@@ -58,10 +65,36 @@ class ReferenceBackend:
         return self.circ.n_params
 
     def expval(self, theta, feature):
-        return vqc.model_output(self.circ, list(theta), list(feature))
+        theta, feature = list(theta), list(feature)
+        if vqc.HAVE_NUMPY:
+            return vqc.np_model_output(self.circ, theta, feature)
+        return vqc.model_output(self.circ, theta, feature)
 
     def expval_shots(self, theta, feature, shots, rng):
         return vqc.sample_output(self.circ, list(theta), list(feature), shots, rng)
+
+    def grad(self, theta, feature):
+        """Exact gradient of <Z_0> by parameter shift (always available)."""
+        theta = list(theta)
+        grad = []
+        for k in range(len(theta)):
+            tp, tm = list(theta), list(theta)
+            tp[k] += math.pi / 2
+            tm[k] -= math.pi / 2
+            grad.append(0.5 * (self.expval(tp, feature) - self.expval(tm, feature)))
+        return grad
+
+    def grad_batch(self, theta, features):
+        """Per-record gradients of <Z_0>, all parameters at once.
+
+        Batched adjoint sweep when NumPy is available, parameter shift otherwise.
+        Checked against the exact parameter-shift rule by
+        `vqc.check_adjoint_batch_vs_param_shift`.
+        """
+        theta = list(theta)
+        if vqc.HAVE_NUMPY:
+            return vqc.adjoint_gradients_batch(self.circ, theta, [list(x) for x in features])
+        return [self.grad(theta, x) for x in features]
 
 
 # ---------------------------------------------------------------------------

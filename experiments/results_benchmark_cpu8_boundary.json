@@ -1,0 +1,47 @@
+{
+  "preset": "cpu8",
+  "backend": "reference",
+  "config": {
+    "qubits": 8,
+    "T": 16,
+    "n": 1200,
+    "n_test": 4612,
+    "parties": 4,
+    "rounds": 40,
+    "seeds": 3
+  },
+  "rows": [
+    {
+      "epsilon": 0.5,
+      "test_error": 0.5002168256721596,
+      "test_risk": 0.4994511636872507,
+      "seeds": 3,
+      "degradation": 0.012227650389794342,
+      "privacy_term_T_over_eps_n": 0.02666666666666667
+    },
+    {
+      "epsilon": 1.0,
+      "test_error": 0.4964585140213935,
+      "test_risk": 0.500029138600952,
+      "seeds": 3,
+      "degradation": 0.01280562530349566,
+      "privacy_term_T_over_eps_n": 0.013333333333333334
+    },
+    {
+      "epsilon": 3.0,
+      "test_error": 0.4645851402139347,
+      "test_risk": 0.49448157679985205,
+      "seeds": 3,
+      "degradation": 0.007258063502395717,
+      "privacy_term_T_over_eps_n": 0.0044444444444444444
+    },
+    {
+      "epsilon": null,
+      "test_error": 0.4567794160161896,
+      "test_risk": 0.48722351329745633,
+      "seeds": 3,
+      "degradation": 0.0,
+      "privacy_term_T_over_eps_n": null
+    }
+  ]
+}

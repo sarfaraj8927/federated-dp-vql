@@ -22,10 +22,17 @@ behaviour, and are labelled as such wherever they are reported.  ``paper`` is th
 that should be run on a GPU machine (see ``NVIDIA_STACK.md`` for the cost model and the expected
 wall-clock).
 
-**Data.**  A synthetic but non-adversarial task: `d`-dimensional points on a downscaled 4x4 or
-8x8 grid ("images"), two classes separated by a smooth nonlinear boundary, with label noise.  No
-dataset is downloaded -- there is no network here -- but ``load_features`` is the single hook to
-replace with MNIST/FashionMNIST pixels downscaled to `d` dimensions.
+**Data.**  Two synthetic, non-adversarial tasks:
+
+* ``boundary`` (default): `d`-dimensional points on a downscaled grid ("images"), two classes
+  separated by a smooth nonlinear boundary, with label noise.  This boundary is classical and the
+  ansatz may not be able to express it, which is why the learning itself has to be checked;
+* ``teacher``: labels `sign<Z_0>` of a fixed teacher circuit with the *same* ansatz, so the target
+  is realizable (this is the task the 4-qubit demo in ``run_experiments.py`` used, and it is what
+  the ``cpu8`` preset trains on).
+
+``load_features`` is the single hook to replace with MNIST/FashionMNIST pixels downscaled to `d`
+dimensions; ``teacher_loader`` is the realizable alternative.
 """
 
 import argparse
@@ -45,6 +52,11 @@ PI = math.pi
 PRESETS = {
     # qubits, gates T, n train, n test, parties, rounds, seeds
     "smoke": dict(qubits=4, T=8, n=240, n_test=240, parties=4, rounds=6, seeds=3),
+    # CPU-scale preset for the reference simulator with adjoint gradients:
+    # n_test = 4612 certifies t = 0.02 at 95% (QML.testSetSize_design); the teacher
+    # task makes the target realizable so that learning itself is not the bottleneck.
+    "cpu8": dict(qubits=8, T=16, n=1200, n_test=4612, parties=4, rounds=40, seeds=3,
+                 task="teacher"),
     "small": dict(qubits=8, T=16, n=1000, n_test=1000, parties=10, rounds=20, seeds=5),
     "paper": dict(qubits=20, T=40, n=8000, n_test=4000, parties=20, rounds=100, seeds=10),
 }
@@ -67,6 +79,22 @@ def load_features(n, d, rng):
             y = -y
         data.append(([max(-PI, min(PI, 0.9 * xi)) for xi in x], y))
     return data
+
+
+def teacher_loader(circ, teacher):
+    """Labels `sign<Z_0>` of a fixed teacher circuit with the same ansatz: a realizable task.
+
+    Returns a `load(n, d, rng)` function with the same signature as `load_features`.
+    """
+    def load(n, d, rng):
+        data = []
+        for _ in range(n):
+            x = [rng.gauss(0.0, 1.0) for _ in range(d)]
+            x = [max(-PI, min(PI, 0.9 * xi)) for xi in x]
+            y = 1 if vqc.model_output(circ, teacher, x) >= 0 else -1
+            data.append((x, y))
+        return data
+    return load
 
 
 def make_backend(name, qubits, gates):
@@ -151,8 +179,15 @@ def run(preset="smoke", backend_name="reference", epsilons=(0.1, 0.3, 1.0, 3.0, 
     gates = [("ry" if k % 2 == 0 else "rz", k % q) for k in range(T)]
     backend = make_backend(backend_name, q, gates)
     rng = random.Random(seed)
-    train = load_features(cfg["n"], q, rng)
-    test = load_features(cfg["n_test"], q, rng)
+    task = cfg.get("task", "boundary")
+    if task == "teacher":
+        trng = random.Random(seed * 7919 + 13)
+        teacher = [trng.uniform(-PI, PI) for _ in gates]
+        load = teacher_loader(vqc.Circuit(q, gates), teacher)
+    else:
+        load = load_features
+    train = load(cfg["n"], q, rng)
+    test = load(cfg["n_test"], q, rng)
     blocks = [train[i::cfg["parties"]] for i in range(cfg["parties"])]
     lr = lr if lr is not None else 8.0
     rows = []
@@ -172,7 +207,7 @@ def run(preset="smoke", backend_name="reference", epsilons=(0.1, 0.3, 1.0, 3.0, 
         r["degradation"] = r["test_risk"] - base["test_risk"]
         r["privacy_term_T_over_eps_n"] = (None if r["epsilon"] is None
                                           else T / (r["epsilon"] * cfg["n"]))
-    return {"preset": preset, "backend": backend_name, "config": cfg, "rows": rows}
+    return {"preset": preset, "backend": backend_name, "task": task, "config": cfg, "rows": rows}
 
 
 def report(res):
@@ -182,6 +217,8 @@ def report(res):
              % (res["preset"], res["backend"]))
     L.append("   %d qubits, %d gates, n = %d across %d parties, %d rounds, %d seeds."
              % (cfg["qubits"], cfg["T"], cfg["n"], cfg["parties"], cfg["rounds"], cfg["seeds"]))
+    L.append("   task: %s" % ("teacher circuit (realizable)"
+                              if res.get("task") == "teacher" else "classical boundary"))
     if res["preset"] == "smoke":
         L.append("   THIS IS A SMOKE TEST OF THE CODE PATH, NOT EVIDENCE ABOUT THE THEORY.")
         L.append("   At this scale the numbers below say nothing about hardware-scale behaviour;")
@@ -207,9 +244,16 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--preset", default="smoke", choices=sorted(PRESETS))
     ap.add_argument("--backend", default="reference")
+    ap.add_argument("--eps", default=None,
+                    help="comma-separated epsilon grid, 'inf' for the non-private run "
+                         "(default: the script's own grid)")
     ap.add_argument("--out", default=None)
     args = ap.parse_args()
-    res = run(preset=args.preset, backend_name=args.backend)
+    kwargs = {}
+    if args.eps:
+        kwargs["epsilons"] = [None if e.strip().lower() in ("inf", "none") else float(e)
+                              for e in args.eps.split(",")]
+    res = run(preset=args.preset, backend_name=args.backend, **kwargs)
     print(report(res))
     if args.out:
         with open(args.out, "w") as f:

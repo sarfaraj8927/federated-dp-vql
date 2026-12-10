@@ -1,0 +1,219 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\eps}{\varepsilon}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\title{Experiment log and analysis\\[2pt]
+\large CPU-scale validation of the federated DP-VQL numerics}
+\author{}
+\date{2026-12-10}
+
+\begin{document}
+\maketitle
+
+\noindent
+This document records what was run, the numbers it produced, and what those numbers actually
+mean. It is empirical in the same sense as \code{experiments/REPORT.txt}: nothing here proves a
+theorem. The proofs are the Lean development in \code{RequestProject/}.
+
+\section{Scope and environment}
+
+\begin{itemize}
+  \item One Windows laptop, Python 3.11, \textbf{no NVIDIA GPU} (no CUDA-Q, no
+        \code{lightning.gpu}, no Aer-GPU), NumPy 2.4.6, matplotlib 3.11.2, PennyLane 0.45.1 on CPU.
+  \item The experiment suite is standard-library only; the optimizations below are optional fast
+        paths that fall back to the pure-Python implementation when absent.
+  \item Certified resolution: a test set of $n_{\text{test}} = 4612$ certifies $t = 0.02$ at 95\%
+        for a reported risk (\code{QML.testSetSize\_design}).
+\end{itemize}
+
+\section{What was run}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Run & Script & Scale & Result file \\
+\midrule
+Optimization certification & \code{vqc.check\_adjoint\_*} & random 3/5-qubit circuits & printed \\
+Regression: smoke preset & \code{exp\_benchmark.py --preset smoke} & 4 qubits, $n=240$ & vs \code{REPORT.txt} \\
+Backend cross-validation & \code{compare\_backends.py} & 4 qubits, 6 gates & printed \\
+Benchmark, boundary task & \code{exp\_benchmark.py --preset cpu8} & 8 qubits, $T=16$, $n=1200$ & \code{results\_benchmark\_cpu8\_boundary.json} \\
+Benchmark, teacher task & \code{exp\_benchmark.py --preset cpu8 --eps 0.3,0.5,1,3,inf} & 8 qubits, $T=16$, $n=1200$ & \code{results\_benchmark\_cpu8.json} \\
+Figures & \code{make\_figures.py} & from the JSON results & \code{figures/fig1--fig4.pdf} \\
+Consistency checks & \code{reconcile.py --strict}, \code{check\_claim\_map.py} & -- & printed \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{The optimized simulator is exact}
+
+The DP loop spends its time on per-record gradients. The new path replaces $2T$ parameter-shift
+circuit runs per record with one forward and one backward (adjoint) sweep for all $T$
+parameters at once, batched over records.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+Check & Value \\
+\midrule
+$\max |\text{adjoint} - \text{parameter shift}|$, single record & $1.54\times10^{-16}$ \\
+$\max |\text{adjoint} - \text{parameter shift}|$, batched & $4.44\times10^{-16}$ \\
+$\max |\text{NumPy expval} - \text{pure-Python expval}|$ & $1.56\times10^{-17}$ \\
+\code{smoke} preset vs \code{REPORT.txt} (all six $\eps$ rows) & identical \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Timing at $q=8$, $T=16$ (this machine): pure-Python expectation value $\approx 4.0$\,ms;
+NumPy expectation value $0.87$\,ms; NumPy parameter-shift gradient $47.6$\,ms; \textbf{batched
+adjoint gradient $1.12$\,ms} per record. The sweep is thus $\approx 40\times$ cheaper than
+parameter shift and $\approx 110\times$ cheaper than the original pure-Python parameter shift at
+$T=16$; the speedup grows with $T$.
+
+\paragraph{What this means.} The optimization changes cost, not results: it is certified against
+the exact shift rule, and the seeded smoke run reproduces the previously published table
+bit-for-bit. Every number in \code{REPORT.txt} remains valid, and larger presets are now
+reachable on a CPU.
+
+\section{Backend cross-validation}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Backend / check & Result \\
+\midrule
+PennyLane (\code{default.qubit}) vs reference & OK, $\max|\Delta\langle Z_0\rangle| = 2.22\times10^{-16}$ \\
+Qiskit & skipped (not installed) \\
+CUDA-Q, \code{lightning.gpu}, Aer-GPU & skipped (no GPU / not installed) \\
+parameter shift vs finite difference & OK, $1.67\times10^{-11}$ \\
+shot estimator & OK, $3.16\times10^{-4}$ within tolerance $1.2\times10^{-2}$ \\
+adjoint vs parameter shift & OK, $1.54\times10^{-16}$ / $4.44\times10^{-16}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{What this means.} The reference simulator agrees with an independent framework at
+machine precision on this circuit, so the ``one simulator only'' caveat is closed for the CPU
+case. The GPU backends remain unexecuted.
+
+\section{The non-adversarial benchmark}
+
+\subsection{The classical-boundary task does not learn}
+
+At 8 qubits, $T=16$, $n=1200$, 40 rounds, 3 seeds:
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+$\eps$ & test error & test risk \\
+\midrule
+0.5 & 0.5002 & 0.4995 \\
+1.0 & 0.4965 & 0.5000 \\
+3.0 & 0.4646 & 0.4945 \\
+$\infty$ & \textbf{0.4568} & 0.4872 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent
+Even with no privacy noise the model is barely better than chance (0.5). Probes ruling out the
+obvious causes: learning rate $8/30/100/300/1000$ gives $0.4208/0.4208/0.4458/0.4458/0.4458$;
+200 rounds instead of 40 gives $0.4208$; $T=16$, $n=480$ gives $0.4292$; 6 qubits, $T=12$,
+$n=480$ gives $0.4625$.
+
+\paragraph{Interpretation.} Learning rate, rounds, capacity and qubit count do not move the
+error. That is the signature of a task the ansatz cannot express, not of an optimization bug: a
+$T$-gate hardware-efficient circuit with a single $Z_0$ observable is a very small function
+class, and an arbitrary classical boundary is generally outside it. The label rule
+$\operatorname{sign}\langle Z_0\rangle$ of a \emph{circuit} is inside it by construction.
+
+\subsection{The teacher task learns}
+
+Same pipeline, labels from a fixed teacher circuit of the same ansatz. Four-qubit probe
+($n=480$, 100 rounds): test error $0.1000$ at $\eps=\infty$, $0.2313$ at $\eps=1$, $0.7917$ at
+$\eps=0.3$.
+
+The \code{cpu8} preset (8 qubits, $T=16$, $n=1200$, 40 rounds, 3 seeds, $n_{\text{test}}=4612$,
+certified $t=0.02$ at 95\%):
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$\eps$ & test error & test risk & degradation & $T/(\eps n)$ & ratio \\
+\midrule
+0.3 & 0.5616 & 0.4910 & 0.0715 & 0.0444 & 1.61 \\
+0.5 & 0.5616 & 0.4975 & 0.0780 & 0.0267 & 2.92 \\
+1.0 & 0.3746 & 0.5002 & 0.0807 & 0.0133 & 6.06 \\
+3.0 & 0.1959 & 0.4290 & 0.0095 & 0.0044 & 2.13 \\
+$\infty$ & \textbf{0.0742} & 0.4195 & 0.0000 & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Reading the privacy/utility curve}
+
+\begin{itemize}
+  \item \textbf{Learning is real}: non-private test error $0.074$ at 8 qubits.
+  \item \textbf{Monotone degradation}: $0.074 \to 0.196 \to 0.375 \to 0.562$ as $\eps$ goes
+        $\infty \to 3 \to 1 \to \{\,0.5, 0.3\,\}$. At $\eps \le 0.5$ the noise dominates and the
+        error is at (slightly above) chance.
+  \item \textbf{The ratio is not constant} (1.6, 2.9, 6.1, 2.1 over one decade in $\eps$). A
+        constant ratio would mean the measured degradation tracks the upper bound's privacy term
+        $T/(\eps n)$ with a fixed constant; it does not.
+\end{itemize}
+
+\paragraph{What this does \emph{not} mean.} It does not validate the rate or the constants; one
+preset at 8 qubits cannot. It is the first point on this track carrying information (previously
+only the smoke test existed) and it confirms the qualitative prediction (monotone in $\eps$)
+without resolving the quantitative one.
+
+\section{Figures and consistency}
+
+\code{fig1\_privacy\_rate.pdf}, \code{fig2\_statistical\_rate.pdf}, \code{fig3\_shots.pdf} are
+generated from \code{results\_v2.json}; \code{fig4\_benchmark.pdf} from the \code{cpu8} run.
+This is the first time the manuscript's figures exist as vector files.
+\code{reconcile.py --strict} re-derived all 57 manuscript table cells: 0 mismatches.
+\code{check\_claim\_map.py}: 29 declarations checked, 0 problems.
+
+\section{What the results actually mean}
+
+\begin{enumerate}
+  \item \textbf{Nothing in the existing record changes.} The optimization is certified exact and
+        the smoke regression is bit-identical.
+  \item \textbf{The benchmark track moved from ``smoke only'' to one informative CPU-scale
+        point}: teacher task, 8 qubits, certified error bars, monotone in $\eps$.
+  \item \textbf{A3 (ratio constancy) stays open}, so the Phase 2 GPU gate is not passed; with no
+        GPU access here, that phase stays deferred.
+  \item \textbf{Task realizability matters more than scale.} The boundary-task negative at four
+        settings is a caution: a ``non-adversarial'' synthetic task can still be unlearnable by
+        a small VQC, and more qubits would not have fixed it.
+  \item \textbf{Hardware is untouched and still deferred}, as in the plan.
+\end{enumerate}
+
+\section{Reproduce}
+
+\begin{verbatim}
+python experiments\exp_benchmark.py --preset cpu8 --eps 0.3,0.5,1,3,inf --out experiments\results_benchmark_cpu8.json
+python experiments\compare_backends.py
+python experiments\make_figures.py
+python experiments\reconcile.py --strict
+python experiments\check_claim_map.py
+\end{verbatim}
+
+\end{document}

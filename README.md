@@ -50,6 +50,7 @@ data and fails on any disagreement.
 | `manuscript/` | The paper: `main.tex`, `refs.bib`, compiled `main.pdf`, pre-submission audit, submission notes |
 | `experiments/` | Dependency-free Python study of the hard family: rates, shot-noise privacy, composition, non-i.i.d. parties, ablations. Raw results in `results*.json`, generated report in `REPORT.txt` |
 | `plan/` | Experimental programme and the phased migration plan to superconducting hardware (IQM), with machine-checked sizing rules |
+| `analysis/` | Experiment log and analysis of the CPU-scale runs: what was run, the numbers, and what they mean (`ANALYSIS.md`, `analysis.tex`) |
 | `docs/` | Long-form notes: problem statement, experiment catalogue, status, roadmap, related work, literature review, and a hardware/simulation stack assessment |
 
 ## Reproducing

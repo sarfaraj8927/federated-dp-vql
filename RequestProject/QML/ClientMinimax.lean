@@ -214,16 +214,14 @@ lemma prod_ite_mem {ι κ : Type*} [Fintype ι] [DecidableEq ι] [CommMonoid κ]
   rw [← Finset.prod_filter_mul_prod_filter_not (Finset.univ) (fun i => i ∈ B)
     (fun i => if i ∈ B then a i else b i)]
   congr 1
-  · refine Finset.prod_congr ?_ fun i _ => ?_
+  · refine Finset.prod_congr ?_ fun i hi => ?_
     · ext i
       simp
-    · intro hi
-      rw [if_pos hi]
-  · refine Finset.prod_congr ?_ fun i _ => ?_
+    · rw [if_pos hi]
+  · refine Finset.prod_congr ?_ fun i hi => ?_
     · ext i
       simp [Finset.mem_compl]
-    · intro hi
-      rw [if_neg (by simpa [Finset.mem_compl] using hi)]
+    · rw [if_neg (by simpa [Finset.mem_compl] using hi)]
 
 /-- A sum over all functions of a product of coordinate factors factorizes. -/
 lemma sum_univ_pi {R : Type*} [Fintype R] [DecidableEq R] {n : ℕ} (φ : Fin n → R → ℝ) :

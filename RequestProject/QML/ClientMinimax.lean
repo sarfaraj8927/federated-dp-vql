@@ -211,8 +211,8 @@ lemma prod_ite_mem {ι κ : Type*} [Fintype ι] [DecidableEq ι] [CommMonoid κ]
     (B : Finset ι) (a b : ι → κ) :
     (∏ i, if i ∈ B then a i else b i) = (∏ i ∈ B, a i) * (∏ i ∈ Bᶜ, b i) := by
   classical
-  rw [← Finset.prod_filter_mul_prod_filter_not (Finset.univ)
-    (fun i => if i ∈ B then a i else b i) (fun i => i ∈ B)]
+  rw [← Finset.prod_filter_mul_prod_filter_not (Finset.univ) (fun i => i ∈ B)
+    (fun i => if i ∈ B then a i else b i)]
   congr 1
   · refine Finset.prod_congr ?_ fun i _ => ?_
     · ext i
@@ -231,8 +231,8 @@ lemma prod_ite_mem {ι κ : Type*} [Fintype ι] [DecidableEq ι] [CommMonoid κ]
 lemma sum_univ_pi {R : Type*} [Fintype R] [DecidableEq R] {n : ℕ} (φ : Fin n → R → ℝ) :
     (∑ u : Fin n → R, ∏ i, φ i (u i)) = ∏ i, ∑ r, φ i r := by
   classical
-  rw [← Finset.prod_univ_sum]
-  rw [← Fintype.piFinset_univ]
+  rw [Finset.prod_univ_sum]
+  rw [Fintype.piFinset_univ]
   exact Finset.sum_congr rfl fun t _ => rfl
 
 /-- **Product over a block of i.i.d. coordinates.**  For a finite alphabet, a distribution on
@@ -252,7 +252,7 @@ lemma expect_sampleDist_prod {R : Type*} [Fintype R] [DecidableEq R] (ρ : FinDi
     rw [Finset.prod_mul_distrib]
     ring
   calc (sampleDist ρ n).expect (fun u => ∏ i ∈ B, h (u i))
-      = ∑ u, (∏ i ∈ B, ρ.prob (u i) * h (u i)) * (∏ i ∈ Bᶜ, ρ.prob (u i)) := by
+      = ∑ u : Fin n → R, (∏ i ∈ B, ρ.prob (u i) * h (u i)) * (∏ i ∈ Bᶜ, ρ.prob (u i)) := by
         rw [FinDist.expect]
         exact Finset.sum_congr rfl fun u _ => hpt u
     _ = ∑ u, ∏ i, (if i ∈ B then ρ.prob (u i) * h (u i) else ρ.prob (u i)) := by

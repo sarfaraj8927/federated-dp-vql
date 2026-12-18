@@ -68,6 +68,7 @@ jobs:
           import RequestProject.QML.ShotTightness
           import RequestProject.QML.FiniteShot
           import RequestProject.QML.LowerBounds
+          import RequestProject.QML.ClientMinimax
           #print axioms QML.federated_private_excess_risk
           #print axioms QML.vqc_private_iid_minimax_explicit
           #print axioms QML.vqc_statistical_iid_minimax_explicit
@@ -77,6 +78,8 @@ jobs:
           #print axioms QML.DP.shotMechanism_privacy_exact
           #print axioms QML.shots_privacy_accuracy_budget
           #print axioms QML.DP.barren_plateau_private_sample_complexity
+          #print axioms QML.vqc_client_private_iid_minimax_explicit
+          #print axioms QML.vqc_client_statistical_iid_minimax_explicit
           EOF
           lake env lean /tmp/Audit.lean > audit.log 2>&1 || { cat audit.log; exit 1; }
           cat audit.log

@@ -27,6 +27,8 @@ EOF
 | Approximate-DP lower bound `T/(24εn)` | `vqc_approxDP_iid_minimax_explicit` | `ApproxMinimax.lean` |
 | Single hard family forcing both terms | `vqc_approxDP_two_sided_minimax` | `ApproxMinimax.lean` |
 | Statistical lower bound `(3/40)√(T/n)` | `vqc_statistical_iid_minimax_explicit` | `StatMinimax.lean` |
+| Client-level private lower bound `T/(8εm)` (block-correlated model) | `vqc_client_private_iid_minimax_explicit` | `ClientMinimax.lean` |
+| Client-level statistical lower bound `(3/40)√(T/m)` | `vqc_client_statistical_iid_minimax_explicit` | `ClientMinimax.lean` |
 | Group privacy in coupling form | `IsDP.expect_diff_le_coupling`, `IsApproxDP.expect_diff_le_coupling` | `PrivateMinimax.lean`, `ApproxMinimax.lean` |
 | Shot count is `N log(1+Δ/μ)`-DP | `DP.isDP_shotMechanism` | `ShotNoise.lean` |
 | Federated free-privacy threshold `N ≤ εμn` | `DP.shotNoise_free_privacy_federated` | `ShotNoise.lean` |

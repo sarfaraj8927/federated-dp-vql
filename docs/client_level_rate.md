@@ -171,9 +171,16 @@ well: `partyDiffCount`, `IsClientDP.prob_le_of_partyCount`,
 `IsClientDP.expect_diff_le_partyCount` and `IsClientDP.expect_diff_le_coupling`
 (the party-granularity hybrid, mirroring the record-level proofs). Both verified
 by CI (runs #7 and #9 green: `lake build`, zero-`sorry` scan, axiom audit ->
-only `propext`, `Classical.choice`, `Quot.sound`). Next: item 3, the exact
-`E[D_part] = m(1-(1-γ/T)^b)` computation (union-bound fallback if the
-fiber-independence step resists).
+only `propext`, `Classical.choice`, `Quot.sound`).
+
+Item 3 is delivered in its **fallback form** (CI run #11 green):
+`vqc_client_private_iid_minimax_general` mirrors the Assouad argument of
+`vqc_private_iid_minimax` with the party coupling and `E[D_part] ≤ m`, giving
+excess `≥ (γ/2)(1-εm)`, and `vqc_client_private_iid_minimax_saturating` at
+`γ = 1` gives the constant `½(1-εm)` that does not decay in `n` at fixed party
+count. The **exact** `E[D_part] = m(1-(1-γ/T)^b)` (the fiber-independence
+computation) remains open; when `b ≳ T` the exact value is close to `m`, so the
+fallback loses little in the regime where the phenomenon matters.
 
 ## 6. Literature anchors and novelty positioning
 

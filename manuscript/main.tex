@@ -66,9 +66,10 @@ $2\sqrt{(T\log(2m{+}1)+\log(2/\delta))/(2n)} + 5LTB/m + 2(T\log(2m{+}1)+\log(1/\
 n) + \beta$, i.e.\ $\tilde{O}(\sqrt{T/n}) + \tilde{O}(T/(\varepsilon n))$ at $m=n$, $\beta = 1/n$.
 In the same hypothesis class and in the i.i.d.\ minimax setting we prove matching impossibility
 results: every $\varepsilon$-differentially private learner suffers excess population risk at least
-$T/(8\varepsilon n)$, and every learner at all suffers at least $(3/40)\sqrt{T/n}$. The privacy
-lower bound survives the relaxation to approximate privacy: for $0<\varepsilon\le 1$ and
-$\delta\le\varepsilon$, every $(\varepsilon,\delta)$-differentially private learner suffers at least
+$T/(8\varepsilon n)$ (provided $T\le 2\varepsilon n$), and every learner at all suffers at least
+$(3/40)\sqrt{T/n}$ (provided $T\le 4n$). The privacy
+lower bound survives the relaxation to approximate privacy: for $0<\varepsilon\le 1$,
+$\delta\le\varepsilon$ and $T\le 6\varepsilon n$, every $(\varepsilon,\delta)$-differentially private learner suffers at least
 $T/(24\varepsilon n)$, and if also $T \le 4n$ a single worst-case statement over one hard family
 gives at least $\tfrac12\big((3/40)\sqrt{T/n} + T/(24\varepsilon n)\big)$. The rate
 $\tilde{\Theta}(\sqrt{T/n} + T/(\varepsilon n))$ is therefore tight up to logarithmic factors, for
@@ -84,10 +85,10 @@ $N\log(1+\Delta/\mu)$-differentially private, and this constant cannot be lowere
 federated sensitivity $\Delta \le 1/n$ no artificial noise is required when $N \le \varepsilon\mu n$, while the same $N$ controls the
 estimation error of the risk the experimenter measures, so the shot count enters one population-risk
 inequality twice with opposite signs. And because the parameter-shift gradient's sensitivity is set
-by the observable norm rather than the gradient magnitude, resolving a signal of size $G$ privately
-requires $n \ge 1/(8\varepsilon G)$ records. Every theorem is machine-checked in Lean~4 with no
+by the observable norm rather than the gradient magnitude, resolving a signal of size $G>0$ privately
+($0<\varepsilon\le 1/8$, accuracy $G/2$ with probability $\ge 2/3$) requires $n \ge 1/(8\varepsilon G)$ records. Every theorem is machine-checked in Lean~4 with no
 \texttt{sorry} and no added axioms, and a dependency-free numerical study calibrates the constants:
-four private learners on the hard family all sit within a factor two of the proved lower bound, the
+four private learners on the hard family all sit within a factor $2.2$ of the proved privacy lower bound at its margin, the
 shot-noise constant is attained exactly, and the explicit upper bound---honestly---is numerically
 vacuous at the sample sizes we can simulate.
 \end{abstract}
@@ -162,7 +163,7 @@ mechanism receiving $n$ i.i.d.\ records, and every decoding of its output into c
 suffers excess population risk at least $T/(8\varepsilon n)$ on some member of the hard family,
 provided $T \le 2\varepsilon n$.
 \item \textbf{Statistical minimax lower bound} (Theorem~\ref{thm:statlower}). In the same family,
-every learner---private or not---suffers at least $(3/40)\sqrt{T/n}$.
+every learner---private or not---suffers at least $(3/40)\sqrt{T/n}$, provided $T\le 4n$.
 \item \textbf{Approximate privacy} (Lemma~\ref{lem:approxcoupling}, Theorems~\ref{thm:approxlower}
 and \ref{thm:twosided}). For $0<\varepsilon\le1$, $0\le\delta\le\varepsilon$ and
 $T\le 6\varepsilon n$, every $(\varepsilon,\delta)$-DP learner suffers at least
@@ -360,7 +361,8 @@ homomorphism determined by the spectral idempotents $(1\pm g)/2$.
 
 \begin{theorem}[Uniform convergence over the parameter cube]
 \label{thm:uc}
-Let $\ell$ be $[0,1]$-valued and $L$-Lipschitz in $\theta$ (in $\ell^1$), $n,m \ge 1$, $B>0$,
+Let $\Dist$ be a probability measure, $\ell$ measurable, $[0,1]$-valued and $L$-Lipschitz
+($L\ge 0$) in $\theta$ (in $\ell^1$), $n,m \ge 1$, $B>0$,
 $\delta \in (0,1]$. There is an event $E$ of probability at least $1-\delta$ over $S \sim
 \Dist^{\otimes n}$ such that on $E$, for every training map $\mathrm{train}$ with outputs in
 $\paramCube$ and every internal randomness $r$,
@@ -395,8 +397,9 @@ $\mathrm{Rad}_n(\mathcal{F}) \le M\sqrt{2\log|\mathcal{F}|/n}$
 
 \begin{theorem}[Privacy implies generalization]
 \label{thm:dpgen}
-If each party privatizes its block with an $\varepsilon$-DP mechanism and the server aggregates
-arbitrarily, the expected generalization gap of the released model is at most $e^{\varepsilon}-1$.
+For a $[0,1]$-valued loss on finite alphabets, if each party privatizes its own block with an
+$\varepsilon$-DP mechanism (its release depending only on that block) and the server aggregates
+deterministically, the expected generalization gap of the released model is at most $e^{\varepsilon}-1$.
 Under $(\varepsilon,\delta)$-DP the bound is $e^{\varepsilon}-1+\delta$
 , and under client-level DP it is again
 $e^{\varepsilon}-1$.
@@ -552,7 +555,7 @@ quantity we bound below really is excess risk relative to the best model in the 
 
 \begin{theorem}[Private i.i.d. minimax lower bound]
 \label{thm:privlower}
-Let $\gamma\in[0,1]$, $\varepsilon\ge 0$. For every $\varepsilon$-DP mechanism $A$ receiving $n$
+Let $T\ge1$, $\gamma\in[0,1]$, $\varepsilon\ge 0$. For every $\varepsilon$-DP mechanism $A$ receiving $n$
 records drawn i.i.d.\ from $\mathrm{hardDist}\,T\,\gamma\,w$ and every decoding $\mathrm{dec}$ of its
 output into circuit parameters, there exists a pattern $w \in \{0,1\}^T$ with
 \[
@@ -579,7 +582,7 @@ sense.
 
 \begin{theorem}[Statistical i.i.d. minimax lower bound]
 \label{thm:statlower}
-Let $n \ge 1$ and $T \le 4n$. For every learner $A$---private or not---and every decoding, there is
+Let $T\ge1$, $n \ge 1$ and $T \le 4n$. For every learner $A$---private or not---and every decoding, there is
 a pattern $w$ such that, at $\gamma = \sqrt{T/n}/4$,
 \[
 \E_{S}\E_{o\sim A(S)}\big[\popRisk_w(\mathrm{dec}\,o)\big] - \tfrac{1-\gamma}{2}
@@ -649,7 +652,7 @@ risk at least $(\gamma/2)\big(1 - (e^{\varepsilon}-1+\delta)n\gamma/T\big)$
 
 \begin{theorem}[Approximate-DP i.i.d. minimax lower bound]
 \label{thm:approxlower}
-Let $0<\varepsilon\le 1$, $0\le\delta\le\varepsilon$, $n\ge1$ and $T\le 6\varepsilon n$. For every
+Let $0<\varepsilon\le 1$, $0\le\delta\le\varepsilon$, $T\ge1$, $n\ge1$ and $T\le 6\varepsilon n$. For every
 $(\varepsilon,\delta)$-DP mechanism $A$ receiving $n$ records drawn i.i.d.\ from
 $\mathrm{hardDist}\,T\,\gamma\,w$ with $\gamma = T/(6\varepsilon n)$, and every decoding of its output
 into circuit parameters, there exists a pattern $w$ with
@@ -708,13 +711,14 @@ $\mathrm{Binomial}(N,p_S)$ count.
 
 \begin{theorem}[Finite-shot measurement is a DP mechanism]
 \label{thm:shotdp}
-Let $p_S \in [\mu, 1-\mu]$ with $\mu>0$ and $|p_S - p_{S'}| \le \Delta$ for all neighbouring
+Let $p_S \in [\mu, 1-\mu]$ with $\mu>0$, $\Delta\ge0$ and $|p_S - p_{S'}| \le \Delta$ for all neighbouring
 $S,S'$. Then releasing the raw $N$-shot count is $N\log(1+\Delta/\mu)$-DP, hence
 $(N\Delta/\mu)$-DP.
 \end{theorem}
 
 \begin{proposition}[Federated sensitivity of the pooled estimator]
 \label{prop:fedsens}
+Assume $n\ge1$, $0<\mu\le\tfrac12$, $|f|\le1$ and $p_S\in[\mu,1-\mu]$ for every data set $S$.
 For the federated estimator $p_S = \tfrac12\big(1 + \tfrac1n\sum_i f(z_i)\big)$ of an observable with
 $\|O\|\le 1$ the per-record sensitivity is at most $\Delta = 1/n$. Consequently $N$ shots give
 $\varepsilon_{\mathrm{shot}} \le N/(\mu n)$, and no artificial noise is needed whenever
@@ -772,7 +776,8 @@ every $t \ge 0$,
 
 Read together with the previous subsection, $N$ appears twice with opposite signs in one
 population-risk statement: $N \le \varepsilon\mu n$ buys $\varepsilon$-DP for free, while accuracy
-$t$ requires $nN \ge \log(2/\beta)/(2t^2)$. Eliminating $N$ in the free-privacy regime gives a floor
+$t$ requires $nN \ge \log(2/\beta)/(2t^2)$. Eliminating $N$ in the free-privacy regime
+($\varepsilon>0$, $\mu>0$, $N\ge1$; the degenerate $N=0$ reading is excluded) gives a floor
 on the achievable shot error, $t \ge (1/n)\sqrt{\log(2/\beta)/(2\varepsilon\mu)}$
 : measurement noise buys $\varepsilon$-DP at an accuracy cost
 decaying like $1/n$, rather than the $T/(\varepsilon n)$ of an additive classical mechanism. This
@@ -796,7 +801,7 @@ per-record $\ell^\infty$ sensitivity is $4\|O\|/n$ and the $\ell^2$ sensitivity 
 
 \begin{theorem}[Private sample complexity on a barren plateau]
 \label{thm:plateau}
-Let $A$ be an $\varepsilon$-DP mechanism on $n$ bits with $0<\varepsilon\le 1/8$ and $\varepsilon n
+Let $G>0$ and $A$ be an $\varepsilon$-DP mechanism on $n$ bits with $0<\varepsilon\le 1/8$ and $\varepsilon n
 \ge 1$, and let $\mathrm{est}$ decode its output into a real estimate of the mean. If for every input
 the estimate is within $\alpha$ of the mean with probability at least $2/3$, and $\alpha \le G/2$,
 then $n \ge 1/(8\varepsilon G)$.
@@ -875,11 +880,13 @@ layer, angle encoding, observable $Z_0$) on a realizable synthetic task; (ii) th
 Section~\ref{sec:lower}, on which population risks are available in closed form. Randomness is
 seeded; a full re-run reproduced the reported numbers bit-identically. Gate-level self-checks:
 exact state-vector simulation of the model register agrees with the proved closed form
-to $5.6\times10^{-16}$, and record-by-record DP-SGD agrees with its
+to $6.7\times10^{-16}$, and record-by-record DP-SGD agrees with its
 sufficient-statistic form to $1.1\times10^{-16}$.
 Reproduce with \texttt{python3 experiments/run\_all.py}, which writes
-\texttt{experiments/REPORT.txt} and \texttt{experiments/results\_v2.json}. Wall-clock: about seven
-minutes on one core.
+\texttt{experiments/REPORT.txt} and \texttt{experiments/results\_v2.json} (caution: a
+\texttt{--quick} run overwrites both with reduced-repetition output; restore them from git
+before relying on the shipped tables). Wall-clock: about seven minutes on a laptop core
+(about nineteen minutes on a phone).
 
 \paragraph{Resolution of a simulated claim.} How large must a simulation be before it says anything
 about a bound? We prove the sizing rules rather than guessing them
@@ -906,17 +913,19 @@ the lower bounds are minimax statements, the measured comparand is the worst cas
 \begin{observation}
 The measured excess risk lies inside the proved sandwich in all 32 configurations. At the margin
 $\gamma = T/(2\varepsilon n)$ that Theorem~\ref{thm:privlower} singles out, all four mechanisms
-measure at almost exactly twice the proved bound $T/(8\varepsilon n)$ (Table~\ref{tab:margin}), over
+measure between $1.6$ and $2.1$ times the proved bound $T/(8\varepsilon n)$ at the configurations
+in Table~\ref{tab:margin} (maximum ratio $2.16$ over all 32 configurations), over
 two orders of magnitude in $\varepsilon n$; at the statistical margin $\gamma = \sqrt{T/n}/4$ the
-measured-to-bound ratio against $(3/40)\sqrt{T/n}$ is about $1.6$.
+measured-to-bound ratio against $(3/40)\sqrt{T/n}$ ranges from $1.2$ to $1.7$ across configurations.
 \end{observation}
 
 \begin{table*}[t]
 \centering
 \caption{Measured worst-case excess population risk at the privacy margin $\gamma =
-T/(2\varepsilon n)$ of Theorem~\ref{thm:privlower}, for four $\varepsilon$-DP learners on the hard
+T/(2\varepsilon n)$ of Theorem~\ref{thm:privlower}, for three of the four $\varepsilon$-DP learners
+(DP-SGD, not tabulated, measures $0.0397$, $0.0103$, $0.0019$ in these rows) on the hard
 family ($T=8$, 120 repetitions per cell), against the proved lower bound $T/(8\varepsilon n)$. Every
-mechanism sits within a factor two of the bound, so the constant $1/8$ is tight to a factor two.}
+tabulated mechanism sits within a factor $2.1$ of the bound, so the constant $1/8$ is tight to a factor just over two.}
 \label{tab:margin}
 \small
 \begin{tabular}{rrrrrrr}
@@ -951,7 +960,8 @@ $\sqrt{T/n}$ & non-private ERM & 1.071 & 0.007 & 1.000 & 0.019\\
 \end{tabular}
 \end{table*}
 
-Table~\ref{tab:slopes} reports the exponents. Both exceed $1$ slightly. For the statistical axis the
+Table~\ref{tab:slopes} reports the exponents (Parts B and C of the sweep use 200 repetitions;
+Part A uses 120). Both exceed $1$ slightly. For the statistical axis the
 excess ($0.075$) is larger than the certified slope tolerance ($0.030$), so it is a real deviation
 from a pure power law---consistent with the logarithmic factor $\sqrt{T\log n/n}$ in the bound, not
 with a different exponent. Two further learners in the same sweep (randomized response, DP-SGD)
@@ -1032,11 +1042,11 @@ grows like $2^{q/2}$ (fitted $0.498\pm0.007$). Extrapolating the fitted law---an
 measurement---gives $n \ge 1.7\times10^5$ at $q=40$ and $5.4\times10^6$ at $q=50$ for
 $\varepsilon=1$.
 
-\emph{Heterogeneity and drift.} Measured client drift is consistently $85$--$95\%$ of the proved
+\emph{Heterogeneity and drift.} Measured client drift is consistently $83$--$95\%$ of the proved
 bound $(\zeta/L_s)((1+\eta L_s)^\tau - 1)$ (e.g.\ $0.0673$ against $0.0734$ at four parties), so that
 bound is close to tight. The total-variation heterogeneity term is valid but two orders of magnitude
 pessimistic: with party laws constructed so that $\mathrm{TV}$ is exact rather than estimated, the
-realized deployment penalty is $\le 0.003$ in absolute value against a term of $0.08$--$0.34$, and is
+realized deployment penalty is $\le 0.0033$ in absolute value against a term of $0.08$--$0.34$, and is
 in fact negative here. That is what a worst case over all $[0,1]$-valued losses must look like when a
 single trained model is evaluated.
 
@@ -1057,16 +1067,20 @@ configuration of the benchmark (20 qubits, $T=40$, $n=8000$, 100 rounds, 10 seed
 state-vector simulator ($\approx 2.7\times10^{16}$ complex multiply--adds) and has \emph{not}
 been run. What was run is a CPU-scale preset (8 qubits, $T=16$, $n=1200$ across four parties, 40
 rounds, 3 seeds, $n_{\mathrm{test}}=4612$ held-out points, which certifies $t=0.02$ at 95\%), whose
-privacy--utility curve is Figure~\ref{fig:benchmark}. The third-party backends (PennyLane, Qiskit)
-were cross-validated on CPU against the reference simulator: PennyLane agrees to
-$2.2\times10^{-16}$. The GPU backends were not executed. \textbf{[EXPERIMENT REQUIRED]} for the
+privacy--utility curve is Figure~\ref{fig:benchmark}. One third-party backend (PennyLane) was
+cross-validated on CPU against the reference simulator: PennyLane agrees to
+$2.2\times10^{-16}$. Qiskit was not executed in that environment (not installed), and the GPU
+backends were not executed. \textbf{[EXPERIMENT REQUIRED]} for the
 20-qubit run only.
 
 \subsection{Figures}
 \label{sec:figures}
 
 All figures are generated from \texttt{experiments/results\_v2.json} (and the CPU-scale benchmark
-file) by \texttt{experiments/make\_figures.py}; they summarize the tables quoted above.
+file) by \texttt{experiments/make\_figures.py}; they summarize the tables quoted above:
+Figure~\ref{fig:privacy-rate} (privacy term), Figure~\ref{fig:statistical-rate} (statistical term),
+Figure~\ref{fig:shots} (shot budget), Figure~\ref{fig:plateau} (barren plateau),
+Figure~\ref{fig:lightcone} (light cone), and Figure~\ref{fig:benchmark} (CPU-scale benchmark).
 
 \begin{figure}[t]
 \centering
@@ -1290,8 +1304,9 @@ Every formal claim in this paper is checked by the Lean~4 kernel against Mathlib
 is in \texttt{RequestProject/QML/} of the released repository: no \texttt{sorry}, no
 \texttt{admit}, and no axiom declarations; the checked results depend only on \texttt{propext},
 \texttt{Classical.choice} and \texttt{Quot.sound}. Table~\ref{tab:leanmap} maps each numbered
-result to its Lean declaration. The mapping is checked mechanically against the sources by
-\texttt{experiments/check\_claim\_map.py}, so it cannot silently drift from the development.
+result to its Lean declaration. Every declaration quoted here is checked mechanically for
+existence in the sources by \texttt{experiments/check\_claim\_map.py}; the correctness of each
+pairing is maintained by hand in \texttt{docs/VERIFICATION.md} and reviewed at each revision.
 
 \begin{table*}[h]
 \centering
@@ -1301,7 +1316,9 @@ result to its Lean declaration. The mapping is checked mechanically against the 
 Result & Lean declaration(s) \\
 \midrule
 Theorem~\ref{thm:uc} & \lean{QML.federated\_vqc\_generalization} \\
-Theorem~\ref{thm:dpgen} & \lean{QML.DP.federated\_dp\_generalization} \\
+Theorem~\ref{thm:dpgen} & \lean{QML.DP.federated\_dp\_generalization},
+\lean{QML.DP.approxDP\_expected\_generalization\_le},
+\lean{QML.DP.clientDP\_expected\_generalization\_le} \\
 Theorem~\ref{thm:upper} & \lean{QML.federated\_private\_excess\_risk} \\
 Lemma~\ref{lem:coupling} & \lean{QML.DP.IsDP.expect\_diff\_le\_coupling} \\
 Theorem~\ref{thm:privlower} & \lean{QML.vqc\_private\_iid\_minimax} \\

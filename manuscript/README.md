@@ -7,7 +7,7 @@ A submission-ready draft of the project's results, written for *Quantum*
 |---|---|
 | `AUDIT.md` | The pre-writing audit: scientific thesis, research question, novelty claim, contributions, state-of-the-art positioning, structure, missing information, anticipated referee objections, and a *Quantum*-suitability assessment. Read this first. |
 | `main.tex` | The manuscript (quantumarticle class, with an `article` fallback). |
-| `refs.bib` | Bibliography, transcribed from `../RELATED_WORK.md`. Entries needing verification are flagged in the file. |
+| `refs.bib` | Bibliography, transcribed from `../docs/RELATED_WORK.md`. Entries needing verification are flagged in the file. |
 | `main.pdf` | Compiled output (15 pages), produced from `main.tex` and `refs.bib` in this directory. |
 | `SUBMISSION_NOTES.md` | Title candidates; claims requiring author verification; missing experiments; referee objections and where the manuscript answers them; suggested supplementary material; suggested code/data release; AI-use disclosure; final readiness assessment. |
 
@@ -49,7 +49,7 @@ analogues of known classical theorems rather than new.
   12 now says "at most `1/n`" instead of "exactly `1/n`". The related work is extended with 18
   references taken from the review (marked `[AUTHOR TO VERIFY]` in `refs.bib`). It adds the
   objection that "`T` is just a parameter dimension", the Asi et al. `√d/(εn)` template for the open
-  dense-circuit question, and more open problems. 17 pages. See `../LITERATURE_REVIEW_RESPONSE.md`.
+  dense-circuit question, and more open problems. 17 pages. See `../docs/LITERATURE_REVIEW_RESPONSE.md`.
 * **Previous revision.** Adds the approximate-privacy lower bounds: the `(ε,δ)` coupling lemma
   (Lemma 8), the `T/(24εn)` i.i.d. minimax lower bound for every `(ε,δ)`-DP learner with
   `0 < ε ≤ 1`, `δ ≤ ε`, `T ≤ 6εn` (Theorem 9), and the combined bound

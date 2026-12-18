@@ -1,0 +1,97 @@
+# Literature audit & formalization friction log
+
+*MIT-protocol artifact: every friction point between Lean formalization, manuscript
+prose, and prior literature is logged here with a Case A/B classification.*
+
+- **Case A — Formalization drift:** Lean definition or manuscript claim deviates
+  from the cited literature; fix the formalization/text to align.
+- **Case B — Unstated literature assumption:** the prior paper relied on an implicit
+  regularity condition; make it explicit (potentially a contribution).
+
+Frozen baseline: `docs/BASELINE.md` (HEAD `a80f44b9`, audit 2026-12-18).
+
+## Friction entries
+
+### F1 — Federated shot sensitivity: “exactly `1/n`” corrected to `(1−2μ)/n` — Case A (resolved in repo)
+The probability floor `p ∈ [μ,1−μ]` forces `f ∈ [2μ−1, 1−2μ]`, so per-record
+sensitivity is `(1−2μ)/n`, with `1/n` only an upper bound approached as `μ→0`.
+Proved in `RequestProject/QML/ShotTightness.lean`
+(`shotNoise_federated_exact_upper`, `shotNoise_federated_exact`); manuscript
+Proposition (`prop:fedsens`) updated to “at most `1/n`”. Lesson recorded in
+`manuscript/README.md`: the numerical study had matched the general constant to
+four decimals before the theorem existed.
+
+### F2 — Qiskit cross-validation overclaim in §8 — Case A (fixed 2026-12-18, PDF stale)
+`main.tex` stated third-party backends “(PennyLane, Qiskit) were cross-validated”;
+`analysis/ANALYSIS.md:69` records Qiskit as *skipped (not installed)*, PennyLane
+agreeing to `2.2e-16`. Fixed to PennyLane-only wording. `main.pdf` must be
+recompiled before circulation (D15).
+
+### F3 — Abstract/intro lower-bound provisos dropped — Case A (fixed 2026-12-18)
+Abstract omitted `T≤2εn` / `T≤4n` side conditions required by
+`PrivateMinimax.lean` / `StatMinimax.lean` (else the optimal margin `γ>1` and the
+stated bound can exceed the maximum possible excess risk); approx bound omitted
+`T≤6εn`. Theorem statements already had them. Fixed in abstract + intro list.
+
+### F4 — “Within a factor two” numerical claim — Case A (fixed 2026-12-18)
+Recomputed from `results_v2.json`: privacy-margin ratios reach **2.16** over the
+32 configurations (DP-SGD 2.07 at a tabled configuration). Wording corrected to
+factor 2.2 / range statements throughout §8 and the abstract.
+
+### F5 — Client-level rate guess `T/(8εm)` — Case B / open (do not assert)
+`docs/LITERATURE_REVIEW_RESPONSE.md` §5 warns the guessed client-level rate need
+not hold with i.i.d. records inside a client. Only the client-level *upper* side
+is proved (`ClientLevel.lean`). Any client-level lower bound (plan item N2) must
+derive the correct rate on paper first, as a function of `m`, `n/m`, and
+within-client dependence.
+
+### F6 — Bibliography unverified at abstract level — OPEN (submission blocker)
+`manuscript/refs.bib` carries 15 `[AUTHOR TO VERIFY]` markers on load-bearing
+entries: `talwar2015nearly`, `lowy2021private`, `alabi2026compose`,
+`ju2023inherent`, `li2023projection`, `pokharel2025federated`,
+`sedrakyan2026private`, `dasgupta2026privacy`, `guan2023detecting`,
+`rofougaran2023federated`, `li2023gradienthiding`, `mathur2025survey`,
+`larocca2022diagnosing`, `zhang2026ai4slt`, `moura2021lean4`.
+Protocol per entry: arXiv ID → publisher/Crossref record → full-text read →
+record exact constant/theorem used and our claimed delta → remove marker.
+Priority order: Ju et al. (Gaussian-approx delta), Pokharel et al. (federated
+shots), Sedrakyan et al. (negative scope), Dasgupta et al. (privacy⇒gen scope),
+Alabi–Nuradha (composition failure scope), Caro et al., SampCert, AI4SLT.
+Until then every “to our knowledge” claim stays scoped and dated
+(`docs/RELATED_WORK.md` §10).
+
+### F7 — Convention traps relevant to this paper (standing watchlist)
+- `log` in shot-noise constant `N·log(1+Δ/μ)`: natural log (`Real.log`) — verify
+  against Ju et al./Li et al. conventions before asserting the exactness delta (F6).
+- Hoeffding/log factors in upper bound: base-e `log(2(2m+1)^T/δ)` throughout;
+  check no `log₂` slips in any future `(ε,δ)`/Rényi accounting import.
+- Inner-product linearity: Mathlib (`inner` conjugate-linear in first argument)
+  vs physics bra-ket in circuit expectations — relevant to `QubitModel.lean`
+  closed forms; keep the mapping table in `docs/VERIFICATION.md` updated.
+- Normalization: empirical risk is an average (sensitivity `1/n`), population
+  risk likewise; shot estimator `p=(1+mean f)/2` — off-by-factor-2 slips are the
+  historical failure mode here (see F1).
+
+## Drift-audit findings register (2026-12-18, independent read-only audit)
+
+22 findings D01–D22 + 6 clean areas (C01 constants exact; C02 coupling lemmas;
+C03 shot tightness; C04 shot budget; C05 headline numerics incl. the correct
+120-repetition composition claim; C06 module/line counts). Status:
+
+- **Blockers:** D01 placeholders in `main.tex`; D02 unverified bibliography.
+- **Major, fixed in text:** D03/D04 provisos; D11 factor-two claim; D15 stale PDF
+  (pending recompile); D16 `STATUS.md` superseded sections; D17 page-count trio +
+  nonexistent `compendium/`/`experiment_plan.pdf`; D18 `Q1_ROADMAP` G1 resolved.
+- **Major, documented not fixed:** D16–D18 (superseded docs — banner/fix in the
+  submission-hygiene pass; `docs/BASELINE.md` is now the authority).
+- **Minor, fixed in text:** D05–D10 hypothesis completions; D12 `6.7e-16`;
+  D13 wall-clock; D14 drift ranges; D19 claim-map wording + appendix dpgen rows;
+  D20 README paths; D21 repetition counts; D22 figure cross-references.
+- **Minor, open:** D19 harmonise `VERIFICATION.md` uc/privlower rows and add
+  ShotTightness rows (next docs pass); D17 recount pages after PDF recompile.
+
+## How to add entries
+
+Append below with: date, Case A/B, locations (file:line), literature anchor,
+resolution or explicit “open”. A theorem that resists proof stops here first —
+classify before touching any definition (see `AGENTS.md`).

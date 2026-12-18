@@ -1,0 +1,94 @@
+name: Continuous Formal Verification Gate
+
+# Added 2026-12-18 (see docs/BASELINE.md). First green run on this workflow is
+# the on-record kernel verification for the current HEAD; until then, kernel
+# claims rest on the authors' prior build record. The full numerical programme
+# (experiments/run_all.py, ~19 min on a phone core) is deliberately NOT run
+# here: CI runs only the fast, read-only checks in scripts/check.sh
+# (reconcile.py is read-only w.r.t. committed JSON; run_all.py OVERWRITES
+# results_v2.json and must never run in CI).
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Elan (Lean version manager)
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Verify Lean and Lake versions
+        run: |
+          lean --version
+          lake --version
+
+      - name: Cache Mathlib build artifacts
+        uses: actions/cache@v4
+        with:
+          path: |
+            .lake/packages
+            .lake/build
+          key: ${{ runner.os }}-lean-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}
+          restore-keys: |
+            ${{ runner.os }}-lean-
+
+      - name: Fetch Mathlib cache
+        run: lake exe cache get
+
+      - name: Build Lean development
+        run: lake build
+
+      - name: Static scan — zero sorry / admit / custom axiom
+        run: |
+          if grep -rnE '\b(sorry|admit|sorryAx)\b' RequestProject/; then
+            echo "CRITICAL: unresolved sorry/admit detected"; exit 1
+          fi
+          if grep -rnE '^[[:space:]]*axiom[[:space:]]' RequestProject/; then
+            echo "CRITICAL: custom axiom declaration detected"; exit 1
+          fi
+          echo "Static token scan passed."
+
+      - name: Kernel axiom audit (headline declarations)
+        run: |
+          cat > /tmp/Audit.lean <<'EOF'
+          import RequestProject.QML.PrivateERM
+          import RequestProject.QML.PrivateMinimax
+          import RequestProject.QML.StatMinimax
+          import RequestProject.QML.ApproxMinimax
+          import RequestProject.QML.ShotNoise
+          import RequestProject.QML.ShotTightness
+          import RequestProject.QML.FiniteShot
+          import RequestProject.QML.LowerBounds
+          #print axioms QML.federated_private_excess_risk
+          #print axioms QML.vqc_private_iid_minimax_explicit
+          #print axioms QML.vqc_statistical_iid_minimax_explicit
+          #print axioms QML.vqc_approxDP_iid_minimax_explicit
+          #print axioms QML.vqc_approxDP_two_sided_minimax
+          #print axioms QML.DP.isDP_shotMechanism
+          #print axioms QML.DP.shotMechanism_privacy_exact
+          #print axioms QML.shots_privacy_accuracy_budget
+          #print axioms QML.DP.barren_plateau_private_sample_complexity
+          EOF
+          lake env lean /tmp/Audit.lean > audit.log 2>&1 || { cat audit.log; exit 1; }
+          cat audit.log
+          if grep -E "sorryAx|depends on axioms:" audit.log | grep -vE '\[(propext|Classical\.choice|Quot\.sound|,| )*\]' ; then
+            echo "CRITICAL: untrusted axioms in proof graph"; exit 1
+          fi
+          echo "Kernel axiom check passed."
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fast repository checks (reconcile + claim map + shot frontier)
+        run: ./scripts/check.sh

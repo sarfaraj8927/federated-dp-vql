@@ -19,7 +19,7 @@ Quantum-class venues after fixes, not yet at PRX Quantum / top ML.
 
 | # | Gap | Severity | Cost |
 |---|---|---|---|
-| G1 | Manuscript not integrated: 0 figures included, section 4.7 `(eps,delta)` results not fully carried over | high | low |
+| G1 | Manuscript not integrated: 0 figures included, section 4.7 `(eps,delta)` results not fully carried over | high | low | **Resolved (verified 2026-12-18, `docs/BASELINE.md`):** 6 figures embedded; approximate-DP results integrated as `sec:approx` + Theorems `thm:approxlower`/`thm:twosided`/`thm:shotexact`. WS0 tasks T0.1/T0.2 done. |
 | G2 | Author/affiliation/funding/data-release placeholders | high | low |
 | G3 | Bibliography entries marked `[AUTHOR TO VERIFY]` | high | low |
 | G4 | "What is quantum here?" the rate has a classical shape | high | high |

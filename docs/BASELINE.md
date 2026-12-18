@@ -14,7 +14,7 @@ against which later drift is measured. It records only what was actually run.*
 | Lean sources | `RequestProject/QML/`: **46 modules, 11,694 lines** (+ `RequestProject/Main.lean`) |
 | Manuscript | `manuscript/main.tex`: 1,334 lines, 12 sections (11 + Formal verification appendix), 14 theorem environments (11 theorem, 2 lemma, 1 proposition), **6 figures embedded** (`fig1,2,3,5,6` + `fig4` in `experiments/figures/`) |
 | Approximate DP | Integrated: §5.5-style subsection `sec:approx` (`main.tex:614ff`), Lemma `lem:approxcoupling`, Theorems `thm:approxlower`, `thm:twosided`, `thm:shotexact` |
-| Bibliography | `manuscript/refs.bib`: 79 entries, **15 flagged `[AUTHOR TO VERIFY]`** (11 cited entries + header) — submission blocker, see `docs/literature_audit.md` |
+| Bibliography | `manuscript/refs.bib`: 79 entries, **11 entries still flagged `[AUTHOR TO VERIFY]`** after batch-1 verification (2026-12-18: Ju, Pokharel, Sedrakyan, Dasgupta cleared against arXiv records) — submission blocker, see `docs/literature_audit.md` |
 
 ## Checks actually executed on this machine (2026-12-18, Termux, Python 3.13.13)
 
@@ -28,10 +28,12 @@ against which later drift is measured. It records only what was actually run.*
 | Quick experiments | `python3 experiments/run_all.py --quick` | Completed in 7m30s — **see hazard below** |
 
 Not executed here: `lake build` / `#print axioms` (Mathlib needs x86 + ≥16GB RAM;
-Termux/phone cannot build it — README states this). Kernel/axiom claims therefore
-rest on the authors' prior build record (`docs/STATUS.md`, 2026-09-20) until the
-new CI gate (`.github/workflows/verify.yml`) has a green first run. **Do not cite
-this baseline as a fresh kernel verification.**
+Termux/phone cannot build it — README states this). **Update (same day):** the
+new CI gate's first run is GREEN — run 50225696804 at commit `ee133f5`
+(`lake build` + zero-`sorry` scan + `#print axioms` on 9 headline theorems +
+fast checks, 5m33s). Kernel/axiom claims now rest on that on-record CI run.
+The shipped `main.pdf` was also recompiled with tectonic on Termux
+(19 pages; corrected Qiskit sentence present in extracted text).
 
 ## ⚠️ Hazard discovered: `--quick` overwrites the shipped results
 
@@ -94,8 +96,8 @@ Constants verified clean by the auditor against Lean: `3/40`, `1/8`, `1/24`,
    marker (`:1063` — reword as future work in the submission pass).
 2. **Bibliography** (D02): 15 `[AUTHOR TO VERIFY]` entries in `refs.bib` —
    requires full-text verification (`docs/literature_audit.md` protocol).
-3. **Kernel verification on record**: pending first green run of the new CI gate.
-4. **Stale PDF**: recompile `main.pdf` from current tex (needs tectonic/pdflatex).
+3. **Kernel verification on record**: ~~pending~~ **done** — CI run 50225696804 green at `ee133f5`.
+4. **Stale PDF**: ~~recompile needed~~ **done** — `main.pdf` recompiled 2026-12-18 (tectonic, 19 pages).
 5. **Author-supplied metadata**: names, affiliations, funding, contributions.
 
 ## Gate 0 verdict

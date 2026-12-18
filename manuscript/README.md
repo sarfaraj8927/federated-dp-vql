@@ -8,7 +8,7 @@ A submission-ready draft of the project's results, written for *Quantum*
 | `AUDIT.md` | The pre-writing audit: scientific thesis, research question, novelty claim, contributions, state-of-the-art positioning, structure, missing information, anticipated referee objections, and a *Quantum*-suitability assessment. Read this first. |
 | `main.tex` | The manuscript (quantumarticle class, with an `article` fallback). |
 | `refs.bib` | Bibliography, transcribed from `../docs/RELATED_WORK.md`. Entries needing verification are flagged in the file. |
-| `main.pdf` | Compiled output (15 pages), produced from `main.tex` and `refs.bib` in this directory. |
+| `main.pdf` | Compiled output (19 pages, recompiled 2026-12-18 after the Phase-0 drift fixes), produced from `main.tex` and `refs.bib` in this directory. |
 | `SUBMISSION_NOTES.md` | Title candidates; claims requiring author verification; missing experiments; referee objections and where the manuscript answers them; suggested supplementary material; suggested code/data release; AI-use disclosure; final readiness assessment. |
 
 ## Compiling

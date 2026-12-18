@@ -30,6 +30,8 @@ EOF
 | Group privacy in coupling form | `IsDP.expect_diff_le_coupling`, `IsApproxDP.expect_diff_le_coupling` | `PrivateMinimax.lean`, `ApproxMinimax.lean` |
 | Shot count is `N log(1+Δ/μ)`-DP | `DP.isDP_shotMechanism` | `ShotNoise.lean` |
 | Federated free-privacy threshold `N ≤ εμn` | `DP.shotNoise_free_privacy_federated` | `ShotNoise.lean` |
+| Shot constant optimal (converse: no smaller `ε'` works) | `DP.not_isDP_shotMechanism_of_lt`, `DP.shotMechanism_privacy_exact` | `ShotTightness.lean` |
+| Federated shot constant exact, `N log(1+(1−2μ)/(μn))` | `DP.shotNoise_federated_exact_upper`, `DP.shotNoise_federated_exact` | `ShotTightness.lean` |
 | Shots–privacy–accuracy budget | `shots_privacy_accuracy_budget` | `FiniteShot.lean` |
 | Accuracy floor at free privacy | `free_privacy_shot_error` | `FiniteShot.lean` |
 | Barren-plateau obstruction `n ≥ 1/(8εG)` | `barren_plateau_private_sample_complexity` | `LowerBounds.lean` |

@@ -3,6 +3,12 @@
 *Status check performed 2026-09-20. Nothing in the research content was changed in this
 check beyond adding this file; the report below states what has actually been verified.*
 
+> **Superseded in part (2026-12-18):** the Experiments, page-count,
+> `compendium/` and “`(ε,δ)` coupling lemma still open” statements below are
+> stale. The frozen authority is now `docs/BASELINE.md` (with
+> `analysis/ANALYSIS.md` for experiments). Kernel verification is on record via
+> CI run 50225696804 at commit `ee133f5`.
+
 ## One-line answer to the research question
 
 For federated, differentially private training of a variational quantum model with `T`

@@ -60,6 +60,27 @@ Alabi–Nuradha (composition failure scope), Caro et al., SampCert, AI4SLT.
 Until then every “to our knowledge” claim stays scoped and dated
 (`docs/RELATED_WORK.md` §10).
 
+**Batch 1 done (2026-12-18, arXiv abs pages checked):**
+- `ju2023inherent` — Keyi Ju, Xiaoqi Qin, Hui Zhong, Xinyue Zhang, Miao Pan,
+  Baoling Liu; arXiv:2312.11126 (submitted 18 Dec 2023, v2 7 Mar 2024).
+  Abstract confirms Gaussian-distribution gradient analysis + tuning circuit
+  repetitions for target privacy level (manuscript delta wording supported at
+  abstract level; full-text constant comparison still pending for camera-ready).
+- `pokharel2025federated` — Atit Pokharel, Ratun Rahman, Shaba Shaon,
+  Thomas Morris, Dinh C. Nguyen; arXiv:2508.20310 (27 Aug 2025), accepted
+  IEEE QCE 2025. Abstract confirms shots + depolarizing-strength tuning.
+- `sedrakyan2026private` — Tigran Sedrakyan, Frédéric Grosshans, Elham Kashefi;
+  arXiv:2606.29293 (28 Jun 2026, v2 2 Jul 2026). Abstract confirms
+  “quantum noise is not a satisfactory replacement for calibrated DP-SGD noise”
+  + deterministic gradient-norm bounds → clipping-bias control.
+- `dasgupta2026privacy` — Ayanava Dasgupta, Naqueeb Ahmad Warsi, Masahito
+  Hayashi; arXiv:2602.01177 (1 Feb 2026, v3 5 Jun 2026). Abstract confirms
+  trusted-setting QDP⇒generalization + untrusted ITA separation.
+Markers removed for these four. Remaining 11: `talwar2015nearly`,
+`lowy2021private`, `alabi2026compose` (next priority), `li2023projection`,
+`guan2023detecting`, `rofougaran2023federated`, `li2023gradienthiding`,
+`mathur2025survey`, `larocca2022diagnosing`, `zhang2026ai4slt`, `moura2021lean4`.
+
 ### F7 — Convention traps relevant to this paper (standing watchlist)
 - `log` in shot-noise constant `N·log(1+Δ/μ)`: natural log (`Real.log`) — verify
   against Ju et al./Li et al. conventions before asserting the exactness delta (F6).

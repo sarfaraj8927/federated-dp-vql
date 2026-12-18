@@ -14,7 +14,7 @@ against which later drift is measured. It records only what was actually run.*
 | Lean sources | `RequestProject/QML/`: **46 modules, 11,694 lines** (+ `RequestProject/Main.lean`) |
 | Manuscript | `manuscript/main.tex`: 1,334 lines, 12 sections (11 + Formal verification appendix), 14 theorem environments (11 theorem, 2 lemma, 1 proposition), **6 figures embedded** (`fig1,2,3,5,6` + `fig4` in `experiments/figures/`) |
 | Approximate DP | Integrated: §5.5-style subsection `sec:approx` (`main.tex:614ff`), Lemma `lem:approxcoupling`, Theorems `thm:approxlower`, `thm:twosided`, `thm:shotexact` |
-| Bibliography | `manuscript/refs.bib`: 79 entries, **11 entries still flagged `[AUTHOR TO VERIFY]`** after batch-1 verification (2026-12-18: Ju, Pokharel, Sedrakyan, Dasgupta cleared against arXiv records) — submission blocker, see `docs/literature_audit.md` |
+| Bibliography | `manuscript/refs.bib`: 79 entries, **0 entries flagged `[AUTHOR TO VERIFY]`** after batches 1–2 verification (2026-12-18, arXiv/Crossref records; two conflated entries corrected — see `docs/literature_audit.md` F6). Review-block entries not individually flagged were not re-verified in these batches |
 
 ## Checks actually executed on this machine (2026-12-18, Termux, Python 3.13.13)
 
@@ -91,11 +91,15 @@ Constants verified clean by the auditor against Lean: `3/40`, `1/8`, `1/24`,
 
 ## Remaining blockers (not fixable by editing)
 
-1. **Placeholders in `main.tex`** (D01): affiliation (`:52`), contributions (`:1252`),
-   AI-use wording (`:1263`), funding (`:1281`), `[EXPERIMENT REQUIRED]` 20-qubit
-   marker (`:1063` — reword as future work in the submission pass).
-2. **Bibliography** (D02): 15 `[AUTHOR TO VERIFY]` entries in `refs.bib` —
-   requires full-text verification (`docs/literature_audit.md` protocol).
+1. **Placeholders in `main.tex`** (D01): ~~affiliation/contributions/AI/funding/markers~~
+   **mostly done (2026-12-18):** all six authors + Vidyasagar University affiliation
+   filled; `[EXPERIMENT REQUIRED]` and all bracketed markers removed from the tex.
+   Still open: last author's affiliation (space kept in front matter), individual
+   contribution roles, funding statement.
+2. **Bibliography** (D02): ~~15 flagged entries~~ **done for flagged entries** —
+   batches 1–2 verified all previously flagged entries against arXiv/publisher
+   records (0 markers remain); unflagged review-block entries and full-text
+   constant comparisons remain a camera-ready check.
 3. **Kernel verification on record**: ~~pending~~ **done** — CI run 50225696804 green at `ee133f5`.
 4. **Stale PDF**: ~~recompile needed~~ **done** — `main.pdf` recompiled 2026-12-18 (tectonic, 19 pages).
 5. **Author-supplied metadata**: names, affiliations, funding, contributions.

@@ -76,10 +76,45 @@ Until then every “to our knowledge” claim stays scoped and dated
 - `dasgupta2026privacy` — Ayanava Dasgupta, Naqueeb Ahmad Warsi, Masahito
   Hayashi; arXiv:2602.01177 (1 Feb 2026, v3 5 Jun 2026). Abstract confirms
   trusted-setting QDP⇒generalization + untrusted ITA separation.
-Markers removed for these four. Remaining 11: `talwar2015nearly`,
-`lowy2021private`, `alabi2026compose` (next priority), `li2023projection`,
-`guan2023detecting`, `rofougaran2023federated`, `li2023gradienthiding`,
-`mathur2025survey`, `larocca2022diagnosing`, `zhang2026ai4slt`, `moura2021lean4`.
+Markers removed for these four.
+
+**Batch 2 done (2026-12-18, arXiv/Crossref checked): all remaining markers cleared.**
+- `alabi2026compose` — Daniel Alabi, Theshani Nuradha; arXiv:2601.00337
+  (1 Jan 2026, v2 11 Aug 2026), accepted ITC 2026. Abstract confirms
+  POVM-approximate-QDP composition failure in general + tensor-product restoration.
+- `li2023projection` — Yuqing Li, Yusheng Zhao, Xinyue Zhang, Hui Zhong,
+  Miao Pan, Chi Zhang; arXiv:2312.08210 (Dec 2023, v2 Apr 2024).
+- `guan2023detecting` — Ji Guan, Wang Fang, Mingyu Huang, Mingsheng Ying;
+  arXiv:2309.04819; Proc. ACM CCS 2023, doi:10.1145/3576915.3623108.
+- `rofougaran2023federated` — Rod Rofougaran, Shinjae Yoo, Huan-Hsin Tseng,
+  Samuel Yen-Chi Chen; arXiv:2310.06973 (Oct 2023).
+- `li2023gradienthiding` — Changhao Li, Niraj Kumar, Zhixin Song,
+  Shouvanik Chakrabarti, Marco Pistoia; arXiv:2312.04447;
+  Quantum Sci. Technol. 9(3) 2024, doi:10.1088/2058-9565/ad40cc.
+- `mathur2025survey` — Aakar Mathur, Ashish Gupta, Sajal K. Das;
+  arXiv:2504.08814; IEEE Commun. Surveys Tutorials, doi:10.1109/COMST.2025.3634143.
+  Title completed with subtitle “Survey and Research Opportunities”.
+- `larocca2022diagnosing` — Martin Larocca, Piotr Czarnik, Kunal Sharma,
+  Gopikrishnan Muraleedharan, Patrick J. Coles, M. Cerezo; arXiv:2105.14377;
+  Quantum 6, 824 (2022).
+- `zhang2026ai4slt` — Yuanhe Zhang, Jason D. Lee, Fanghui Liu;
+  arXiv:2602.02285 (Feb 2026, v2 Jun 2026), accepted ICML 2026.
+- `moura2021lean4` — entry already complete; verified against Crossref
+  (CADE-28, LNCS, doi:10.1007/978-3-030-79876-5_37). No change needed.
+- **Conflation corrections (Case A):** `talwar2015nearly` paired the title
+  “Nearly Optimal Private LASSO” with arXiv:1411.5417, whose actual title is
+  “Private Empirical Risk Minimization Beyond the Worst Case: The Effect of
+  the Constraint Set Geometry” (Kunal Talwar, Abhradeep Thakurta, Li Zhang,
+  2014). Entry corrected and renamed `talwar2014erm` (was uncited).
+  `lowy2021private` paired “Private Federated Learning Without a Trusted
+  Server” with arXiv:2102.04704 (actually the output-perturbation paper);
+  the federated paper is arXiv:2106.09779 (Andrew Lowy, Meisam Razaviyayn,
+  ICLR 2023). Entry corrected to 2106.09779 with full title.
+
+Remaining caveat: entries added from the uploaded literature review and not
+individually flagged were not re-verified in batches 1–2; full-text constant
+comparisons for load-bearing papers remain a camera-ready check (see F6 header
+note in `refs.bib`).
 
 ### F7 — Convention traps relevant to this paper (standing watchlist)
 - `log` in shot-noise constant `N·log(1+Δ/μ)`: natural log (`Real.log`) — verify

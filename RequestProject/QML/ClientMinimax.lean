@@ -18,10 +18,16 @@ reduction, with no new probability computation:
   `rep` maps record-neighbours to client-neighbours (`clientNeighbouring_rep`), and
   `IsClientDP A ε` gives `IsDP (A ∘ rep) ε` (`isDP_comp_rep`);
 * instantiating the two existing explicit minimax theorems with `A ∘ rep` and `n := m`
-  gives the client-level bounds `T/(8 ε m)` and `(3/40)√(T/m)`.
+  gives the client-level bounds `T/(8 ε m)` and `(3/40)√(T/m)`;
+* the **party-granularity coupling lemma**
+  `IsClientDP.expect_diff_le_coupling`: the expectation shift is at most `M ε` times
+  the expected number of parties whose block differs (pure forms:
+  `IsClientDP.prob_le_of_partyCount`, `IsClientDP.expect_diff_le_partyCount`, with
+  `partyDiffCount` the party-level analogue of `diffCount`).
 
-The i.i.d.-records-within-parties model (model (i)) needs the party-granularity coupling
-lemma and is not proved here.
+The i.i.d.-records-within-parties model (model (i)) still needs the exact computation
+of `E[D_part] = m (1 - (1 - γ/T)^b)` under the per-record coupling, which is not
+proved here.
 -/
 
 namespace QML
@@ -52,6 +58,148 @@ lemma isDP_comp_rep {part : Fin n → Fin m} {A : (Fin n → Z) → FinDist Ω} 
   fun _ _ hnb o => hA _ _ (clientNeighbouring_rep hnb) o
 
 end Client
+
+namespace DP
+
+section PartyCoupling
+
+variable {Z Ω : Type*} [Fintype Ω] [DecidableEq Z] {n m : ℕ}
+
+/-- The number of parties whose block differs between two data sets: the party-granularity
+analogue of `diffCount`. -/
+def partyDiffCount (part : Fin n → Fin m) (S S' : Fin n → Z) : ℕ :=
+  (Finset.univ.filter fun j : Fin m => ∃ i, part i = j ∧ S i ≠ S' i).card
+
+/-- **Group privacy over parties.**  If two data sets agree outside a set `D` of parties, a
+client-level `ε`-DP mechanism changes its output probabilities by at most
+`exp (D.card * ε)`.  Mirrors `IsDP.group_finset`, with one party's block as the unit. -/
+theorem IsClientDP.prob_le_of_partyCount {part : Fin n → Fin m}
+    {A : (Fin n → Z) → FinDist Ω} {ε : ℝ} (hA : IsClientDP part A ε) (hε : 0 ≤ ε) :
+    ∀ (D : Finset (Fin m)) (S S' : Fin n → Z), (∀ i, part i ∉ D → S i = S' i) →
+      ∀ o, (A S).prob o ≤ Real.exp (D.card * ε) * (A S').prob o := by
+  classical
+  intro D
+  induction D using Finset.induction with
+  | empty =>
+      intro S S' hagree o
+      have hSS : S = S' := funext fun i => hagree i (by simp)
+      subst hSS
+      simp
+  | insert j₀ D hj₀ ih =>
+      intro S S' hagree o
+      set S'' : Fin n → Z := fun i => if part i = j₀ then S' i else S i with hS''
+      have hcn : ClientNeighbouring part S S'' := by
+        refine ⟨j₀, fun i hi => ?_⟩
+        rw [hS'']
+        simp [hi]
+      have hagree'' : ∀ i, part i ∉ D → S'' i = S' i := by
+        intro i hi
+        by_cases hpart : part i = j₀
+        · rw [hS'']; simp [hpart]
+        · rw [hS'']; simp [hpart]
+          exact hagree i (by simp [hpart, hi])
+      have h1 : (A S).prob o ≤ Real.exp ε * (A S'').prob o := hA S S'' hcn o
+      have h2 : (A S'').prob o ≤ Real.exp (D.card * ε) * (A S').prob o := ih S'' S' hagree'' o
+      have hcard : ((insert j₀ D).card : ℝ) * ε = ε + D.card * ε := by
+        rw [Finset.card_insert_of_notMem hj₀]
+        push_cast
+        ring
+      calc (A S).prob o ≤ Real.exp ε * (A S'').prob o := h1
+        _ ≤ Real.exp ε * (Real.exp (D.card * ε) * (A S').prob o) :=
+            mul_le_mul_of_nonneg_left h2 (Real.exp_pos _).le
+        _ = Real.exp ((insert j₀ D).card * ε) * (A S').prob o := by
+            rw [hcard, Real.exp_add]
+            ring
+
+/-- **Group privacy for bounded test functions, over parties.**  For a client-level
+`ε`-DP mechanism and a `[0,M]`-valued test function, two data sets whose blocks differ in at
+most `k` parties give expectations differing by at most `M k ε`.  Mirrors
+`IsDP.expect_diff_le_of_diffCount`. -/
+lemma IsClientDP.expect_diff_le_partyCount {part : Fin n → Fin m}
+    {A : (Fin n → Z) → FinDist Ω} {ε : ℝ} (hA : IsClientDP part A ε) (hε : 0 ≤ ε)
+    {k : ℕ} {S S' : Fin n → Z} (hd : partyDiffCount part S S' ≤ k)
+    {f : Ω → ℝ} {M : ℝ} (hM : 0 ≤ M) (hf0 : ∀ o, 0 ≤ f o) (hfM : ∀ o, f o ≤ M) :
+    (A S).expect f - (A S').expect f ≤ M * (k * ε) := by
+  classical
+  set D : Finset (Fin m) := Finset.univ.filter (fun j => ∃ i, part i = j ∧ S i ≠ S' i) with hD
+  have hDcard : D.card = partyDiffCount part S S' := by rw [hD, partyDiffCount]
+  have hagree : ∀ i, part i ∉ D → S i = S' i := by
+    intro i hi
+    by_contra hne
+    exact hi (by
+      rw [hD]
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+      exact ⟨i, rfl, hne⟩)
+  have hgrp : ∀ o, (A S).prob o ≤ Real.exp ((k : ℝ) * ε) * (A S').prob o := by
+    intro o
+    have h := hA.prob_le_of_partyCount hε D S S' hagree o
+    have hcard : (D.card : ℝ) * ε ≤ (k : ℝ) * ε := by
+      rw [hDcard]
+      exact mul_le_mul_of_nonneg_right (by exact_mod_cast hd) hε
+    calc (A S).prob o ≤ Real.exp (D.card * ε) * (A S').prob o := h
+      _ ≤ Real.exp ((k : ℝ) * ε) * (A S').prob o :=
+          mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 hcard) ((A S').prob_nonneg o)
+  have hfac : (0 : ℝ) ≤ 1 - Real.exp (-((k : ℝ) * ε)) := by
+    have : Real.exp (-((k : ℝ) * ε)) ≤ 1 :=
+      Real.exp_le_one_iff.2 (by nlinarith [Nat.cast_nonneg (α := ℝ) k])
+    linarith
+  have hpt : ∀ o, (A S).prob o * f o - (A S').prob o * f o
+      ≤ (1 - Real.exp (-((k : ℝ) * ε))) * M * (A S).prob o := by
+    intro o
+    have hq : Real.exp (-((k : ℝ) * ε)) * (A S).prob o ≤ (A S').prob o := by
+      have hpos : (0 : ℝ) < Real.exp ((k : ℝ) * ε) := Real.exp_pos _
+      rw [Real.exp_neg, inv_mul_le_iff₀ hpos]
+      linarith [hgrp o]
+    rcases le_or_gt ((A S').prob o) ((A S).prob o) with hle | hlt
+    · have h1 : (A S).prob o - (A S').prob o ≤ (1 - Real.exp (-((k : ℝ) * ε))) * (A S).prob o := by
+        nlinarith [hq]
+      have h2 : ((A S).prob o - (A S').prob o) * f o ≤ ((A S).prob o - (A S').prob o) * M :=
+        mul_le_mul_of_nonneg_left (hfM o) (by linarith)
+      nlinarith [h1, h2, (A S).prob_nonneg o]
+    · have h0 : ((A S).prob o - (A S').prob o) * f o ≤ 0 :=
+        mul_nonpos_of_nonpos_of_nonneg (by linarith) (hf0 o)
+      have h1 : 0 ≤ (1 - Real.exp (-((k : ℝ) * ε))) * M * (A S).prob o :=
+        mul_nonneg (mul_nonneg hfac hM) ((A S).prob_nonneg o)
+      nlinarith [h0, h1]
+  have hsum : (A S).expect f - (A S').expect f ≤ (1 - Real.exp (-((k : ℝ) * ε))) * M := by
+    rw [FinDist.expect, FinDist.expect, ← Finset.sum_sub_distrib]
+    calc ∑ o, ((A S).prob o * f o - (A S').prob o * f o)
+        ≤ ∑ o, (1 - Real.exp (-((k : ℝ) * ε))) * M * (A S).prob o :=
+          Finset.sum_le_sum fun o _ => hpt o
+      _ = (1 - Real.exp (-((k : ℝ) * ε))) * M := by
+          rw [← Finset.mul_sum, (A S).prob_sum, mul_one]
+  have hexp : 1 - Real.exp (-((k : ℝ) * ε)) ≤ (k : ℝ) * ε := by
+    have := Real.add_one_le_exp (-((k : ℝ) * ε))
+    linarith
+  nlinarith [hsum, hexp]
+
+/-- **Client-level group privacy under a coupling.**  If `C` is any distribution on a common
+randomness space and `X`, `Y` read two data sets off it, then for a client-level `ε`-DP
+mechanism and a `[0,M]`-valued test function the two averaged expectations differ by at most
+`M ε` times the *expected* number of parties whose block differs.  This is the
+party-granularity analogue of `IsDP.expect_diff_le_coupling`, and it is the tool needed to
+pass from a coupling of records to a coupling of parties in the i.i.d. model. -/
+lemma IsClientDP.expect_diff_le_coupling {Γ : Type*} [Fintype Γ] {part : Fin n → Fin m}
+    {A : (Fin n → Z) → FinDist Ω} {ε : ℝ} (hA : IsClientDP part A ε) (hε : 0 ≤ ε)
+    (C : FinDist Γ) (X Y : Γ → Fin n → Z) {f : Ω → ℝ} {M : ℝ} (hM : 0 ≤ M)
+    (hf0 : ∀ o, 0 ≤ f o) (hfM : ∀ o, f o ≤ M) :
+    C.expect (fun g => (A (X g)).expect f) - C.expect (fun g => (A (Y g)).expect f)
+      ≤ M * ε * C.expect (fun g => (partyDiffCount part (X g) (Y g) : ℝ)) := by
+  rw [← FinDist.expect_sub]
+  calc C.expect (fun g => (A (X g)).expect f - (A (Y g)).expect f)
+      ≤ C.expect (fun g => M * ε * (partyDiffCount part (X g) (Y g) : ℝ)) := by
+        refine C.expect_mono fun g => ?_
+        calc (A (X g)).expect f - (A (Y g)).expect f
+            ≤ M * ((partyDiffCount part (X g) (Y g) : ℝ) * ε) :=
+              hA.expect_diff_le_partyCount hε (k := partyDiffCount part (X g) (Y g))
+                le_rfl hM hf0 hfM
+          _ = M * ε * (partyDiffCount part (X g) (Y g) : ℝ) := by ring
+    _ = M * ε * C.expect (fun g => (partyDiffCount part (X g) (Y g) : ℝ)) :=
+        C.expect_const_mul _ _
+
+end PartyCoupling
+
+end DP
 
 section Minimax
 

@@ -30,6 +30,7 @@ EOF
 | Client-level private lower bound `T/(8εm)` (block-correlated model) | `vqc_client_private_iid_minimax_explicit` | `ClientMinimax.lean` |
 | Client-level statistical lower bound `(3/40)√(T/m)` | `vqc_client_statistical_iid_minimax_explicit` | `ClientMinimax.lean` |
 | Group privacy in coupling form | `IsDP.expect_diff_le_coupling`, `IsApproxDP.expect_diff_le_coupling` | `PrivateMinimax.lean`, `ApproxMinimax.lean` |
+| Client-level coupling lemma (party granularity) | `IsClientDP.expect_diff_le_coupling` | `ClientMinimax.lean` |
 | Shot count is `N log(1+Δ/μ)`-DP | `DP.isDP_shotMechanism` | `ShotNoise.lean` |
 | Federated free-privacy threshold `N ≤ εμn` | `DP.shotNoise_free_privacy_federated` | `ShotNoise.lean` |
 | Shot constant optimal (converse: no smaller `ε'` works) | `DP.not_isDP_shotMechanism_of_lt`, `DP.shotMechanism_privacy_exact` | `ShotTightness.lean` |

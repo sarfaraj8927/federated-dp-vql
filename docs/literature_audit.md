@@ -111,10 +111,29 @@ Markers removed for these four.
   the federated paper is arXiv:2106.09779 (Andrew Lowy, Meisam Razaviyayn,
   ICLR 2023). Entry corrected to 2106.09779 with full title.
 
-Remaining caveat: entries added from the uploaded literature review and not
-individually flagged were not re-verified in batches 1–2; full-text constant
-comparisons for load-bearing papers remain a camera-ready check (see F6 header
-note in `refs.bib`).
+**Batch 3 done (2026-12-19, arXiv API + Crossref records; Semantic Scholar was rate-limited):**
+The entries added from the uploaded literature review and never individually flagged were
+re-verified. Of the 18 entries, 11 were correct as copied (two gained venue notes) and 7 had
+real errors, all fixed in `refs.bib`:
+
+| Entry | Verified record | Correction |
+|---|---|---|
+| `cai2021sample` | arXiv:2107.09078: "Sample Complexity of Learning **Parametric** Quantum Circuits" | title completed |
+| `sogabe2022vc` | J. Phys. Complexity, doi:10.1088/2632-072X/ac9f9b: Chih-Chieh Chen, Masaru Sogabe, Kodai Shiba, Katsuyoshi Sakamoto, Tomah Sogabe | author list replaced (was Sogabe/Jain/Matviichuk) |
+| `niu2023stability` | arXiv:2306.03824: Zhenyu Sun, Xiaochun Niu, Ermin Wei | authors corrected |
+| `shi2023flatter` | arXiv:2305.00873: Yifan Shi, Kang Wei, Li Shen, Yingqi Liu, Xueqian Wang, Bo Yuan, Dacheng Tao | author list completed ("Kang, W." was Wei, Kang) |
+| `hu2023sparsified` | IEEE TMC, doi:10.1109/TMC.2023.3343288: Rui Hu, Yuanxiong Guo, Yanmin Gong | author order corrected |
+| `ullah2024quantum` | IEEE FIT, doi:10.1109/fit63703.2024.10838402: Shoaib Ullah, Madam Hussain Shah, Adeel Anjum | author names and venue completed |
+| `thien2025gradient` | arXiv:2509.05377: Duc-Thien Phan, Minh-Duong Nguyen, Quoc-Viet Pham, Huilong Pi | authors corrected (first author is Phan, not "Thien, P. D.") |
+
+Also completed: `yang2025stability` and `wang2025tight` author names; venue notes for
+`khanal2024qfi` (J. Supercomputing, doi:10.1007/s11227-025-06966-9) and `lowy2022large`
+(J. Privacy and Confidentiality; ALT 2023); DOI for `wang2021nibp`. Confirmed correct as
+written: `hu2024sampling`, `arora2020private`, `asi2021private`, `he2021tighter`,
+`chen2025qdpts`, `wang2021nibp` (record), `schumann2024emergence`.
+
+Remaining caveat: full-text constant comparisons for load-bearing papers remain a camera-ready
+check (F6 header note in `refs.bib`).
 
 ### F7 — Convention traps relevant to this paper (standing watchlist)
 - `log` in shot-noise constant `N·log(1+Δ/μ)`: natural log (`Real.log`) — verify

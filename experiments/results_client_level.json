@@ -1,0 +1,130 @@
+{
+  "scenarios": [
+    {
+      "name": "A big blocks, strong client privacy",
+      "T": 8,
+      "n": 100000,
+      "m": 10,
+      "b": 10000,
+      "eps": 0.01,
+      "record_opt": [
+        0.000999999937999,
+        0.004000996000000001
+      ],
+      "client_iid_opt": [
+        0.45,
+        1.0
+      ],
+      "client_corr_opt": [
+        0.49375,
+        1.0
+      ],
+      "explicit_record_T_over_8epsn": 0.001,
+      "explicit_corr_T_over_8epsm": null,
+      "client_iid_at_gamma1": 0.45
+    },
+    {
+      "name": "B many parties, eps=1",
+      "T": 8,
+      "n": 10000,
+      "m": 100,
+      "b": 100,
+      "eps": 1.0,
+      "record_opt": [
+        9.99993754999e-05,
+        0.0004009996
+      ],
+      "client_iid_opt": [
+        0.00010024832783793626,
+        0.0004009996
+      ],
+      "client_corr_opt": [
+        0.00999999999424,
+        0.04000096
+      ],
+      "explicit_record_T_over_8epsn": 0.0001,
+      "explicit_corr_T_over_8epsm": 0.01,
+      "client_iid_at_gamma1": 0.0
+    },
+    {
+      "name": "C many gates, small blocks",
+      "T": 100,
+      "n": 10000,
+      "m": 100,
+      "b": 100,
+      "eps": 0.1,
+      "record_opt": [
+        0.012499999995487501,
+        0.05000095
+      ],
+      "client_iid_opt": [
+        0.012822174201917565,
+        0.05195094805
+      ],
+      "client_corr_opt": [
+        0.45,
+        1.0
+      ],
+      "explicit_record_T_over_8epsn": 0.0125,
+      "explicit_corr_T_over_8epsm": null,
+      "client_iid_at_gamma1": 0.0
+    },
+    {
+      "name": "D correlated check m=100",
+      "T": 8,
+      "n": 10000,
+      "m": 100,
+      "b": 100,
+      "eps": 1.0,
+      "record_opt": [
+        9.99993754999e-05,
+        0.0004009996
+      ],
+      "client_iid_opt": [
+        0.00010024832783793626,
+        0.0004009996
+      ],
+      "client_corr_opt": [
+        0.00999999999424,
+        0.04000096
+      ],
+      "explicit_record_T_over_8epsn": 0.0001,
+      "explicit_corr_T_over_8epsm": 0.01,
+      "client_iid_at_gamma1": 0.0
+    }
+  ],
+  "monte_carlo": [
+    {
+      "T": 8,
+      "gamma": 0.4,
+      "b": 1,
+      "formula": 0.050000000000000044,
+      "monte_carlo": 0.05205,
+      "abs_err": 0.0020499999999999546
+    },
+    {
+      "T": 8,
+      "gamma": 0.4,
+      "b": 10,
+      "formula": 0.4012630607616213,
+      "monte_carlo": 0.4036,
+      "abs_err": 0.002336939238378688
+    },
+    {
+      "T": 8,
+      "gamma": 0.4,
+      "b": 50,
+      "formula": 0.9230550247232868,
+      "monte_carlo": 0.922825,
+      "abs_err": 0.00023002472328681467
+    },
+    {
+      "T": 40,
+      "gamma": 0.2,
+      "b": 100,
+      "formula": 0.3942295635092721,
+      "monte_carlo": 0.398425,
+      "abs_err": 0.0041954364907279
+    }
+  ]
+}

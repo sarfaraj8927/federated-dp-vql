@@ -45,7 +45,16 @@ jobs:
         run: lake exe cache get
 
       - name: Build Lean development
-        run: lake build
+        run: |
+          set -o pipefail
+          lake build 2>&1 | tee build.log
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            grep -m 5 -E "error" build.log | sed 's/%/%25/g; s/\r//g' | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+          fi
+          exit "$status"
 
       - name: Static scan — zero sorry / admit / custom axiom
         run: |

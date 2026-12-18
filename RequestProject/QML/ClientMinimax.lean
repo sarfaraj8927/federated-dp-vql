@@ -294,41 +294,42 @@ lemma expect_partyDiffCount_coupled (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1) (k : Fin
   classical
   set h : Fin T × Bool × Bool → ℝ :=
     fun r => if encode w r = encode (flipPat k w) r then 0 else 1 with hh
+  set h' : Fin T × Bool × Bool → ℝ := fun r => 1 - h r with hh'
   have hhexp : (noiseDist T γ hγ0 hγ1).expect h = γ / T := by
     rw [hh]
     exact expect_noiseDist_disagree hγ0 hγ1 k w
+  have h'exp : (noiseDist T γ hγ0 hγ1).expect h' = 1 - γ / T := by
+    rw [hh']
+    rw [show (fun r => 1 - h r) = fun r => (fun _ => (1 : ℝ)) r - h r from rfl,
+      FinDist.expect_sub, FinDist.expect_const, hhexp]
   have h01 : ∀ r, h r = 0 ∨ h r = 1 := by
     intro r
     rw [hh]
     split <;> norm_num
   have hblock : ∀ j : Fin m,
       (sampleDist (noiseDist T γ hγ0 hγ1) n).expect
-        (fun u => ∏ i ∈ Finset.univ.filter (fun i => part i = j), (1 - h (u i)))
+        (fun u => ∏ i ∈ Finset.univ.filter (fun i => part i = j), h' (u i))
       = (1 - γ / T) ^ b := by
     intro j
     rw [expect_sampleDist_prod]
-    have hone : (noiseDist T γ hγ0 hγ1).expect (fun r => 1 - h r) = 1 - γ / T := by
-      rw [show (fun r => 1 - h r) = fun r => (fun _ => (1 : ℝ)) r - h r from rfl,
-        FinDist.expect_sub, FinDist.expect_const, hhexp]
-    rw [Finset.prod_congr rfl fun i _ => hone, Finset.prod_const, hb j]
+    rw [Finset.prod_congr rfl (fun i _ => h'exp), Finset.prod_const, hb j]
   have hind : ∀ (u : Fin n → (Fin T × Bool × Bool)) (j : Fin m),
       (if (∃ i, part i = j ∧ encode w (u i) ≠ encode (flipPat k w) (u i))
         then (1 : ℝ) else 0)
-      = 1 - ∏ i ∈ Finset.univ.filter (fun i => part i = j), (1 - h (u i)) := by
+      = 1 - ∏ i ∈ Finset.univ.filter (fun i => part i = j), h' (u i) := by
     intro u j
     by_cases hex : ∃ i, part i = j ∧ encode w (u i) ≠ encode (flipPat k w) (u i)
     · rw [if_pos hex]
       obtain ⟨i₀, hi₀, hne⟩ := hex
       have hmem : i₀ ∈ Finset.univ.filter (fun i => part i = j) := by simp [hi₀]
       have h1 : h (u i₀) = 1 := by rw [hh]; simp [hne]
-      have hzero : (∏ i ∈ Finset.univ.filter (fun i => part i = j), (1 - h (u i))) = 0 := by
-        refine Finset.prod_eq_zero hmem ?_
-        rw [h1]
-        ring
+      have hzero : (∏ i ∈ Finset.univ.filter (fun i => part i = j), h' (u i)) = 0 := by
+        rw [← Finset.prod_erase_mul _ (fun i => h' (u i)) hmem, hh']
+        simp [h1]
       rw [hzero]
       ring
     · rw [if_neg hex]
-      have hone : (∏ i ∈ Finset.univ.filter (fun i => part i = j), (1 - h (u i))) = 1 := by
+      have hone : (∏ i ∈ Finset.univ.filter (fun i => part i = j), h' (u i)) = 1 := by
         refine Finset.prod_eq_one fun i hi => ?_
         simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi
         have hz : h (u i) = 0 := by
@@ -340,14 +341,14 @@ lemma expect_partyDiffCount_coupled (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1) (k : Fin
             intro heq
             rw [hh, heq] at h1
             simp at h1
-        rw [hz]
-        ring
+        rw [hh']
+        simp [hz]
       rw [hone]
       ring
   rw [show (fun u => (partyDiffCount part (fun i => encode w (u i))
         (fun i => encode (flipPat k w) (u i)) : ℝ))
       = fun u => ∑ j : Fin m,
-          (1 - ∏ i ∈ Finset.univ.filter (fun i => part i = j), (1 - h (u i))) from
+          (1 - ∏ i ∈ Finset.univ.filter (fun i => part i = j), h' (u i)) from
     funext fun u => by
       rw [partyDiffCount, Finset.card_eq_sum_ones, Nat.cast_sum]
       simp only [Nat.cast_one]
@@ -355,12 +356,12 @@ lemma expect_partyDiffCount_coupled (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1) (k : Fin
       exact Finset.sum_congr rfl fun j _ => hind u j]
   rw [FinDist.expect_finset_sum]
   calc ∑ j : Fin m, (sampleDist (noiseDist T γ hγ0 hγ1) n).expect
-        (fun u => 1 - ∏ i ∈ Finset.univ.filter (fun i => part i = j), (1 - h (u i)))
+        (fun u => 1 - ∏ i ∈ Finset.univ.filter (fun i => part i = j), h' (u i))
       = ∑ j : Fin m, (1 - (1 - γ / T) ^ b) := by
         refine Finset.sum_congr rfl fun j _ => ?_
-        rw [show (fun u => 1 - ∏ i ∈ Finset.univ.filter (fun i => part i = j), (1 - h (u i)))
+        rw [show (fun u => 1 - ∏ i ∈ Finset.univ.filter (fun i => part i = j), h' (u i))
             = fun u => (fun _ => (1 : ℝ)) u
-              - (fun u => ∏ i ∈ Finset.univ.filter (fun i => part i = j), (1 - h (u i))) u
+              - (fun u => ∏ i ∈ Finset.univ.filter (fun i => part i = j), h' (u i)) u
             from rfl,
           FinDist.expect_sub, FinDist.expect_const, hblock j]
     _ = (m : ℝ) * (1 - (1 - γ / T) ^ b) := by

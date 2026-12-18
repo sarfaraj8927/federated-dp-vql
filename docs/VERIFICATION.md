@@ -29,6 +29,8 @@ EOF
 | Statistical lower bound `(3/40)√(T/n)` | `vqc_statistical_iid_minimax_explicit` | `StatMinimax.lean` |
 | Client-level private lower bound `T/(8εm)` (block-correlated model) | `vqc_client_private_iid_minimax_explicit` | `ClientMinimax.lean` |
 | Client-level statistical lower bound `(3/40)√(T/m)` | `vqc_client_statistical_iid_minimax_explicit` | `ClientMinimax.lean` |
+| Client-level minimax with party count `(γ/2)(1−εm)` | `vqc_client_private_iid_minimax_general` | `ClientMinimax.lean` |
+| Client-level saturation `½(1−εm)` at `γ=1` | `vqc_client_private_iid_minimax_saturating` | `ClientMinimax.lean` |
 | Group privacy in coupling form | `IsDP.expect_diff_le_coupling`, `IsApproxDP.expect_diff_le_coupling` | `PrivateMinimax.lean`, `ApproxMinimax.lean` |
 | Client-level coupling lemma (party granularity) | `IsClientDP.expect_diff_le_coupling` | `ClientMinimax.lean` |
 | Shot count is `N log(1+Δ/μ)`-DP | `DP.isDP_shotMechanism` | `ShotNoise.lean` |

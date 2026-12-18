@@ -81,6 +81,8 @@ jobs:
           #print axioms QML.vqc_client_private_iid_minimax_explicit
           #print axioms QML.vqc_client_statistical_iid_minimax_explicit
           #print axioms QML.DP.IsClientDP.expect_diff_le_coupling
+          #print axioms QML.vqc_client_private_iid_minimax_general
+          #print axioms QML.vqc_client_private_iid_minimax_saturating
           EOF
           lake env lean /tmp/Audit.lean > audit.log 2>&1 || { cat audit.log; exit 1; }
           cat audit.log

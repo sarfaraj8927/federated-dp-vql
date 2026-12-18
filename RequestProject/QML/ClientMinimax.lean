@@ -244,6 +244,151 @@ theorem vqc_client_statistical_iid_minimax_explicit (hm : 0 < m) (hTm : (T : ℝ
   vqc_statistical_iid_minimax_explicit (T := T) (n := m) hm hTm
     (fun S => A (rep part S)) dec
 
+/-- **Client-level minimax, general form with the party count.**  For every client-level
+`ε`-DP learner and every decoding, some hidden pattern forces expected excess population risk
+at least `(γ/2)(1 - ε m)`.
+
+The proof is the Assouad argument of `vqc_private_iid_minimax` with the record coupling
+replaced by the party coupling (`IsClientDP.expect_diff_le_coupling`) and the expected number
+of differing parties bounded by the trivial maximum `m` (one party per block). -/
+theorem vqc_client_private_iid_minimax_general {γ ε : ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1)
+    (hε : 0 ≤ ε) (part : Fin n → Fin m)
+    (A : (Fin n → (Fin T × Bool)) → FinDist Ω) (hA : IsClientDP part A ε)
+    (dec : Ω → Fin T → ℝ) :
+    ∃ w : Fin T → Bool,
+      (γ / 2) * (1 - ε * m)
+        ≤ (sampleDist (hardDist T γ hγ0 hγ1 w) n).expect
+            (fun S => (A S).expect
+              (fun o => (hardDist T γ hγ0 hγ1 w).expect (qubitLoss T (dec o))))
+          - (1 - γ) / 2 := by
+  classical
+  have hT : (0 : ℝ) < T := by exact_mod_cast NeZero.pos T
+  have hTne : (T : ℝ) ≠ 0 := ne_of_gt hT
+  set C : FinDist (Fin n → (Fin T × Bool × Bool)) := sampleDist (noiseDist T γ hγ0 hγ1) n with hC
+  set a : (Fin T → Bool) → Fin T → ℝ := fun v k =>
+    (sampleDist (hardDist T γ hγ0 hγ1 v) n).expect
+      (fun S => (A S).expect (fun o => coordCost T γ (dec o) (v k) k)) with ha
+  have hconv : ∀ (v : Fin T → Bool) (g : Ω → ℝ),
+      (sampleDist (hardDist T γ hγ0 hγ1 v) n).expect (fun S => (A S).expect g)
+        = C.expect (fun u => (A (fun i => encode v (u i))).expect g) := by
+    intro v g
+    rw [hC, hardDist]
+    exact DP.expect_sampleDist_map (noiseDist T γ hγ0 hγ1) (encode v) n
+      (fun S => (A S).expect g)
+  have hexcess : ∀ v : Fin T → Bool,
+      (sampleDist (hardDist T γ hγ0 hγ1 v) n).expect
+          (fun S => (A S).expect
+            (fun o => (hardDist T γ hγ0 hγ1 v).expect (qubitLoss T (dec o))))
+        - (1 - γ) / 2 = ∑ k, a v k := by
+    intro v
+    have hrisk : ∀ o : Ω, (hardDist T γ hγ0 hγ1 v).expect (qubitLoss T (dec o))
+        = (1 - γ) / 2 + ∑ k, coordCost T γ (dec o) (v k) k :=
+      fun o => expect_hardDist_qubitLoss hγ0 hγ1 v (dec o)
+    have hinner : ∀ S : Fin n → (Fin T × Bool),
+        (A S).expect (fun o => (hardDist T γ hγ0 hγ1 v).expect (qubitLoss T (dec o)))
+          = (1 - γ) / 2 + ∑ k, (A S).expect (fun o => coordCost T γ (dec o) (v k) k) := by
+      intro S
+      simp only [hrisk]
+      rw [FinDist.expect_add _ (fun _ => (1 - γ) / 2), FinDist.expect_const,
+        FinDist.expect_finset_sum]
+    rw [show (fun S : Fin n → (Fin T × Bool) =>
+          (A S).expect (fun o => (hardDist T γ hγ0 hγ1 v).expect (qubitLoss T (dec o))))
+        = fun S => (1 - γ) / 2 + ∑ k, (A S).expect (fun o => coordCost T γ (dec o) (v k) k) from
+      funext hinner]
+    rw [FinDist.expect_add _ (fun _ => (1 - γ) / 2), FinDist.expect_const,
+      FinDist.expect_finset_sum]
+    ring
+  have hpair : ∀ (v : Fin T → Bool) (k : Fin T),
+      (γ / T) * (1 - ε * m) ≤ a v k + a (flipPat k v) k := by
+    intro v k
+    set g : Ω → ℝ := fun o => coordCost T γ (dec o) (!(v k)) k with hg
+    have hg0 : ∀ o, 0 ≤ g o := fun o => coordCost_nonneg hγ0 (dec o) (!(v k)) k
+    have hgM : ∀ o, g o ≤ γ / T := fun o => coordCost_le hγ0 (dec o) (!(v k)) k
+    have hMnn : (0 : ℝ) ≤ γ / T := by positivity
+    have hsplit : a v k
+        + (sampleDist (hardDist T γ hγ0 hγ1 v) n).expect (fun S => (A S).expect g) = γ / T := by
+      have h1 : ∀ S : Fin n → (Fin T × Bool),
+          (A S).expect (fun o => coordCost T γ (dec o) (v k) k) + (A S).expect g = γ / T := by
+        intro S
+        rw [← FinDist.expect_add]
+        have hpt : ∀ o : Ω, coordCost T γ (dec o) (v k) k + g o = γ / T :=
+          fun o => coordCost_add_flip γ (dec o) (v k) k
+        rw [show (fun o : Ω => coordCost T γ (dec o) (v k) k + g o) = fun _ : Ω => γ / T from
+          funext hpt, FinDist.expect_const]
+      rw [ha]
+      simp only
+      rw [← FinDist.expect_add]
+      rw [show (fun S : Fin n → (Fin T × Bool) =>
+            (A S).expect (fun o => coordCost T γ (dec o) (v k) k) + (A S).expect g)
+          = fun _ => γ / T from funext h1, FinDist.expect_const]
+    have hcouple :
+        (sampleDist (hardDist T γ hγ0 hγ1 v) n).expect (fun S => (A S).expect g)
+          - (sampleDist (hardDist T γ hγ0 hγ1 (flipPat k v)) n).expect
+              (fun S => (A S).expect g)
+          ≤ (γ / T) * ε * (m : ℝ) := by
+      rw [hconv v g, hconv (flipPat k v) g]
+      have hcoup := hA.expect_diff_le_coupling hε C (fun u i => encode v (u i))
+        (fun u i => encode (flipPat k v) (u i)) hMnn hg0 hgM
+      have hdc : C.expect (fun u => (partyDiffCount part (fun i => encode v (u i))
+          (fun i => encode (flipPat k v) (u i)) : ℝ)) ≤ (m : ℝ) := by
+        rw [hC]
+        calc (sampleDist (noiseDist T γ hγ0 hγ1) n).expect
+              (fun u => (partyDiffCount part (fun i => encode v (u i))
+                (fun i => encode (flipPat k v) (u i)) : ℝ))
+            ≤ (sampleDist (noiseDist T γ hγ0 hγ1) n).expect (fun _ => (m : ℝ)) :=
+              FinDist.expect_mono _ fun u => by
+                have hle : partyDiffCount part (fun i => encode v (u i))
+                    (fun i => encode (flipPat k v) (u i)) ≤ m := by
+                  rw [partyDiffCount]
+                  have hcard := Finset.card_le_card
+                    (Finset.filter_subset (fun j : Fin m => ∃ i, part i = j
+                      ∧ (fun i => encode v (u i)) i ≠ (fun i => encode (flipPat k v) (u i)) i)
+                      Finset.univ)
+                  simpa using hcard
+                exact_mod_cast hle
+          _ = (m : ℝ) := FinDist.expect_const _ _
+      calc (sampleDist (noiseDist T γ hγ0 hγ1) n).expect
+            (fun u => (A (fun i => encode v (u i))).expect g)
+          - (sampleDist (noiseDist T γ hγ0 hγ1) n).expect
+              (fun u => (A (fun i => encode (flipPat k v) (u i))).expect g)
+          ≤ (γ / T) * ε * C.expect (fun u => (partyDiffCount part (fun i => encode v (u i))
+              (fun i => encode (flipPat k v) (u i)) : ℝ)) := hcoup
+        _ ≤ (γ / T) * ε * (m : ℝ) :=
+            mul_le_mul_of_nonneg_left hdc (mul_nonneg hMnn hε)
+    have hflip : a (flipPat k v) k
+        = (sampleDist (hardDist T γ hγ0 hγ1 (flipPat k v)) n).expect
+            (fun S => (A S).expect g) := by
+      rw [ha, hg]
+      simp
+    rw [hflip]
+    have harith : (γ / T) * ε * (m : ℝ) = (γ / T) * (ε * m) := by ring
+    rw [harith] at hcouple
+    have hmul : (γ / T) * (1 - ε * m) = γ / T - (γ / T) * (ε * m) := by ring
+    rw [hmul]
+    linarith
+  obtain ⟨w, hw⟩ := exists_pattern_sum_ge a ((γ / T) * (1 - ε * m)) hpair
+  refine ⟨w, ?_⟩
+  rw [hexcess w]
+  calc (γ / 2) * (1 - ε * m)
+      = (T : ℝ) * ((γ / T) * (1 - ε * m)) / 2 := by field_simp
+    _ ≤ ∑ k, a w k := hw
+
+/-- **Saturation of the client-level bound.**  At `γ = 1` (deterministic labels) client-level
+privacy forces a constant excess risk `½(1 - ε m)`: unlike the record-level `T/(8 ε n)`, it does
+not decay as the pooled sample grows at fixed party count.  With `b` records per party and
+`b ≳ T` this is the regime in which the exact party count `E[D_part] = m(1-(1-γ/T)^b)` is
+close to its maximum `m`. -/
+theorem vqc_client_private_iid_minimax_saturating {ε : ℝ} (hε : 0 ≤ ε)
+    (part : Fin n → Fin m) (A : (Fin n → (Fin T × Bool)) → FinDist Ω)
+    (hA : IsClientDP part A ε) (dec : Ω → Fin T → ℝ) :
+    ∃ w : Fin T → Bool,
+      (1 / 2) * (1 - ε * m)
+        ≤ (sampleDist (hardDist T 1 zero_le_one le_rfl w) n).expect
+            (fun S => (A S).expect
+              (fun o => (hardDist T 1 zero_le_one le_rfl w).expect (qubitLoss T (dec o))))
+          - (1 - 1) / 2 :=
+  vqc_client_private_iid_minimax_general (γ := 1) zero_le_one le_rfl hε part A hA dec
+
 end Minimax
 
 end QML

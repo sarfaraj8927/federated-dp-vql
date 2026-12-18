@@ -132,8 +132,20 @@ Also completed: `yang2025stability` and `wang2025tight` author names; venue note
 written: `hu2024sampling`, `arora2020private`, `asi2021private`, `he2021tighter`,
 `chen2025qdpts`, `wang2021nibp` (record), `schumann2024emergence`.
 
-Remaining caveat: full-text constant comparisons for load-bearing papers remain a camera-ready
-check (F6 header note in `refs.bib`).
+**Batch 4 done (2026-12-19, full texts read): the V2/V5 constant comparisons.** Every load-bearing
+delta in the manuscript was checked against the full text of the cited paper (PDF text extracted and
+searched, not just the abstract):
+
+| Claim in the manuscript | Full-text finding | Verdict |
+|---|---|---|
+| Ju et al.: DP budget "through a Gaussian approximation of the gradient distribution" | The paper assumes the circuit output is Gaussian (Lindeberg-Levy CLT) and proves the gradient is Gaussian with variance bounds tied to the privacy budget eps | confirmed |
+| Li et al.: DP budget from shot noise in QML | Projection-operator measurement error ("shot noise") -> QDP privacy budget, incl. depolarizing noise | confirmed |
+| Pokharel et al.: "tune shots and depolarizing noise to reach a target DP level in federated QML" | "By tuning noise variance through measurement shots and depolarizing channel strength, our approach achieves desired DP levels" | confirmed verbatim |
+| Aaronson-Rothblum: equivalence of gentle measurement and privacy | Gentleness => DP in the easy direction, and DP => gentleness under QSampling; presented as the central connection | confirmed |
+| Dasgupta et al.: privacy implies generalization quantumly | A stability-privacy-generalization framework for quantum learning algorithms, with a direct privacy-to-generalization theorem | confirmed |
+
+No manuscript wording had to change; the limitations paragraph now records that the comparison was
+performed. All five `refs.bib` records were already verified in batches 1-2.
 
 ### F7 — Convention traps relevant to this paper (standing watchlist)
 - `log` in shot-noise constant `N·log(1+Δ/μ)`: natural log (`Real.log`) — verify

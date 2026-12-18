@@ -217,15 +217,13 @@ lemma prod_ite_mem {ι κ : Type*} [Fintype ι] [DecidableEq ι] [CommMonoid κ]
   · refine Finset.prod_congr ?_ fun i _ => ?_
     · ext i
       simp
-    · simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      intro hi
+    · intro hi
       rw [if_pos hi]
   · refine Finset.prod_congr ?_ fun i _ => ?_
     · ext i
       simp [Finset.mem_compl]
-    · simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_compl]
-      intro hi
-      rw [if_neg hi]
+    · intro hi
+      rw [if_neg (by simpa [Finset.mem_compl] using hi)]
 
 /-- A sum over all functions of a product of coordinate factors factorizes. -/
 lemma sum_univ_pi {R : Type*} [Fintype R] [DecidableEq R] {n : ℕ} (φ : Fin n → R → ℝ) :
@@ -233,7 +231,6 @@ lemma sum_univ_pi {R : Type*} [Fintype R] [DecidableEq R] {n : ℕ} (φ : Fin n 
   classical
   rw [Finset.prod_univ_sum]
   rw [Fintype.piFinset_univ]
-  exact Finset.sum_congr rfl fun t _ => rfl
 
 /-- **Product over a block of i.i.d. coordinates.**  For a finite alphabet, a distribution on
 it and any real function, the expectation over an i.i.d. sample of the product of the function
@@ -258,7 +255,8 @@ lemma expect_sampleDist_prod {R : Type*} [Fintype R] [DecidableEq R] (ρ : FinDi
     _ = ∑ u, ∏ i, (if i ∈ B then ρ.prob (u i) * h (u i) else ρ.prob (u i)) := by
         refine Finset.sum_congr rfl fun u _ => ?_
         rw [prod_ite_mem]
-    _ = ∏ i, ∑ r, (if i ∈ B then ρ.prob r * h r else ρ.prob r) := sum_univ_pi _
+    _ = ∏ i, ∑ r, (if i ∈ B then ρ.prob r * h r else ρ.prob r) :=
+        sum_univ_pi (φ := fun i r => if i ∈ B then ρ.prob r * h r else ρ.prob r)
     _ = ∏ _i ∈ B, ρ.expect h := by
         have hfac : ∀ i, (∑ r, (if i ∈ B then ρ.prob r * h r else ρ.prob r))
             = if i ∈ B then ρ.expect h else 1 := by

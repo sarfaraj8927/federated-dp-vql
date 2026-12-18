@@ -163,6 +163,14 @@ Verification path: build on a PR branch (CI runs on PRs and `main`);
 `docs/VERIFICATION.md` rows + `experiments/check_claim_map.py` updated in the
 same commit. Nothing here is claimable from Termux until CI is green.
 
+**Status (2026-12-19).** Item 1 is done: `RequestProject/QML/ClientMinimax.lean`
+defines `rep`, `clientNeighbouring_rep`, `isDP_comp_rep`, and the two explicit
+client-level theorems `vqc_client_private_iid_minimax_explicit` (`T/(8εm)`) and
+`vqc_client_statistical_iid_minimax_explicit` (`(3/40)√(T/m)`). Verified by CI
+run #7 (green: `lake build`, zero-`sorry` scan, axiom audit on both theorems ->
+only `propext`, `Classical.choice`, `Quot.sound`). Next: item 2, the
+party-granularity coupling lemma for model (i).
+
 ## 6. Literature anchors and novelty positioning
 
 Client-level (user-level) DP: McMahan–Ramage–Talwar–Zhang (arXiv:1710.06963),

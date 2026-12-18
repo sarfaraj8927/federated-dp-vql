@@ -23,7 +23,12 @@ reduction, with no new probability computation:
   `IsClientDP.expect_diff_le_coupling`: the expectation shift is at most `M ε` times
   the expected number of parties whose block differs (pure forms:
   `IsClientDP.prob_le_of_partyCount`, `IsClientDP.expect_diff_le_partyCount`, with
-  `partyDiffCount` the party-level analogue of `diffCount`).
+  `partyDiffCount` the party-level analogue of `diffCount`);
+* the **exact expected party count** `expect_partyDiffCount_coupled`:
+  `E[D_part] = m (1 - (1 - γ/T)^b)` for equal blocks of `b`, via the block product
+  identity `expect_sampleDist_prod` (the multi-coordinate generalization of
+  `expect_sampleDist_apply`), together with the general and saturating minimax
+  theorems `vqc_client_private_iid_minimax_general` / `..._saturating`.
 
 The i.i.d.-records-within-parties model (model (i)) still needs the exact computation
 of `E[D_part] = m (1 - (1 - γ/T)^b)` under the per-record coupling, which is not
@@ -198,6 +203,170 @@ lemma IsClientDP.expect_diff_le_coupling {Γ : Type*} [Fintype Γ] {part : Fin n
         C.expect_const_mul _ _
 
 end PartyCoupling
+
+section ExactPartyCount
+
+/-- Splitting a product over `univ` by membership in a finite set. -/
+lemma prod_ite_mem {ι κ : Type*} [Fintype ι] [DecidableEq ι] [CommMonoid κ]
+    (B : Finset ι) (a b : ι → κ) :
+    (∏ i, if i ∈ B then a i else b i) = (∏ i ∈ B, a i) * (∏ i ∈ Bᶜ, b i) := by
+  classical
+  rw [← Finset.prod_filter_mul_prod_filter_not (Finset.univ)
+    (fun i => if i ∈ B then a i else b i) (fun i => i ∈ B)]
+  congr 1
+  · refine Finset.prod_congr ?_ fun i _ => ?_
+    · ext i
+      simp
+    · simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+      intro hi
+      rw [if_pos hi]
+  · refine Finset.prod_congr ?_ fun i _ => ?_
+    · ext i
+      simp [Finset.mem_compl]
+    · simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_compl]
+      intro hi
+      rw [if_neg hi]
+
+/-- A sum over all functions of a product of coordinate factors factorizes. -/
+lemma sum_univ_pi {R : Type*} [Fintype R] [DecidableEq R] {n : ℕ} (φ : Fin n → R → ℝ) :
+    (∑ u : Fin n → R, ∏ i, φ i (u i)) = ∏ i, ∑ r, φ i r := by
+  classical
+  rw [← Finset.prod_univ_sum]
+  rw [← Fintype.piFinset_univ]
+  exact Finset.sum_congr rfl fun t _ => rfl
+
+/-- **Product over a block of i.i.d. coordinates.**  For a finite alphabet, a distribution on
+it and any real function, the expectation over an i.i.d. sample of the product of the function
+over a set of coordinates is the product of the expectations. Generalizes
+`expect_sampleDist_apply` from one coordinate to a block. -/
+lemma expect_sampleDist_prod {R : Type*} [Fintype R] [DecidableEq R] (ρ : FinDist R) {n : ℕ}
+    (B : Finset (Fin n)) (h : R → ℝ) :
+    (sampleDist ρ n).expect (fun u => ∏ i ∈ B, h (u i)) = ∏ _i ∈ B, ρ.expect h := by
+  classical
+  have hpt : ∀ u : Fin n → R,
+      (sampleDist ρ n).prob u * (∏ i ∈ B, h (u i))
+        = (∏ i ∈ B, ρ.prob (u i) * h (u i)) * (∏ i ∈ Bᶜ, ρ.prob (u i)) := by
+    intro u
+    show (∏ i, ρ.prob (u i)) * (∏ i ∈ B, h (u i)) = _
+    rw [← Finset.prod_mul_prod_compl B (fun i => ρ.prob (u i))]
+    rw [Finset.prod_mul_distrib]
+    ring
+  calc (sampleDist ρ n).expect (fun u => ∏ i ∈ B, h (u i))
+      = ∑ u, (∏ i ∈ B, ρ.prob (u i) * h (u i)) * (∏ i ∈ Bᶜ, ρ.prob (u i)) := by
+        rw [FinDist.expect]
+        exact Finset.sum_congr rfl fun u _ => hpt u
+    _ = ∑ u, ∏ i, (if i ∈ B then ρ.prob (u i) * h (u i) else ρ.prob (u i)) := by
+        refine Finset.sum_congr rfl fun u _ => ?_
+        rw [prod_ite_mem]
+    _ = ∏ i, ∑ r, (if i ∈ B then ρ.prob r * h r else ρ.prob r) := sum_univ_pi _
+    _ = ∏ _i ∈ B, ρ.expect h := by
+        have hfac : ∀ i, (∑ r, (if i ∈ B then ρ.prob r * h r else ρ.prob r))
+            = if i ∈ B then ρ.expect h else 1 := by
+          intro i
+          by_cases hi : i ∈ B
+          · rw [if_pos hi, if_pos hi]
+            rfl
+          · rw [if_neg hi, if_neg hi]
+            exact ρ.prob_sum
+        rw [Finset.prod_congr rfl fun i _ => hfac i]
+        have h1 : (∏ i, (if i ∈ B then ρ.expect h else 1))
+            = ∏ _i ∈ B, (if i ∈ B then ρ.expect h else 1) := by
+          rw [Finset.prod_subset (Finset.subset_univ B)]
+          intro x _ hx
+          rw [if_neg hx]
+        rw [h1]
+        exact Finset.prod_congr rfl fun i hi => by rw [if_pos hi]
+
+variable {T : ℕ} [NeZero T] {γ : ℝ} {part : Fin n → Fin m} {b : ℕ}
+
+/-- **The exact expected number of differing parties.**  Under the common-randomness coupling
+of two hard distributions differing in one hidden bit, with equal blocks of `b` records, the
+expected number of parties whose block differs is `m (1 - (1 - γ/T)^b)`: each of a party's `b`
+records disagrees with probability `γ/T`, independently, so the block avoids disagreement
+with probability `(1-γ/T)^b`. -/
+lemma expect_partyDiffCount_coupled (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1) (k : Fin T)
+    (w : Fin T → Bool) (hb : ∀ j : Fin m,
+      (Finset.univ.filter fun i => part i = j).card = b) :
+    (sampleDist (noiseDist T γ hγ0 hγ1) n).expect
+      (fun u => (partyDiffCount part (fun i => encode w (u i))
+        (fun i => encode (flipPat k w) (u i)) : ℝ))
+    = (m : ℝ) * (1 - (1 - γ / T) ^ b) := by
+  classical
+  set h : Fin T × Bool × Bool → ℝ :=
+    fun r => if encode w r = encode (flipPat k w) r then 0 else 1 with hh
+  have hhexp : (noiseDist T γ hγ0 hγ1).expect h = γ / T := by
+    rw [hh]
+    exact expect_noiseDist_disagree hγ0 hγ1 k w
+  have h01 : ∀ r, h r = 0 ∨ h r = 1 := by
+    intro r
+    rw [hh]
+    split <;> norm_num
+  have hblock : ∀ j : Fin m,
+      (sampleDist (noiseDist T γ hγ0 hγ1) n).expect
+        (fun u => ∏ i ∈ Finset.univ.filter (fun i => part i = j), (1 - h (u i)))
+      = (1 - γ / T) ^ b := by
+    intro j
+    rw [expect_sampleDist_prod]
+    have hone : (noiseDist T γ hγ0 hγ1).expect (fun r => 1 - h r) = 1 - γ / T := by
+      rw [show (fun r => 1 - h r) = fun r => (fun _ => (1 : ℝ)) r - h r from rfl,
+        FinDist.expect_sub, FinDist.expect_const, hhexp]
+    rw [Finset.prod_congr rfl fun i _ => hone, Finset.prod_const, hb j]
+  have hind : ∀ (u : Fin n → (Fin T × Bool × Bool)) (j : Fin m),
+      (if (∃ i, part i = j ∧ encode w (u i) ≠ encode (flipPat k w) (u i))
+        then (1 : ℝ) else 0)
+      = 1 - ∏ i ∈ Finset.univ.filter (fun i => part i = j), (1 - h (u i)) := by
+    intro u j
+    by_cases hex : ∃ i, part i = j ∧ encode w (u i) ≠ encode (flipPat k w) (u i)
+    · rw [if_pos hex]
+      obtain ⟨i₀, hi₀, hne⟩ := hex
+      have hmem : i₀ ∈ Finset.univ.filter (fun i => part i = j) := by simp [hi₀]
+      have h1 : h (u i₀) = 1 := by rw [hh]; simp [hne]
+      have hzero : (∏ i ∈ Finset.univ.filter (fun i => part i = j), (1 - h (u i))) = 0 := by
+        refine Finset.prod_eq_zero hmem ?_
+        rw [h1]
+        ring
+      rw [hzero]
+      ring
+    · rw [if_neg hex]
+      have hone : (∏ i ∈ Finset.univ.filter (fun i => part i = j), (1 - h (u i))) = 1 := by
+        refine Finset.prod_eq_one fun i hi => ?_
+        simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi
+        have hz : h (u i) = 0 := by
+          rcases h01 (u i) with h0 | h1
+          · exact h0
+          · exfalso
+            apply hex
+            refine ⟨i, hi, ?_⟩
+            intro heq
+            rw [hh, heq] at h1
+            simp at h1
+        rw [hz]
+        ring
+      rw [hone]
+      ring
+  rw [show (fun u => (partyDiffCount part (fun i => encode w (u i))
+        (fun i => encode (flipPat k w) (u i)) : ℝ))
+      = fun u => ∑ j : Fin m,
+          (1 - ∏ i ∈ Finset.univ.filter (fun i => part i = j), (1 - h (u i))) from
+    funext fun u => by
+      rw [partyDiffCount, Finset.card_eq_sum_ones, Nat.cast_sum]
+      simp only [Nat.cast_one]
+      rw [Finset.sum_filter]
+      exact Finset.sum_congr rfl fun j _ => hind u j]
+  rw [FinDist.expect_finset_sum]
+  calc ∑ j : Fin m, (sampleDist (noiseDist T γ hγ0 hγ1) n).expect
+        (fun u => 1 - ∏ i ∈ Finset.univ.filter (fun i => part i = j), (1 - h (u i)))
+      = ∑ j : Fin m, (1 - (1 - γ / T) ^ b) := by
+        refine Finset.sum_congr rfl fun j _ => ?_
+        rw [show (fun u => 1 - ∏ i ∈ Finset.univ.filter (fun i => part i = j), (1 - h (u i)))
+            = fun u => (fun _ => (1 : ℝ)) u
+              - (fun u => ∏ i ∈ Finset.univ.filter (fun i => part i = j), (1 - h (u i))) u
+            from rfl,
+          FinDist.expect_sub, FinDist.expect_const, hblock j]
+    _ = (m : ℝ) * (1 - (1 - γ / T) ^ b) := by
+        rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+
+end ExactPartyCount
 
 end DP
 

@@ -405,12 +405,7 @@ lemma IsClientApproxDP.expect_diff_le_client {part : Fin n → Fin m}
   · subst hM0
     have hfz : ∀ o, f o = 0 := fun o => le_antisymm (hfM o) (hf0 o)
     have hf : f = fun _ => (0 : ℝ) := funext hfz
-    rw [hf]
-    rw [FinDist.expect_const]
-    rw [FinDist.expect_const]
-    rw [sub_self]
-    rw [zero_mul]
-    exact le_rfl
+    simp only [hf, FinDist.expect_const, sub_self, zero_mul, le_refl]
   · have h1 := hA S S' h (fun o => f o / M)
       (fun o => div_nonneg (hf0 o) hMpos.le)
       (fun o => (div_le_one hMpos).2 (hfM o))

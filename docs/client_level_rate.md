@@ -178,9 +178,10 @@ Item 3 is delivered in its **fallback form** (CI run #11 green):
 `vqc_private_iid_minimax` with the party coupling and `E[D_part] ≤ m`, giving
 excess `≥ (γ/2)(1-εm)`, and `vqc_client_private_iid_minimax_saturating` at
 `γ = 1` gives the constant `½(1-εm)` that does not decay in `n` at fixed party
-count. The **exact** `E[D_part] = m(1-(1-γ/T)^b)` (the fiber-independence
-computation) remains open; when `b ≳ T` the exact value is close to `m`, so the
-fallback loses little in the regime where the phenomenon matters.
+count. The **exact** `E[D_part] = m(1-(1-γ/T)^b)` is now also proved:
+`expect_partyDiffCount_coupled` (CI run #28 green), via the block product
+identity `expect_sampleDist_prod`, the multi-coordinate generalization of
+`expect_sampleDist_apply`.
 
 ## 6. Literature anchors and novelty positioning
 

@@ -32,6 +32,7 @@ EOF
 | Client-level minimax with party count `(γ/2)(1−εm)` | `vqc_client_private_iid_minimax_general` | `ClientMinimax.lean` |
 | Client-level saturation `½(1−εm)` at `γ=1` | `vqc_client_private_iid_minimax_saturating` | `ClientMinimax.lean` |
 | Exact expected party count `m(1−(1−γ/T)^b)` | `expect_partyDiffCount_coupled` | `ClientMinimax.lean` |
+| Client-level approximate coupling `M(e^ε−1+δ)·E[D_part]` | `IsClientApproxDP.expect_diff_le_coupling` | `ClientMinimax.lean` |
 | Group privacy in coupling form | `IsDP.expect_diff_le_coupling`, `IsApproxDP.expect_diff_le_coupling` | `PrivateMinimax.lean`, `ApproxMinimax.lean` |
 | Client-level coupling lemma (party granularity) | `IsClientDP.expect_diff_le_coupling` | `ClientMinimax.lean` |
 | Shot count is `N log(1+Δ/μ)`-DP | `DP.isDP_shotMechanism` | `ShotNoise.lean` |

@@ -30,7 +30,11 @@ reduction, with no new probability computation:
   `E[D_part] = m (1 - (1 - γ/T)^b)` for equal blocks of `b`, via the block product
   identity `expect_sampleDist_prod` (the multi-coordinate generalization of
   `expect_sampleDist_apply`), together with the general and saturating minimax
-  theorems `vqc_client_private_iid_minimax_general` / `..._saturating`.
+  theorems `vqc_client_private_iid_minimax_general` / `..._saturating`;
+* the **client-level approximate-DP layer**: `IsClientApproxDP` and the approximate
+  coupling `IsClientApproxDP.expect_diff_le_coupling` (shift at most
+  `M (e^ε - 1 + δ)` times the expected party count, with `δ` accumulating
+  linearly rather than as `e^{kε} δ`).
 
 The i.i.d.-records-within-parties model (model (i)) still needs the exact computation
 of `E[D_part] = m (1 - (1 - γ/T)^b)` under the per-record coupling, which is not
@@ -373,6 +377,147 @@ lemma expect_partyDiffCount_coupled (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1) (k : Fin
         rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
 
 end ExactPartyCount
+
+section ApproxClient
+
+variable {Z Ω : Type*} [Fintype Ω] {n m : ℕ}
+
+/-- **Client-level `(ε, δ)`-differential privacy**, expectation form (mirrors `IsApproxDP`). -/
+def IsClientApproxDP (part : Fin n → Fin m) (A : (Fin n → Z) → FinDist Ω) (ε δ : ℝ) : Prop :=
+  ∀ S S' : Fin n → Z, ClientNeighbouring part S S' → ∀ f : Ω → ℝ, (∀ o, 0 ≤ f o) →
+    (∀ o, f o ≤ 1) → (A S).expect f ≤ Real.exp ε * (A S').expect f + δ
+
+/-- Client-level approximate privacy implies record-level approximate privacy. -/
+lemma IsClientApproxDP.isApproxDP {part : Fin n → Fin m} {A : (Fin n → Z) → FinDist Ω}
+    {ε δ : ℝ} (hA : IsClientApproxDP part A ε δ) : IsApproxDP A ε δ :=
+  fun S S' hnb f hf0 hf1 => hA S S' (Neighbouring.clientNeighbouring part hnb) f hf0 hf1
+
+/-- **One client-neighbour step**, for a `[0, M]`-valued test function: the expectation moves by
+at most `M (e^ε - 1 + δ)`. The `M δ` (not `e^{kε} δ`) is what keeps the hybrid below linear. -/
+lemma IsClientApproxDP.expect_diff_le_client {part : Fin n → Fin m}
+    {A : (Fin n → Z) → FinDist Ω} {ε δ : ℝ} (hA : IsClientApproxDP part A ε δ)
+    (hε : 0 ≤ ε) {S S' : Fin n → Z} (h : ClientNeighbouring part S S') {f : Ω → ℝ} {M : ℝ}
+    (hM : 0 ≤ M) (hf0 : ∀ o, 0 ≤ f o) (hfM : ∀ o, f o ≤ M) :
+    (A S).expect f - (A S').expect f ≤ M * (Real.exp ε - 1 + δ) := by
+  have he1 : 0 ≤ Real.exp ε - 1 := by
+    linarith [Real.one_le_exp hε]
+  rcases eq_or_lt_of_le hM with hM0 | hMpos
+  · have hfz : ∀ o, f o = 0 := fun o => le_antisymm (hM0 ▸ hfM o) (hf0 o)
+    have hzero : ∀ q : FinDist Ω, q.expect f = 0 := by
+      intro q
+      rw [show f = fun _ => (0 : ℝ) from funext hfz, FinDist.expect_const]
+    simp [hzero, hM0]
+  · have h1 := hA S S' h (fun o => f o / M)
+      (fun o => div_nonneg (hf0 o) hMpos.le)
+      (fun o => (div_le_one hMpos).2 (hfM o))
+    have hsplit : ∀ q : FinDist Ω, q.expect (fun o => f o / M) = q.expect f / M := by
+      intro q
+      rw [show (fun o => f o / M) = fun o => (1 / M) * f o from
+        funext fun o => by ring]
+      rw [FinDist.expect_const_mul]
+      ring
+    rw [hsplit, hsplit] at h1
+    have hmul : (A S).expect f ≤ Real.exp ε * (A S').expect f + M * δ := by
+      have h2 := mul_le_mul_of_nonneg_right h1 hMpos.le
+      field_simp at h2
+      linarith
+    have hle : (A S').expect f ≤ M := FinDist.expect_le_of_le _ hfM
+    have h3 : (Real.exp ε - 1) * (A S').expect f ≤ (Real.exp ε - 1) * M :=
+      mul_le_mul_of_nonneg_left hle he1
+    nlinarith [hmul, h3]
+
+/-- **Hybrid over differing parties**: if two data sets agree outside `D`, the expectation moves
+by at most `|D| · M (e^ε - 1 + δ)`. The `δ` accumulates *linearly*, not as `e^{kε} δ`. -/
+lemma IsClientApproxDP.expect_diff_le_partyCount_aux {part : Fin n → Fin m}
+    {A : (Fin n → Z) → FinDist Ω} {ε δ M : ℝ} (hA : IsClientApproxDP part A ε δ)
+    (hε : 0 ≤ ε) (hM : 0 ≤ M) :
+    ∀ (D : Finset (Fin m)) (S S' : Fin n → Z), (∀ i, part i ∉ D → S i = S' i) →
+      ∀ f : Ω → ℝ, (∀ o, 0 ≤ f o) → (∀ o, f o ≤ M) →
+      (A S).expect f - (A S').expect f ≤ (D.card : ℝ) * (M * (Real.exp ε - 1 + δ)) := by
+  intro D
+  induction D using Finset.induction with
+  | empty =>
+      intro S S' hagree f hf0 hfM
+      have hSS : S = S' := funext fun i => hagree i (by simp)
+      subst hSS
+      simp
+  | insert j₀ D hj₀ ih =>
+      intro S S' hagree f hf0 hfM
+      set S'' : Fin n → Z := fun i => if part i = j₀ then S' i else S i with hS''
+      have hcn : ClientNeighbouring part S S'' := by
+        refine ⟨j₀, fun i hi => ?_⟩
+        rw [hS'']
+        simp [hi]
+      have hagree'' : ∀ i, part i ∉ D → S'' i = S' i := by
+        intro i hi
+        by_cases hpart : part i = j₀
+        · rw [hS'']
+          simp [hpart]
+        · rw [hS'']
+          simp [hpart]
+          exact hagree i (by simp [hpart, hi])
+      have h1 := hA.expect_diff_le_client hε hcn hM hf0 hfM
+      have h2 := ih S'' S' hagree'' f hf0 hfM
+      have hcard : ((insert j₀ D).card : ℝ) * (M * (Real.exp ε - 1 + δ))
+          = D.card * (M * (Real.exp ε - 1 + δ)) + M * (Real.exp ε - 1 + δ) := by
+        rw [Finset.card_insert_of_notMem hj₀]
+        push_cast
+        ring
+      linarith
+
+/-- **Party count form**: the hybrid bound as a function of `partyDiffCount`. -/
+lemma IsClientApproxDP.expect_diff_le_partyCount {part : Fin n → Fin m}
+    {A : (Fin n → Z) → FinDist Ω} {ε δ : ℝ} (hA : IsClientApproxDP part A ε δ)
+    (hε : 0 ≤ ε) (hδ : 0 ≤ δ) {k : ℕ} {S S' : Fin n → Z}
+    (hd : partyDiffCount part S S' ≤ k) {f : Ω → ℝ} {M : ℝ} (hM : 0 ≤ M)
+    (hf0 : ∀ o, 0 ≤ f o) (hfM : ∀ o, f o ≤ M) :
+    (A S).expect f - (A S').expect f ≤ (k : ℝ) * (M * (Real.exp ε - 1 + δ)) := by
+  classical
+  set D : Finset (Fin m) := Finset.univ.filter
+    (fun j => ∃ i, part i = j ∧ S i ≠ S' i) with hD
+  have hDcard : D.card = partyDiffCount part S S' := by
+    rw [hD, partyDiffCount]
+  have hagree : ∀ i, part i ∉ D → S i = S' i := by
+    intro i hi
+    by_contra hne
+    exact hi (by
+      rw [hD]
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+      exact ⟨i, rfl, hne⟩)
+  have h := hA.expect_diff_le_partyCount_aux hε hM D S S' hagree f hf0 hfM
+  have hcard : (D.card : ℝ) ≤ (k : ℝ) := by
+    rw [hDcard]
+    exact_mod_cast hd
+  have hfac : 0 ≤ M * (Real.exp ε - 1 + δ) :=
+    mul_nonneg hM (by linarith [Real.one_le_exp hε])
+  have hmono : (D.card : ℝ) * (M * (Real.exp ε - 1 + δ))
+      ≤ (k : ℝ) * (M * (Real.exp ε - 1 + δ)) :=
+    mul_le_mul_of_nonneg_right hcard hfac
+  linarith
+
+/-- **Client-level approximate group privacy under a coupling**: the expectation shift is at
+most `M (e^ε - 1 + δ)` times the expected number of parties whose block differs. This is the
+approximate analogue of `IsClientDP.expect_diff_le_coupling`. -/
+lemma IsClientApproxDP.expect_diff_le_coupling {Γ : Type*} [Fintype Γ] {part : Fin n → Fin m}
+    {A : (Fin n → Z) → FinDist Ω} {ε δ : ℝ} (hA : IsClientApproxDP part A ε δ)
+    (hε : 0 ≤ ε) (hδ : 0 ≤ δ) (C : FinDist Γ) (X Y : Γ → Fin n → Z) {f : Ω → ℝ} {M : ℝ}
+    (hM : 0 ≤ M) (hf0 : ∀ o, 0 ≤ f o) (hfM : ∀ o, f o ≤ M) :
+    C.expect (fun g => (A (X g)).expect f) - C.expect (fun g => (A (Y g)).expect f)
+      ≤ M * (Real.exp ε - 1 + δ) * C.expect (fun g => (partyDiffCount part (X g) (Y g) : ℝ)) := by
+  rw [← FinDist.expect_sub]
+  calc C.expect (fun g => (A (X g)).expect f - (A (Y g)).expect f)
+      ≤ C.expect (fun g =>
+          M * (Real.exp ε - 1 + δ) * (partyDiffCount part (X g) (Y g) : ℝ)) := by
+        refine C.expect_mono fun g => ?_
+        calc (A (X g)).expect f - (A (Y g)).expect f
+            ≤ (partyDiffCount part (X g) (Y g) : ℝ) * (M * (Real.exp ε - 1 + δ)) :=
+              hA.expect_diff_le_partyCount hε hδ le_rfl hM hf0 hfM
+          _ = M * (Real.exp ε - 1 + δ) * (partyDiffCount part (X g) (Y g) : ℝ) := by ring
+    _ = M * (Real.exp ε - 1 + δ)
+          * C.expect (fun g => (partyDiffCount part (X g) (Y g) : ℝ)) :=
+        FinDist.expect_const_mul _ _ _
+
+end ApproxClient
 
 end DP
 

@@ -345,15 +345,21 @@ lemma expect_partyDiffCount_coupled (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1) (k : Fin
         simp [hz]
       rw [hone]
       ring
+  have hdecomp : ∀ u : Fin n → (Fin T × Bool × Bool),
+      (partyDiffCount part (fun i => encode w (u i))
+        (fun i => encode (flipPat k w) (u i)) : ℝ)
+      = ∑ j : Fin m,
+          (1 - ∏ i ∈ Finset.univ.filter (fun i => part i = j), h' (u i)) := by
+    intro u
+    rw [partyDiffCount, Finset.card_eq_sum_ones, Nat.cast_sum]
+    simp only [Nat.cast_one]
+    rw [Finset.sum_filter]
+    exact Finset.sum_congr rfl fun j _ => hind u j
   rw [show (fun u => (partyDiffCount part (fun i => encode w (u i))
         (fun i => encode (flipPat k w) (u i)) : ℝ))
       = fun u => ∑ j : Fin m,
-          (1 - ∏ i ∈ Finset.univ.filter (fun i => part i = j), h' (u i)) from
-    funext fun u => by
-      rw [partyDiffCount, Finset.card_eq_sum_ones, Nat.cast_sum]
-      simp only [Nat.cast_one]
-      rw [Finset.sum_filter]
-      exact Finset.sum_congr rfl fun j _ => hind u j]
+          (1 - ∏ i ∈ Finset.univ.filter (fun i => part i = j), h' (u i))
+      from funext hdecomp]
   rw [FinDist.expect_finset_sum]
   calc ∑ j : Fin m, (sampleDist (noiseDist T γ hγ0 hγ1) n).expect
         (fun u => 1 - ∏ i ∈ Finset.univ.filter (fun i => part i = j), h' (u i))

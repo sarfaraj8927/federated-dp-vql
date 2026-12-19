@@ -252,7 +252,7 @@ lemma expect_sampleDist_prod {R : Type*} [Fintype R] [DecidableEq R] (ρ : FinDi
       = ∑ u : Fin n → R, (∏ i ∈ B, ρ.prob (u i) * h (u i)) * (∏ i ∈ Bᶜ, ρ.prob (u i)) := by
         rw [FinDist.expect]
         exact Finset.sum_congr rfl fun u _ => hpt u
-    _ = ∑ u, ∏ i, (if i ∈ B then ρ.prob (u i) * h (u i) else ρ.prob (u i)) := by
+    _ = ∑ u : Fin n → R, ∏ i, (if i ∈ B then ρ.prob (u i) * h (u i) else ρ.prob (u i)) := by
         refine Finset.sum_congr rfl fun u _ => ?_
         rw [prod_ite_mem]
     _ = ∏ i, ∑ r, (if i ∈ B then ρ.prob r * h r else ρ.prob r) :=

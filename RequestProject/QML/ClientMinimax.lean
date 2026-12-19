@@ -355,11 +355,7 @@ lemma expect_partyDiffCount_coupled (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1) (k : Fin
     simp only [Nat.cast_one]
     rw [Finset.sum_filter]
     exact Finset.sum_congr rfl fun j _ => hind u j
-  rw [show (fun u => (partyDiffCount part (fun i => encode w (u i))
-        (fun i => encode (flipPat k w) (u i)) : ℝ))
-      = fun u => ∑ j : Fin m,
-          (1 - ∏ i ∈ Finset.univ.filter (fun i => part i = j), h' (u i))
-      from funext hdecomp]
+  simp only [hdecomp]
   rw [FinDist.expect_finset_sum]
   calc ∑ j : Fin m, (sampleDist (noiseDist T γ hγ0 hγ1) n).expect
         (fun u => 1 - ∏ i ∈ Finset.univ.filter (fun i => part i = j), h' (u i))

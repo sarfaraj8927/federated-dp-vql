@@ -222,7 +222,7 @@ $\tilde{O}(\sqrt{T/n}) + \tilde{O}(T/(\varepsilon n))$ shape of private ERM is c
 noise gives privacy'' is established
 \cite{aaronson2019gentle,hirche2023quantum,ju2023inherent,li2023projection,pokharel2025federated}.
 Our contributions are the matching i.i.d.\ minimax lower bounds inside a variational class, for pure
-and for approximate privacy, and the coupling lemma behind them, the exactness of the shot-noise constants together with the two-sided
+and for approximate privacy, their client-level versions, and the coupling lemmas behind them, the exactness of the shot-noise constants together with the two-sided
 shot budget, the private sample-complexity form of the barren-plateau obstruction, and the fact that
 every statement is machine-checked. Section~\ref{sec:related} gives the full accounting.
 
@@ -331,7 +331,8 @@ joint follow-up.
 \paragraph{Data and parties.} $m$ parties hold disjoint blocks of a pooled sample $S =
 (z_1,\dots,z_n)$ drawn i.i.d.\ from a distribution $\Dist$ on a record space $Z$. Two data sets are
 \emph{neighbouring} if they differ in exactly one record; client-level
-neighbouring, where a whole party's block changes, is treated in Section~\ref{sec:accounting}. A
+neighbouring, where a whole party's block changes, is treated in Sections~\ref{sec:accounting}
+and~\ref{sec:client}. A
 randomized mechanism $A$ with outputs in a finite set $\Omega$ is $\varepsilon$-DP
  if $\Prob[A(S) = o] \le e^{\varepsilon}\,\Prob[A(S') = o]$ for all neighbouring
 $S,S'$ and all $o$; $(\varepsilon,\delta)$-DP is used in expectation form
@@ -714,6 +715,185 @@ $1/(9(e^{\varepsilon}-1)\sqrt n)$, against
 $O(\log|\Omega|/(\varepsilon n))$ in the central model---a factor $\asymp\sqrt n$. The proof is a
 strong data-processing inequality: two data distributions at total-variation distance $2a$ produce
 local messages whose $\chi^2$ divergence is at most $4a^2(e^{\varepsilon}-1)^2$.
+
+%======================================================================
+\section{Client-level privacy}
+\label{sec:client}
+%======================================================================
+
+The meaningful unit of privacy in a federation is the party, not the record: a user-level
+guarantee must survive replacing one client's whole block. The rates of the previous sections
+depend on the pooled sample size $n$, which is the correct statement for record-level privacy,
+but it does not answer the client-level question. This section analyses the same variational
+class at party granularity: $m$ parties, $n$ records, privacy with respect to one party's block.
+
+Two data models are distinguished, and they give genuinely different theorems. In model
+\textbf{(ii)}, \emph{block-correlated} data, each party draws one super-record and all of its
+records equal it; there a blanket $T/(\varepsilon m)$ lower bound is correct and is proved
+below. In model \textbf{(i)}, records within a party are i.i.d.\ draws; there the correct
+i.i.d.\ statement is a \emph{saturation} bound, and when blocks are large and
+$\varepsilon m<1$ client privacy forces a constant excess risk that does not decay as the
+pooled sample grows (Theorem~\ref{thm:clientsaturating} and the remark after
+Lemma~\ref{lem:partycount}).
+
+\subsection{The party coupling}
+
+\begin{lemma}[Group privacy over parties]
+\label{lem:clientcoupling}
+Let $A$ be client-level $\varepsilon$-DP for the partition into $m$ parties, let $f:\Omega\to[0,M]$,
+and let $X,Y$ be two (possibly random, coupled) data sets. Then
+\[
+\E\,\E_{A(X)}f - \E\,\E_{A(Y)}f
+\;\le\; M\varepsilon\,\E\big[\#\{\text{parties whose block differs between } X \text{ and } Y\}\big].
+\]
+\end{lemma}
+
+\begin{proof}[Proof idea]
+Hybridize over parties: starting from $X$, replace one party's block at a time by $Y$'s. Each
+step is a client-neighbouring change, for which a $[0,M]$-valued test function moves by at most
+$M(1-e^{-\varepsilon}) \le M\varepsilon$. Sum the at most one contribution per differing party
+and average over the coupling. The record-level version is Lemma~\ref{lem:coupling}; this is its
+party-granularity analogue, and the expected (not worst-case) count is again what makes it useful.
+\end{proof}
+
+\subsection{Lower bounds in the block-correlated model}
+
+\begin{theorem}[Client-level private minimax bound]
+\label{thm:clientprivlower}
+Let $m\ge1$, $\varepsilon>0$ and $T\le 2\varepsilon m$. In the block-correlated model, every
+client-level $\varepsilon$-DP learner and every decoding of its output into circuit parameters
+has, on some hidden pattern, expected excess population risk at least
+\[
+\frac{T}{8\varepsilon m}.
+\]
+\end{theorem}
+
+\begin{proof}[Proof idea]
+Repeat a super-dataset of $m$ entries along the partition. A record-neighbouring change of
+super-datasets changes only the block of the changed party, so the repeated learner is
+record-level $\varepsilon$-DP on $m$ records; Theorem~\ref{thm:privlower} applied with $n := m$
+gives the bound. The only work is the bookkeeping of the repetition map.
+\end{proof}
+
+\begin{theorem}[Client-level statistical minimax bound]
+\label{thm:clientstatlower}
+Let $m\ge1$ and $T\le 4m$. In the same model, every learner---private or not---suffers, on some
+hidden pattern, expected excess population risk at least $(3/40)\sqrt{T/m}$.
+\end{theorem}
+
+\begin{proof}[Proof idea]
+The same reduction applied to Theorem~\ref{thm:statlower} with $n := m$; no privacy hypothesis is
+involved.
+\end{proof}
+
+\begin{theorem}[Party-count form]
+\label{thm:clientgeneral}
+For every client-level $\varepsilon$-DP learner, every $\gamma\in[0,1]$ and every decoding, some
+hidden pattern forces expected excess population risk at least
+$\tfrac{\gamma}{2}\,(1-\varepsilon m)$.
+\end{theorem}
+
+\begin{proof}[Proof idea]
+The Assouad argument of Theorem~\ref{thm:privlower}, with the record coupling replaced by
+Lemma~\ref{lem:clientcoupling} and the expected number of differing parties bounded by its
+trivial maximum $m$. No new probability enters; only the two-point step changes.
+\end{proof}
+
+\begin{theorem}[Saturation]
+\label{thm:clientsaturating}
+At $\gamma=1$ (deterministic labels), every client-level $\varepsilon$-DP learner suffers
+expected excess population risk at least $\tfrac12(1-\varepsilon m)$.
+\end{theorem}
+
+\begin{proof}[Proof idea]
+Theorem~\ref{thm:clientgeneral} at $\gamma=1$. Unlike the record-level $T/(8\varepsilon n)$,
+this bound does not decay as $n$ grows at fixed party count and fixed $\varepsilon$: with few
+parties holding large blocks, insensitivity to one whole party destroys the signal no matter
+how much pooled data there is.
+\end{proof}
+
+\begin{lemma}[Exact expected party count]
+\label{lem:partycount}
+Under the common-randomness coupling of two hard distributions differing in one hidden bit, when
+each of the $m$ parties holds $b$ records,
+\[
+\E\big[\#\{\text{differing parties}\}\big] = m\Big(1-\big(1-\tfrac{\gamma}{T}\big)^{b}\Big).
+\]
+\end{lemma}
+
+\begin{proof}[Proof idea]
+The records are i.i.d.\ under the coupling, and one record disagrees with probability
+$\gamma/T$. A party's block differs exactly when at least one of its $b$ records does, which
+has probability $1-(1-\gamma/T)^b$, independently across parties.
+\end{proof}
+
+\begin{remark}
+Feeding Lemma~\ref{lem:partycount} into Lemma~\ref{lem:clientcoupling} gives, at the level of
+the analytic argument, the sharper
+$\tfrac{\gamma}{2}\big(1-\varepsilon m(1-(1-\gamma/T)^b)\big)$ in place of
+Theorem~\ref{thm:clientgeneral}'s $\tfrac{\gamma}{2}(1-\varepsilon m)$. In model (i) with
+$b\gtrsim T$ and $\varepsilon m<1$ this is $\approx\tfrac12(1-\varepsilon m)$: it stays constant
+as $n$ grows. The two bounds are not in conflict---both are lower bounds---but the saturation
+statement is the binding one, and a blanket $T/(\varepsilon m)$ is a model-(ii) statement.
+\end{remark}
+
+\subsection{Approximate privacy at party granularity}
+
+\begin{lemma}[Approximate party coupling]
+\label{lem:clientapproxcoupling}
+Let $A$ be client-level $(\varepsilon,\delta)$-DP (expectation form), $f:\Omega\to[0,M]$ and
+$X,Y$ coupled data sets as in Lemma~\ref{lem:clientcoupling}. Then the averaged expectations
+differ by at most
+$M(e^{\varepsilon}-1+\delta)\,\E[\#\{\text{differing parties}\}]$.
+\end{lemma}
+
+\begin{proof}[Proof idea]
+The hybrid of Lemma~\ref{lem:clientcoupling} with the one-step bound
+$M(e^{\varepsilon}-1+\delta)$ of approximate privacy. Working additively with the bounded test
+function keeps $\delta$ linear in the number of steps, without the usual $e^{k\varepsilon}$
+inflation.
+\end{proof}
+
+\begin{theorem}[Client-level approximate private minimax bound]
+\label{thm:clientapproxlower}
+Let $0<\varepsilon\le1$, $0\le\delta\le\varepsilon$ and $T\le 6\varepsilon m$. For every
+client-level $(\varepsilon,\delta)$-DP learner in the block-correlated model, some hidden pattern
+forces expected excess population risk at least $T/(24\varepsilon m)$.
+\end{theorem}
+
+\begin{theorem}[Two-sided approximate bound]
+\label{thm:clienttwosided}
+Under the hypotheses of Theorem~\ref{thm:clientapproxlower} and $T\le 4m$, some hidden pattern
+forces at least $\tfrac12\big((3/40)\sqrt{T/m} + T/(24\varepsilon m)\big)$.
+\end{theorem}
+
+\begin{proof}[Proof idea for the two theorems]
+The reductions of Theorems~\ref{thm:clientprivlower}--\ref{thm:clientstatlower} applied to
+Theorems~\ref{thm:approxlower} and \ref{thm:twosided} with $n := m$: repeating a super-dataset
+turns client-level $(\varepsilon,\delta)$-DP into record-level $(\varepsilon,\delta)$-DP on $m$
+records.
+\end{proof}
+
+\subsection{The client-level algorithm}
+
+\begin{theorem}[Client-level private ERM]
+\label{thm:clienterm}
+Let every party hold at most $b$ records, let $\eta = \varepsilon n/(2b)$, and let
+$\beta\in(0,1]$. The exponential mechanism over the parameter grid with inverse temperature
+$\eta$ is client-level $\varepsilon$-DP, and the expected empirical risk of the released point
+exceeds that of any grid point $j_0$ by at most
+\[
+\frac{2b\,\log\big((2m+1)^T/\beta\big)}{\varepsilon n} + \beta .
+\]
+\end{theorem}
+
+\begin{proof}[Proof idea]
+Replacing one party's block changes at most $b$ of the $n$ loss values, so the empirical risk of
+a $[0,1]$-valued loss changes by at most $b/n$; the exponential mechanism is then
+$2\eta(b/n) = \varepsilon$ client-level DP, and its utility bound is the standard one. When
+$b = n/m$ the privacy term is $2\log((2m+1)^T/\beta)/(\varepsilon m)$; the population-risk side
+of the client-level picture is the generalization bound of Theorem~\ref{thm:dpgen}.
+\end{proof}
 
 %======================================================================
 \section{Quantum-specific results}
@@ -1252,9 +1432,9 @@ $\sqrt T/(\varepsilon n)$ rate under $(\varepsilon,\delta)$-DP, with a matching 
 bound; a single fixed distribution carrying both rates; an efficient algorithm attaining the optimal
 rate without landscape assumptions; tightness of the light-cone
 refinement and data-dependent capacity; entangled messages across the transcript with the
-appropriate restricted composition theorem; a client-level lower bound inside the class, stated
-separately from the record-level one so that the two rates can be compared (only the client-level
-\emph{upper} side is proved here); replacing $T$ by an effective dimension from quantum Fisher
+appropriate restricted composition theorem; the exact i.i.d.-records client-level rate beyond the
+saturation bound of Section~\ref{sec:client} (a blanket $T/(\varepsilon m)$ is false there);
+replacing $T$ by an effective dimension from quantum Fisher
 information or metric entropy \cite{khanal2024qfi,caro2021encoding}; and verified samplers for the
 mechanisms.
 
@@ -1352,6 +1532,17 @@ Theorem~\ref{thm:shotexact} & \lean{QML.DP.not\_isDP\_shotMechanism\_of\_lt},
 \lean{QML.DP.shotNoise\_federated\_exact} \\
 Theorem~\ref{thm:shotbudget} & \lean{QML.shots\_privacy\_accuracy\_budget} \\
 Theorem~\ref{thm:plateau} & \lean{QML.DP.barren\_plateau\_private\_sample\_complexity} \\
+Theorem~\ref{thm:clientprivlower} & \lean{QML.vqc\_client\_private\_iid\_minimax\_explicit} \\
+Theorem~\ref{thm:clientstatlower} & \lean{QML.vqc\_client\_statistical\_iid\_minimax\_explicit} \\
+Lemma~\ref{lem:clientcoupling} & \lean{QML.DP.IsClientDP.expect\_diff\_le\_coupling} \\
+Theorem~\ref{thm:clientgeneral} & \lean{QML.vqc\_client\_private\_iid\_minimax\_general} \\
+Theorem~\ref{thm:clientsaturating} & \lean{QML.vqc\_client\_private\_iid\_minimax\_saturating} \\
+Lemma~\ref{lem:partycount} & \lean{QML.DP.expect\_partyDiffCount\_coupled} \\
+Lemma~\ref{lem:clientapproxcoupling} & \lean{QML.DP.IsClientApproxDP.expect\_diff\_le\_coupling} \\
+Theorem~\ref{thm:clientapproxlower} & \lean{QML.vqc\_client\_approxDP\_iid\_minimax\_explicit} \\
+Theorem~\ref{thm:clienttwosided} & \lean{QML.vqc\_client\_approxDP\_two\_sided\_minimax} \\
+Theorem~\ref{thm:clienterm} & \lean{QML.DP.isClientDP\_expMech}, \lean{QML.DP.empRisk\_clientSensitivity},
+\lean{QML.DP.isClientDP\_privateERM}, \lean{QML.DP.clientERM\_excess\_empRisk} \\
 \bottomrule
 \end{tabular}
 \caption{Manuscript result to Lean declaration. The declaration names are the ones checked by

@@ -410,10 +410,12 @@ lemma IsClientApproxDP.expect_diff_le_client {part : Fin n → Fin m}
       exact FinDist.expect_const q 0
     have h1 : (A S).expect f = 0 := hzero _
     have h2 : (A S').expect f = 0 := hzero _
-    rw [h1, h2]
+    rw [h1]
+    rw [h2]
     rw [sub_zero]
     rw [hM0]
-    exact zero_le _
+    rw [zero_mul]
+    exact le_rfl
   · have h1 := hA S S' h (fun o => f o / M)
       (fun o => div_nonneg (hf0 o) hMpos.le)
       (fun o => (div_le_one hMpos).2 (hfM o))

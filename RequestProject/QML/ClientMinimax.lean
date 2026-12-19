@@ -361,9 +361,11 @@ lemma expect_partyDiffCount_coupled (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1) (k : Fin
         (fun u => 1 - ∏ i ∈ Finset.univ.filter (fun i => part i = j), h' (u i))
       = ∑ j : Fin m, (1 - (1 - γ / T) ^ b) := by
         refine Finset.sum_congr rfl fun j _ => ?_
-        have hsub : (fun u => 1 - ∏ i ∈ Finset.univ.filter (fun i => part i = j), h' (u i))
-            = fun u => (fun _ => (1 : ℝ)) u
-              - (fun u => ∏ i ∈ Finset.univ.filter (fun i => part i = j), h' (u i)) u := rfl
+        have hsub : (fun u : Fin n → (Fin T × Bool × Bool) =>
+            1 - ∏ i ∈ Finset.univ.filter (fun i => part i = j), h' (u i))
+            = fun u : Fin n → (Fin T × Bool × Bool) => (fun _ => (1 : ℝ)) u
+              - (fun u : Fin n → (Fin T × Bool × Bool) =>
+                  ∏ i ∈ Finset.univ.filter (fun i => part i = j), h' (u i)) u := rfl
         rw [hsub]
         rw [FinDist.expect_sub, FinDist.expect_const]
         rw [hblock j]

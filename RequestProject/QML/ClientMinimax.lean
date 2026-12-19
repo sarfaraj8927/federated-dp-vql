@@ -2,6 +2,8 @@ import RequestProject.QML.ClientLevel
 import RequestProject.QML.PrivateMinimax
 import RequestProject.QML.StatMinimax
 
+set_option maxHeartbeats 2000000
+
 /-!
 # Client-level minimax lower bounds for the variational quantum model class
 
@@ -301,7 +303,7 @@ lemma expect_partyDiffCount_coupled (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1) (k : Fin
   have h01 : ∀ r, h r = 0 ∨ h r = 1 := by
     intro r
     rw [hh]
-    split <;> norm_num
+    by_cases hc : encode w r = encode (flipPat k w) r <;> simp [hc]
   have hblock : ∀ j : Fin m,
       (sampleDist (noiseDist T γ hγ0 hγ1) n).expect
         (fun u => ∏ i ∈ Finset.univ.filter (fun i => part i = j), h' (u i))

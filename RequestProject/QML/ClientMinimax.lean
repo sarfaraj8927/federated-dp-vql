@@ -268,7 +268,7 @@ lemma expect_sampleDist_prod {R : Type*} [Fintype R] [DecidableEq R] (ρ : FinDi
             exact ρ.prob_sum
         rw [Finset.prod_congr rfl fun i _ => hfac i]
         have h1 : (∏ i, (if i ∈ B then ρ.expect h else 1))
-            = ∏ _i ∈ B, (if i ∈ B then ρ.expect h else 1) := by
+            = ∏ i ∈ B, (if i ∈ B then ρ.expect h else 1) := by
           rw [Finset.prod_subset (Finset.subset_univ B)]
           intro x _ hx
           rw [if_neg hx]
@@ -337,8 +337,10 @@ lemma expect_partyDiffCount_coupled (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1) (k : Fin
             apply hex
             refine ⟨i, hi, ?_⟩
             intro heq
-            rw [hh, heq] at h1
-            simp at h1
+            have h0 : h (u i) = 0 := by
+              rw [hh]
+              simp [heq]
+            linarith
         rw [hh']
         simp [hz]
       rw [hone]

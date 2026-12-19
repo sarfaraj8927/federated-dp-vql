@@ -402,18 +402,13 @@ lemma IsClientApproxDP.expect_diff_le_client {part : Fin n → Fin m}
   have he1 : 0 ≤ Real.exp ε - 1 := by
     linarith [Real.one_le_exp hε]
   rcases eq_or_lt_of_le hM with hM0 | hMpos
-  · have hfz : ∀ o, f o = 0 := fun o => le_antisymm (hM0 ▸ hfM o) (hf0 o)
-    have hzero : ∀ q : FinDist Ω, q.expect f = 0 := by
-      intro q
-      have hf : f = fun _ => (0 : ℝ) := funext hfz
-      rw [hf]
-      exact FinDist.expect_const q 0
-    have h1 : (A S).expect f = 0 := hzero _
-    have h2 : (A S').expect f = 0 := hzero _
-    rw [h1]
-    rw [h2]
-    rw [sub_zero]
-    rw [hM0]
+  · subst hM0
+    have hfz : ∀ o, f o = 0 := fun o => le_antisymm (hfM o) (hf0 o)
+    have hf : f = fun _ => (0 : ℝ) := funext hfz
+    rw [hf]
+    rw [FinDist.expect_const]
+    rw [FinDist.expect_const]
+    rw [sub_self]
     rw [zero_mul]
     exact le_rfl
   · have h1 := hA S S' h (fun o => f o / M)

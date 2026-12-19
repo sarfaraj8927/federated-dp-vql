@@ -132,7 +132,7 @@ guarantee. The second, and the one that decides whether the first is any good, i
 result: a proof that no protocol, however clever, does substantially better. Neither half is
 available for variational quantum models under privacy.
 
-\paragraph{What is missing.} The generalization theory of variational models is well developed and
+\paragraph{Gap in the literature.} The generalization theory of variational models is well developed and
 capacity-based: covering-number arguments give a $\sqrt{T/n}$ rate in the number $T$ of trainable
 gates \cite{caro2022generalization,caro2021encoding}, effective dimension
 \cite{abbas2021power} and Rademacher complexity \cite{bu2022statistical,bu2021rademacher} give
@@ -148,7 +148,7 @@ it reports a finite-shot estimate, which is already a randomized mechanism
 and its gradients are differences of expectation values whose sensitivity is set by the observable
 norm rather than by the size of the gradient \cite{mitarai2018quantum,schuld2019evaluating}.
 
-\paragraph{What we do.} We fix one explicit variational hypothesis class---a $T$-gate
+\paragraph{Our approach.} We fix one explicit variational hypothesis class---a $T$-gate
 controlled-rotation architecture whose measured expectation value is $\pm\cos 2\theta_k$ in closed
 form---and prove upper and lower bounds on the excess population risk of federated private learning
 \emph{for that same class}. The upper bound is attained by a concrete $\varepsilon$-DP mechanism and
@@ -166,7 +166,7 @@ family in which one record disagrees between neighbouring hypotheses with probab
 this gives $M\varepsilon n\gamma/T$ in place of $Me^{n\varepsilon}$, and the Assouad argument goes
 through.
 
-\paragraph{Principal results.} Writing $\popRisk_\Dist$ for population risk and $\paramCube =
+\paragraph{Main results.} Writing $\popRisk_\Dist$ for population risk and $\paramCube =
 [-B,B]^T$:
 
 \begin{itemize}
@@ -204,7 +204,7 @@ constants, the excess population risk of federated private VQC training is
 \tilde{\Theta}\!\left(\sqrt{T/n}\right) + \tilde{\Theta}\!\left(T/(\varepsilon n)\right).
 \end{equation}
 
-\paragraph{Why this matters.} Equation~\eqref{eq:rate} says where the cost of collaboration sits and
+\paragraph{Significance.} Equation~\eqref{eq:rate} says where the cost of collaboration sits and
 where it does not. Accuracy on unseen data is controlled by the number of trainable gates, not by
 the Hilbert-space dimension, so privacy does not import a dimensional penalty. Privacy is
 asymptotically free---the $T/(\varepsilon n)$ term is dominated---once $\varepsilon \gtrsim
@@ -214,7 +214,7 @@ quantum-specific results locate the two ways the physics interferes: measurement
 privacy at no accuracy cost only per release and only when $n$ is large, and the regime of vanishing
 gradients is exactly the regime in which privacy noise swamps the signal.
 
-\paragraph{What is \emph{not} new.} We state this early because it determines how the paper should be
+\paragraph{Relation to prior work.} We state this early because it determines how the paper should be
 read. The $\sqrt{T/n}$ capacity rate is due to Caro \emph{et al.}~\cite{caro2022generalization}; the
 $\tilde{O}(\sqrt{T/n}) + \tilde{O}(T/(\varepsilon n))$ shape of private ERM is classical
 \cite{chaudhuri2011differentially,bassily2014private}; ``privacy implies generalization'' is
@@ -234,7 +234,7 @@ rather than evaluated in floating point. Each formal statement is cited by name 
 as the scientific contribution.
 
 %======================================================================
-\section{Related work and positioning}
+\section{Related work}
 \label{sec:related}
 %======================================================================
 
@@ -462,14 +462,14 @@ With $m = n$ and $\beta = 1/n$ this is $\tilde{O}(\sqrt{T/n}) + \tilde{O}(T/(\va
 privacy is free---the privacy term is dominated---as soon as $\varepsilon \gtrsim \sqrt{T/n}$ up to
 logarithmic factors. No convexity, smoothness or optimizer property is used anywhere.
 
-\paragraph{Practitioners run noisy gradient descent.} We prove only what is true of it
+\paragraph{Noisy gradient descent.} We prove only what is true of it
 : the exact per-step descent inequality, convergence to a stationary point
 $\min_{t<K}\|\nabla\empRisk(\theta_t)\|^2 \le 2L_s(\empRisk(\theta_0)-\empRisk_{\inf})/K + \zeta^2$,
 and, under a \emph{local} Polyak--{\L}ojasiewicz condition only, linear convergence to a
 $\zeta^2/(2\mu)$ neighbourhood. We make no claim of convergence to a global minimum, and
 Theorem~\ref{thm:upper} does not rely on any of this.
 
-\subsection{A mechanism one can actually run}
+\subsection{Output perturbation: a tractable mechanism}
 
 The exponential mechanism enumerates $(2m+1)^T$ grid points, so it is a theoretical device. The
 algorithm practitioners use is output perturbation, and we analyse it
@@ -519,7 +519,7 @@ population risk of whatever the protocol releases, after an arbitrary decoding i
 parameters. The first four subsections treat pure $\varepsilon$-DP;
 Section~\ref{sec:approx} extends the private lower bound to approximate $(\varepsilon,\delta)$-DP.
 
-\subsection{The obstacle, and the tool}
+\subsection{The i.i.d. obstacle and the coupling tool}
 
 Under i.i.d.\ sampling the learner sees $S \sim P_w^{\otimes n}$ for a hidden pattern $w$. Two
 patterns differing in one bit give product distributions whose supports contain pairs of samples at
@@ -1098,7 +1098,7 @@ whereas a single \emph{gradient coordinate} at $1\%$ accuracy costs $\approx2\ti
 data point per evaluation, because they do not. Hence analytic expectation values inside the
 optimizer, and sampling only for reported metrics and where shot noise is itself the object of study.
 
-\subsection{Is the two-sided rate attained?}
+\subsection{Attainment of the two-sided rate}
 
 Four $\varepsilon$-DP learners, all of them mechanisms proved private in the development---the
 exponential mechanism of Theorem~\ref{thm:upper} (sampled exactly, since its Gibbs measure factorizes
@@ -1166,7 +1166,7 @@ attain their worst case at the edge of the margin grid, where the measurement is
 rather than about the rate; their fits ($0.46$ and $0.67$, $R^2 = 0.62$ and $0.85$) are reported in
 the artifact and should not be read as exponent estimates.
 
-\paragraph{The honest negative.} The \emph{explicit} upper bound of Theorem~\ref{thm:upper} is
+\paragraph{A vacuous explicit bound.} The \emph{explicit} upper bound of Theorem~\ref{thm:upper} is
 numerically vacuous at these sample sizes: at $T=8$, $n=2000$, $m=n$, $\delta=0.05$ it evaluates to
 $0.4$--$1.8$ depending on $\varepsilon$, against a trivial bound of $1/2$ for a $[0,1]$-valued loss.
 It becomes non-vacuous at realistic sizes---at $T=10$, $n=m=10^6$, $\delta = 1/20$, $\varepsilon=1$,
@@ -1256,7 +1256,7 @@ $\varepsilon=3$, $K=100$ the excess risk is $0.0229$ under basic and $0.0197$ un
 accounting, a $14\%$ improvement purely from the accounting. The comparison is not apples-to-apples:
 basic composition certifies pure $\varepsilon$-DP, the other two $(\varepsilon,\delta)$-DP.
 
-\subsection{What was not run}
+\subsection{Experiments not performed}
 \label{sec:notrun}
 
 No run on quantum hardware was performed; the migration plan is future work. The 20-qubit
@@ -1344,7 +1344,7 @@ monotone in $\varepsilon$; below $\varepsilon\approx0.5$ the noise dominates.}
 \section{Discussion}
 %======================================================================
 
-\paragraph{Why the rate has this shape.} The two terms have different origins and different
+\paragraph{Origin of the two terms.} The two terms have different origins and different
 robustness. The $\sqrt{T/n}$ term is capacity: $T$ trainable gates cost $T\log(1/\gamma)$ metric
 entropy, and no amount of privacy machinery changes that. The $T/(\varepsilon n)$ term is the cost of
 hiding one record among $n$ when the released object has $T$ degrees of freedom, and it is the term
@@ -1353,7 +1353,7 @@ $\varepsilon \asymp \sqrt{T/n}$ where they cross is the practically relevant sta
 privacy is essentially free; below it, one is paying for privacy with accuracy at a rate no
 algorithmic improvement can beat.
 
-\paragraph{Why the qubit count is absent.} Every circuit estimate is proved in a C*-algebraic
+\paragraph{Absence of the qubit count.} Every circuit estimate is proved in a C*-algebraic
 setting, so the constants depend on $T$ and on generator norms but never on the Hilbert-space
 dimension. This is not a technicality: it means that the privacy--accuracy trade-off of federated
 VQC training is a statement about the \emph{parameterization}, not about the register, and that
@@ -1369,7 +1369,7 @@ plausible in the cross-silo regime---few parties, large $n$, shallow circuits wi
 few rounds---which is precisely the regime in which the numbers in Section~\ref{sec:numerics} look
 best.
 
-\paragraph{Negative and unexpected results.} Three deserve to be stated. (i) The explicit upper
+\paragraph{Negative results.} Three deserve to be stated. (i) The explicit upper
 bound is vacuous at simulable sample sizes even though its rate is attained; the gap is the price of
 proving uniform convergence over an explicit net. (ii) Advanced and R\'enyi accounting buy nothing
 on our task because its optimum sits at very few rounds; they matter only at $K \gtrsim 50$. (iii)
@@ -1377,7 +1377,7 @@ The heterogeneity term is valid but two orders of magnitude pessimistic for a fi
 because it is a worst case over all bounded losses. None of these affects the central claim, but
 each is the kind of thing a reader would otherwise discover unpleasantly.
 
-\paragraph{What formalization actually bought.} Two concrete things beyond assurance. The exact
+\paragraph{What the formalization contributed.} Two concrete things beyond assurance. The exact
 constants---sensitivity $1/n$ rather than $O(1/n)$, $N\log(1+\Delta/\mu)$ rather than $O(N\Delta/\mu)$
 ---are what make the numerical comparison in Section~\ref{sec:numerics} meaningful, since a
 comparison against a bound with unspecified constants cannot be tight or loose. And the discipline

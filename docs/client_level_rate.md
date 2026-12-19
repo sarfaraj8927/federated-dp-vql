@@ -183,6 +183,14 @@ count. The **exact** `E[D_part] = m(1-(1-γ/T)^b)` is now also proved:
 identity `expect_sampleDist_prod`, the multi-coordinate generalization of
 `expect_sampleDist_apply`.
 
+Item 4 is partially done (CI run #36 green): `IsClientApproxDP` (expectation
+form), `IsClientApproxDP.isApproxDP`, and the approximate coupling
+`IsClientApproxDP.expect_diff_le_coupling` with `M(e^ε-1+δ)` per expected
+differing party, where `δ` accumulates linearly rather than as `e^{kε}δ`.
+Still open from item 4: the `(ε,δ)` client minimax corollaries paralleling
+`ApproxMinimax.lean`, and the client-level sensitivity lemma for the
+exponential-mechanism upper bound in model (ii).
+
 ## 6. Literature anchors and novelty positioning
 
 Client-level (user-level) DP: McMahan–Ramage–Talwar–Zhang (arXiv:1710.06963),

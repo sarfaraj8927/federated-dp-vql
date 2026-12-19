@@ -1,6 +1,7 @@
 import RequestProject.QML.ClientLevel
 import RequestProject.QML.PrivateMinimax
 import RequestProject.QML.StatMinimax
+import RequestProject.QML.ApproxMinimax
 import RequestProject.QML.PrivateERM
 
 set_option maxHeartbeats 2000000

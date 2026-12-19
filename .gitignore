@@ -21,6 +21,8 @@ build/
 *.fls
 *.fdb_latexmk
 *.blg
+manuscript/main.bbl
+manuscript/arxiv_submission.zip
 
 # Editors / OS
 .DS_Store

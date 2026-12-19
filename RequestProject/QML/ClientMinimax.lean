@@ -380,7 +380,7 @@ end ExactPartyCount
 
 section ApproxClient
 
-variable {Z Ω : Type*} [Fintype Ω] {n m : ℕ}
+variable {Z Ω : Type*} [Fintype Ω] [DecidableEq Z] {n m : ℕ}
 
 /-- **Client-level `(ε, δ)`-differential privacy**, expectation form (mirrors `IsApproxDP`). -/
 def IsClientApproxDP (part : Fin n → Fin m) (A : (Fin n → Z) → FinDist Ω) (ε δ : ℝ) : Prop :=
@@ -406,7 +406,10 @@ lemma IsClientApproxDP.expect_diff_le_client {part : Fin n → Fin m}
     have hzero : ∀ q : FinDist Ω, q.expect f = 0 := by
       intro q
       rw [show f = fun _ => (0 : ℝ) from funext hfz, FinDist.expect_const]
-    simp [hzero, hM0]
+    have h1 : (A S).expect f = 0 := hzero _
+    have h2 : (A S').expect f = 0 := hzero _
+    rw [h1, h2, sub_zero, hM0, zero_mul]
+    exact le_rfl
   · have h1 := hA S S' h (fun o => f o / M)
       (fun o => div_nonneg (hf0 o) hMpos.le)
       (fun o => (div_le_one hMpos).2 (hfM o))

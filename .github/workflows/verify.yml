@@ -93,6 +93,8 @@ jobs:
           #print axioms QML.vqc_client_private_iid_minimax_saturating
           #print axioms QML.DP.expect_partyDiffCount_coupled
           #print axioms QML.DP.IsClientApproxDP.expect_diff_le_coupling
+          #print axioms QML.vqc_client_approxDP_two_sided_minimax
+          #print axioms QML.DP.isClientDP_privateERM
           EOF
           lake env lean /tmp/Audit.lean > audit.log 2>&1 || { cat audit.log; exit 1; }
           cat audit.log

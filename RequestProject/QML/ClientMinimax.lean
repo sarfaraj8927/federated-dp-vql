@@ -1,6 +1,7 @@
 import RequestProject.QML.ClientLevel
 import RequestProject.QML.PrivateMinimax
 import RequestProject.QML.StatMinimax
+import RequestProject.QML.PrivateERM
 
 set_option maxHeartbeats 2000000
 
@@ -34,7 +35,11 @@ reduction, with no new probability computation:
 * the **client-level approximate-DP layer**: `IsClientApproxDP` and the approximate
   coupling `IsClientApproxDP.expect_diff_le_coupling` (shift at most
   `M (e^ε - 1 + δ)` times the expected party count, with `δ` accumulating
-  linearly rather than as `e^{kε} δ`).
+  linearly rather than as `e^{kε} δ`), and the approximate minimax corollaries
+  `vqc_client_approxDP_iid_minimax_explicit` / `..._two_sided_minimax`;
+* the **client-level mechanism**: `isClientDP_expMech`, the client sensitivity
+  `empRisk_clientSensitivity` (`b/n`), `isClientDP_privateERM` and
+  `clientERM_excess_empRisk`.
 
 The i.i.d.-records-within-parties model (model (i)) still needs the exact computation
 of `E[D_part] = m (1 - (1 - γ/T)^b)` under the per-record coupling, which is not
@@ -518,6 +523,154 @@ lemma IsClientApproxDP.expect_diff_le_coupling {Γ : Type*} [Fintype Γ] {part :
 
 end ApproxClient
 
+section ClientMechanism
+
+variable {Z Ω : Type*} [Fintype Ω] [Nonempty Ω] {n m : ℕ}
+
+/-- **Client-level exponential mechanism.**  If changing one party's block changes the utility of
+every output by at most `Δ`, the exponential mechanism is client-level `2 η Δ`-DP. The proof is
+the record-level one (`isDP_expMech`) with the neighbouring relation replaced by its client
+version. -/
+theorem isClientDP_expMech (part : Fin n → Fin m) (u : (Fin n → Z) → Ω → ℝ) {η Δ : ℝ}
+    (hη : 0 ≤ η)
+    (hsens : ∀ S S' : Fin n → Z, ClientNeighbouring part S S' → ∀ o, |u S o - u S' o| ≤ Δ) :
+    IsClientDP part (expMech u η) (2 * η * Δ) := by
+  intro S S' hnb o
+  have hZ : 0 < expMechNorm (u S) η := expMechNorm_pos _ _
+  have hZ' : 0 < expMechNorm (u S') η := expMechNorm_pos _ _
+  have hb := hsens S S' hnb
+  have hnum : Real.exp (η * u S o) ≤ Real.exp (η * Δ) * Real.exp (η * u S' o) := by
+    rw [← Real.exp_add]
+    refine Real.exp_le_exp.2 ?_
+    have h := abs_le.1 (hb o)
+    nlinarith [h.1, h.2]
+  have hden : Real.exp (-(η * Δ)) * expMechNorm (u S') η ≤ expMechNorm (u S) η := by
+    unfold expMechNorm
+    rw [Finset.mul_sum]
+    refine Finset.sum_le_sum fun o' _ => ?_
+    rw [← Real.exp_add]
+    refine Real.exp_le_exp.2 ?_
+    have h := abs_le.1 (hb o')
+    nlinarith [h.1, h.2]
+  have hdenpos : 0 < Real.exp (-(η * Δ)) * expMechNorm (u S') η :=
+    mul_pos (Real.exp_pos _) hZ'
+  show Real.exp (η * u S o) / expMechNorm (u S) η ≤
+    Real.exp (2 * η * Δ) * (Real.exp (η * u S' o) / expMechNorm (u S') η)
+  calc Real.exp (η * u S o) / expMechNorm (u S) η
+      ≤ (Real.exp (η * Δ) * Real.exp (η * u S' o)) / expMechNorm (u S) η := by gcongr
+    _ ≤ (Real.exp (η * Δ) * Real.exp (η * u S' o)) /
+          (Real.exp (-(η * Δ)) * expMechNorm (u S') η) := by
+        gcongr
+    _ = Real.exp (2 * η * Δ) * (Real.exp (η * u S' o) / expMechNorm (u S') η) := by
+        rw [Real.exp_neg]
+        field_simp
+        rw [sq, ← Real.exp_add]
+        ring_nf
+
+/-- **Client-level sensitivity of the empirical risk.**  Changing one party's block of at most
+`b` records changes the empirical risk of a `[0,1]`-valued loss by at most `b / n`. -/
+lemma empRisk_clientSensitivity {part : Fin n → Fin m} {g : Z → ℝ} (hg : UnitLoss g)
+    {S S' : Fin n → Z} (h : ClientNeighbouring part S S') {b : ℕ}
+    (hb : ∀ j, (Finset.univ.filter fun i => part i = j).card ≤ b) :
+    |empRisk S g - empRisk S' g| ≤ b / n := by
+  obtain ⟨j₀, hj₀⟩ := h
+  rcases Nat.eq_zero_or_pos n with hn | hn
+  · subst hn
+    simp [empRisk]
+  have hn' : (0 : ℝ) < n := by exact_mod_cast hn
+  have hsum : ∑ i, (g (S i) - g (S' i))
+      = ∑ i ∈ Finset.univ.filter (fun i => part i = j₀), (g (S i) - g (S' i)) := by
+    exact (Finset.sum_subset (Finset.filter_subset _ _) fun i _ hi => by
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi
+      rw [hj₀ i hi, sub_self]).symm
+  have heq : empRisk S g - empRisk S' g
+      = (n : ℝ)⁻¹ * ∑ i ∈ Finset.univ.filter (fun i => part i = j₀), (g (S i) - g (S' i)) := by
+    rw [empRisk, empRisk, ← mul_sub, ← Finset.sum_sub_distrib, hsum]
+  rw [heq, abs_mul, abs_of_nonneg (by positivity : (0 : ℝ) ≤ (n : ℝ)⁻¹)]
+  have hbnd : |∑ i ∈ Finset.univ.filter (fun i => part i = j₀), (g (S i) - g (S' i))| ≤ b := by
+    refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+    calc ∑ i ∈ Finset.univ.filter (fun i => part i = j₀), |g (S i) - g (S' i)|
+        ≤ ∑ _i ∈ Finset.univ.filter (fun i => part i = j₀), (1 : ℝ) := by
+          refine Finset.sum_le_sum fun i _ => ?_
+          rw [abs_le]
+          constructor <;>
+            [linarith [(hg (S i)).1, (hg (S' i)).2];
+             linarith [(hg (S i)).2, (hg (S' i)).1]]
+      _ = ((Finset.univ.filter (fun i => part i = j₀)).card : ℝ) := by
+          rw [Finset.sum_const, nsmul_eq_mul, mul_one]
+      _ ≤ b := by exact_mod_cast hb j₀
+  calc (n : ℝ)⁻¹ * |∑ i ∈ Finset.univ.filter (fun i => part i = j₀), (g (S i) - g (S' i))|
+      ≤ (n : ℝ)⁻¹ * b := mul_le_mul_of_nonneg_left hbnd (by positivity)
+    _ = b / n := by rw [div_eq_inv_mul]
+
+/-- **The client-level private ERM is client-level `ε`-DP**: with inverse temperature
+`ε n / (2 b)` and blocks of at most `b` records, the exponential mechanism over the parameter
+grid is client-level `ε`-DP. -/
+theorem isClientDP_privateERM {T : ℕ} (ℓ : (Fin T → ℝ) → Z → ℝ) (hℓ : ∀ θ, UnitLoss (ℓ θ))
+    (B : ℝ) (m : ℕ) {n : ℕ} (hn : 0 < n) {ε : ℝ} (hε : 0 ≤ ε) {part : Fin n → Fin m} {b : ℕ}
+    (hb0 : 0 < b) (hb : ∀ j, (Finset.univ.filter fun i => part i = j).card ≤ b) :
+    IsClientDP part (expMech (fun S j => -empRisk S (ℓ (gridParam T B m j)))
+      (ε * n / (2 * b))) ε := by
+  have hn' : (0 : ℝ) < n := by exact_mod_cast hn
+  have hb0' : (0 : ℝ) < b := by exact_mod_cast hb0
+  have hsens : ∀ S S' : Fin n → Z, ClientNeighbouring part S S' →
+      ∀ j : Fin T → Fin (2 * m + 1),
+        |(-empRisk S (ℓ (gridParam T B m j))) - (-empRisk S' (ℓ (gridParam T B m j)))|
+          ≤ b / n := by
+    intro S S' h j
+    rw [show (-empRisk S (ℓ (gridParam T B m j))) - (-empRisk S' (ℓ (gridParam T B m j)))
+        = -(empRisk S (ℓ (gridParam T B m j)) - empRisk S' (ℓ (gridParam T B m j))) by ring,
+      abs_neg]
+    exact empRisk_clientSensitivity (hℓ _) h hb
+  have h := isClientDP_expMech (Ω := Fin T → Fin (2 * m + 1)) part
+    (fun S j => -empRisk S (ℓ (gridParam T B m j))) (η := ε * n / (2 * b)) (Δ := b / n)
+    (by positivity) hsens
+  rwa [show 2 * (ε * n / (2 * b)) * (b / n) = ε by
+    field_simp] at h
+
+/-- **Excess empirical risk at the client level**: the privacy term is
+`2 b log((2m+1)^T/β)/(ε n)`, i.e. `2 log(...)/(ε m)` when blocks are `n/m`. Same exponential
+mechanism as `privateERM_excess_empRisk`, with the client inverse temperature. -/
+theorem clientERM_excess_empRisk {T : ℕ} (ℓ : (Fin T → ℝ) → Z → ℝ)
+    (hℓ : ∀ θ, UnitLoss (ℓ θ)) (B : ℝ) (m : ℕ) {n : ℕ} (hn : 0 < n) {ε β : ℝ} (hε : 0 < ε)
+    (hβ : 0 < β) (hβ1 : β ≤ 1) {part : Fin n → Fin m} {b : ℕ} (hb0 : 0 < b) (S : Fin n → Z)
+    (j₀ : Fin T → Fin (2 * m + 1)) :
+    (expMech (fun S j => -empRisk S (ℓ (gridParam T B m j))) (ε * n / (2 * b)) S).expect
+        (fun j => empRisk S (ℓ (gridParam T B m j)))
+      ≤ empRisk S (ℓ (gridParam T B m j₀))
+        + 2 * b * Real.log (((2 * m + 1) ^ T : ℕ) / β) / (ε * n) + β := by
+  have hn' : (0 : ℝ) < n := by exact_mod_cast hn
+  have hb0' : (0 : ℝ) < b := by exact_mod_cast hb0
+  set N : ℝ := (((2 * m + 1) ^ T : ℕ) : ℝ) with hN
+  have hN1 : (1 : ℝ) ≤ N := by
+    rw [hN]
+    exact_mod_cast Nat.one_le_pow _ _ (by omega)
+  have hlog : 0 ≤ Real.log (N / β) := Real.log_nonneg (by rw [le_div_iff₀ hβ]; linarith)
+  set s : ℝ := 2 * b * Real.log (N / β) / (ε * n) with hs
+  have hs0 : 0 ≤ s := by
+    rw [hs]
+    positivity
+  have hcard : (Fintype.card (Fin T → Fin (2 * m + 1)) : ℝ) = N := by
+    rw [card_gridIndex, hN]
+  have hη : (0 : ℝ) ≤ ε * n / (2 * b) := by positivity
+  have hexp : (Fintype.card (Fin T → Fin (2 * m + 1)) : ℝ)
+      * Real.exp (-((ε * n / (2 * b)) * s)) = β := by
+    rw [hcard]
+    have hlogeq : (ε * n / (2 * b)) * s = Real.log (N / β) := by
+      rw [hs]
+      field_simp
+    rw [hlogeq, Real.exp_neg, Real.exp_log (by positivity), inv_div]
+    field_simp
+  have h := expMech_expect_le (Ω := Fin T → Fin (2 * m + 1))
+    (fun S j => -empRisk S (ℓ (gridParam T B m j))) hη S
+    (fun j => empRisk S (ℓ (gridParam T B m j)))
+    (fun j => empRisk_nonneg S (hℓ _)) (fun j => empRisk_le_one S (hℓ _))
+    (fun j => rfl) j₀ hs0
+  rw [hexp] at h
+  exact h
+
+end ClientMechanism
+
 end DP
 
 section Minimax
@@ -707,6 +860,44 @@ theorem vqc_client_private_iid_minimax_saturating {ε : ℝ} (hε : 0 ≤ ε)
               (fun o => (hardDist T 1 zero_le_one le_rfl w).expect (qubitLoss T (dec o))))
           - (1 - 1) / 2 :=
   vqc_client_private_iid_minimax_general (γ := 1) zero_le_one le_rfl hε part A hA dec
+
+/-- The repeated learner inherits record-level approximate privacy from client-level
+approximate privacy. -/
+lemma isApproxDP_comp_rep {part : Fin n → Fin m} {A : (Fin n → Z) → FinDist Ω} {ε δ : ℝ}
+    (hA : IsClientApproxDP part A ε δ) : IsApproxDP (fun S => A (rep part S)) ε δ :=
+  fun _ _ hnb f hf0 hf1 => hA _ _ (clientNeighbouring_rep hnb) f hf0 hf1
+
+/-- **Client-level approximate-DP private minimax bound** in the block-correlated model:
+`T/(24 ε m)`, by reduction to `vqc_approxDP_iid_minimax_explicit` with `n := m`. -/
+theorem vqc_client_approxDP_iid_minimax_explicit {ε δ : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1)
+    (hδ0 : 0 ≤ δ) (hδε : δ ≤ ε) (hm : 0 < m) (hTm : (T : ℝ) ≤ 6 * ε * m)
+    (part : Fin n → Fin m) (A : (Fin n → (Fin T × Bool)) → FinDist Ω)
+    (hA : IsClientApproxDP part A ε δ) (dec : Ω → Fin T → ℝ) :
+    ∃ (w : Fin T → Bool) (hγ0 : (0 : ℝ) ≤ T / (6 * ε * m))
+      (hγ1 : (T : ℝ) / (6 * ε * m) ≤ 1),
+      (T : ℝ) / (24 * ε * m)
+        ≤ (sampleDist (hardDist T (T / (6 * ε * m)) hγ0 hγ1 w) m).expect
+            (fun S => (A (rep part S)).expect
+              (fun o => (hardDist T (T / (6 * ε * m)) hγ0 hγ1 w).expect (qubitLoss T (dec o))))
+          - (1 - (T : ℝ) / (6 * ε * m)) / 2 :=
+  vqc_approxDP_iid_minimax_explicit (T := T) (n := m) hε hε1 hδ0 hδε hm hTm
+    (fun S => A (rep part S)) (isApproxDP_comp_rep hA) dec
+
+/-- **Client-level approximate-DP two-sided bound** in the block-correlated model: one hard
+family forces `½((3/40)√(T/m) + T/(24 ε m))`. -/
+theorem vqc_client_approxDP_two_sided_minimax {ε δ : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1)
+    (hδ0 : 0 ≤ δ) (hδε : δ ≤ ε) (hm : 0 < m) (hTm : (T : ℝ) ≤ 4 * m)
+    (hTεm : (T : ℝ) ≤ 6 * ε * m)
+    (part : Fin n → Fin m) (A : (Fin n → (Fin T × Bool)) → FinDist Ω)
+    (hA : IsClientApproxDP part A ε δ) (dec : Ω → Fin T → ℝ) :
+    ∃ (γ : ℝ) (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1) (w : Fin T → Bool),
+      (1 / 2) * ((3 / 40) * Real.sqrt ((T : ℝ) / m) + (T : ℝ) / (24 * ε * m))
+        ≤ (sampleDist (hardDist T γ hγ0 hγ1 w) m).expect
+            (fun S => (A (rep part S)).expect
+              (fun o => (hardDist T γ hγ0 hγ1 w).expect (qubitLoss T (dec o))))
+          - (1 - γ) / 2 :=
+  vqc_approxDP_two_sided_minimax (T := T) (n := m) hε hε1 hδ0 hδε hm hTm hTεm
+    (fun S => A (rep part S)) (isApproxDP_comp_rep hA) dec
 
 end Minimax
 

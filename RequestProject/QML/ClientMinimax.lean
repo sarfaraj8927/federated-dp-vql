@@ -262,9 +262,9 @@ lemma expect_sampleDist_prod {R : Type*} [Fintype R] [DecidableEq R] (ρ : FinDi
             = if i ∈ B then ρ.expect h else 1 := by
           intro i
           by_cases hi : i ∈ B
-          · rw [if_pos hi, if_pos hi]
+          · simp only [if_pos hi]
             rfl
-          · rw [if_neg hi, if_neg hi]
+          · simp only [if_neg hi]
             exact ρ.prob_sum
         rw [Finset.prod_congr rfl fun i _ => hfac i]
         have h1 : (∏ i, (if i ∈ B then ρ.expect h else 1))

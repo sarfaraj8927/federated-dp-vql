@@ -11,12 +11,14 @@ authors:
     given-names: Sarfaraj
     affiliation: "Vidyasagar University, Department of Computer Science"
     email: "sarfaraj.khan.cs@outlook.com"
+    orcid: "https://orcid.org/0009-0007-3122-8947"
   - family-names: Sultana
     given-names: Jasmine
     affiliation: "Vidyasagar University"
 version: "1.0"
 date-released: "2026-12-22"
 license: Apache-2.0
+doi: "10.5281/zenodo.25528349"
 repository-code: "https://github.com/sarfaraj8927/federated-dp-vql"
 keywords:
   - differential privacy

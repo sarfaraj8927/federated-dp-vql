@@ -3,6 +3,8 @@
 **A two-sided excess-risk theory, machine-checked in Lean 4, for training a variational quantum
 circuit collaboratively under differential privacy.**
 
+Paper: *Excess risk in federated differentially private variational quantum learning: matching upper and lower bounds* &#8212; preprint DOI [10.5281/zenodo.25528349](https://doi.org/10.5281/zenodo.25528349) (all versions: [10.5281/zenodo.25528348](https://doi.org/10.5281/zenodo.25528348)).
+
 Several parties hold private data and want to train a variational quantum circuit together without
 exposing that data. The question this repository answers is: *how well does the released model
 perform on unseen data?* It gives matching upper and lower bounds in one explicitly defined

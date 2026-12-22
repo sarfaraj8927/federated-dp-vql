@@ -6,7 +6,7 @@
   "license": "Apache-2.0",
   "access_right": "open",
   "creators": [
-    {"name": "Khan, Sarfaraj", "affiliation": "Vidyasagar University"},
+    {"name": "Khan, Sarfaraj", "affiliation": "Vidyasagar University", "orcid": "0009-0007-3122-8947"},
     {"name": "Sultana, Jasmine", "affiliation": "Vidyasagar University"}
   ],
   "description": "Research artifact for the paper 'Excess risk in federated differentially private variational quantum learning: matching upper and lower bounds'. Contents: the Lean 4 + Mathlib formal development of the theory (RequestProject/QML), the manuscript source and compiled PDF (manuscript/), the dependency-free Python numerical study with its raw results (experiments/), the experimental programme and hardware migration plan (plan/), and the supporting notes (docs/, analysis/). Code is licensed Apache-2.0; the manuscript and documentation are licensed CC-BY-4.0.",

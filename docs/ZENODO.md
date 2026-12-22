@@ -1,7 +1,12 @@
 # Zenodo submission (archival DOI)
 
-**Status:** prepared, not deposited. Publishing needs the Zenodo account of the
-repository owner; everything else is in the repo.
+**Status: deposited 2026-12-22.** Record: [10.5281/zenodo.25528349](https://doi.org/10.5281/zenodo.25528349)
+(concept DOI for all versions: [10.5281/zenodo.25528348](https://doi.org/10.5281/zenodo.25528348)).
+The record is the manuscript PDF (`Excess_risk_federated_DP_VQL_v1.pdf`), type *Preprint*,
+license CC BY 4.0. The DOI is recorded in `README.md`, `CITATION.cff` and `.zenodo.json` (ORCID).
+
+The record can be updated in metadata, and a corrected PDF requires a new version
+(same concept DOI).
 
 The data/code availability statement in `manuscript/main.tex` currently points to the
 GitHub repository only. A Zenodo DOI is the archival identifier that a journal

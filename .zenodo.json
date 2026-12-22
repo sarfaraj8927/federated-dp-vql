@@ -21,7 +21,8 @@
     "formal verification"
   ],
   "related_identifiers": [
-    {"identifier": "https://github.com/sarfaraj8927/federated-dp-vql", "relation": "isIdenticalTo", "resource_type": "software"}
+    {"identifier": "https://github.com/sarfaraj8927/federated-dp-vql-numerics", "relation": "isIdenticalTo", "resource_type": "software"},
+    {"identifier": "https://github.com/sarfaraj8927/federated-dp-vql", "relation": "isSourceOf", "resource_type": "software"}
   ],
   "notes": "Code: Apache License 2.0 (LICENSE-CODE). Manuscript and documentation: CC BY 4.0 (LICENSE-TEXT)."
 }

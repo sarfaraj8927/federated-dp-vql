@@ -1,0 +1,38 @@
+cff-version: 1.2.0
+message: "If you use this software or the theory in it, please cite the repository record below."
+type: software
+title: "federated-dp-vql: two-sided excess-risk theory for federated differentially private variational quantum learning"
+abstract: >-
+  Lean 4 + Mathlib formal development of two-sided excess-risk bounds for federated
+  differentially private variational quantum learning, with the manuscript, the
+  dependency-free Python numerical study, and the experimental programme.
+authors:
+  - family-names: Khan
+    given-names: Sarfaraj
+    affiliation: "Vidyasagar University, Department of Computer Science"
+  - family-names: Sultana
+    given-names: Jasmine
+    affiliation: "Vidyasagar University"
+  - family-names: Singha
+    given-names: Soamdeep
+    affiliation: "Vidyasagar University"
+  - family-names: Pal
+    given-names: Pabitra
+    affiliation: "Vidyasagar University"
+  - family-names: Chowdhuri
+    given-names: Partha
+    affiliation: "Vidyasagar University"
+  - family-names: Ganguly
+    given-names: Debayan
+version: "1.0"
+date-released: "2026-12-22"
+license: Apache-2.0
+repository-code: "https://github.com/sarfaraj8927/federated-dp-vql"
+keywords:
+  - differential privacy
+  - quantum machine learning
+  - variational quantum circuits
+  - federated learning
+  - generalization bounds
+  - Lean 4
+  - formal verification

@@ -7,11 +7,7 @@
   "access_right": "open",
   "creators": [
     {"name": "Khan, Sarfaraj", "affiliation": "Vidyasagar University"},
-    {"name": "Sultana, Jasmine", "affiliation": "Vidyasagar University"},
-    {"name": "Singha, Soamdeep", "affiliation": "Vidyasagar University"},
-    {"name": "Pal, Pabitra", "affiliation": "Vidyasagar University"},
-    {"name": "Chowdhuri, Partha", "affiliation": "Vidyasagar University"},
-    {"name": "Ganguly, Debayan", "affiliation": ""}
+    {"name": "Sultana, Jasmine", "affiliation": "Vidyasagar University"}
   ],
   "description": "Research artifact for the paper 'How well does a privately, collaboratively trained quantum model perform on unseen data? A two-sided excess-risk theory for federated differentially private variational quantum learning'. Contents: the Lean 4 + Mathlib formal development of the theory (RequestProject/QML), the manuscript source and compiled PDF (manuscript/), the dependency-free Python numerical study with its raw results (experiments/), the experimental programme and hardware migration plan (plan/), and the supporting notes (docs/, analysis/). Code is licensed Apache-2.0; the manuscript and documentation are licensed CC-BY-4.0.",
   "keywords": [

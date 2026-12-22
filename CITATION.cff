@@ -10,20 +10,10 @@ authors:
   - family-names: Khan
     given-names: Sarfaraj
     affiliation: "Vidyasagar University, Department of Computer Science"
+    email: "sarfaraj.khan.cs@outlook.com"
   - family-names: Sultana
     given-names: Jasmine
     affiliation: "Vidyasagar University"
-  - family-names: Singha
-    given-names: Soamdeep
-    affiliation: "Vidyasagar University"
-  - family-names: Pal
-    given-names: Pabitra
-    affiliation: "Vidyasagar University"
-  - family-names: Chowdhuri
-    given-names: Partha
-    affiliation: "Vidyasagar University"
-  - family-names: Ganguly
-    given-names: Debayan
 version: "1.0"
 date-released: "2026-12-22"
 license: Apache-2.0

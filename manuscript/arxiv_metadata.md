@@ -6,9 +6,8 @@ Fill the arXiv upload form from this sheet; the source bundle is
 
 ## Title
 
-How well does a privately, collaboratively trained quantum model perform on
-unseen data? A two-sided excess-risk theory for federated differentially
-private variational quantum learning
+Excess risk in federated differentially private variational quantum learning:
+matching upper and lower bounds
 
 ## Authors
 

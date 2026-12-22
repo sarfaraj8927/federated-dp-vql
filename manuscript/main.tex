@@ -737,8 +737,9 @@ Let $A$ be client-level $\varepsilon$-DP for the partition into $m$ parties, let
 and let $X,Y$ be two (possibly random, coupled) data sets. Then
 \[
 \E\,\E_{A(X)}f - \E\,\E_{A(Y)}f
-\;\le\; M\varepsilon\,\E\big[\#\{\text{parties whose block differs between } X \text{ and } Y\}\big].
+\;\le\; M\varepsilon\,\E\big[\#\{\text{differing parties}\}\big],
 \]
+where a party counts as differing when its block differs between $X$ and $Y$.
 \end{lemma}
 
 \begin{proof}[Proof idea]

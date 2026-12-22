@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this software or the theory in it, please cite the repository record below."
 type: software
-title: "federated-dp-vql: two-sided excess-risk theory for federated differentially private variational quantum learning"
+title: "Excess risk in federated differentially private variational quantum learning: matching upper and lower bounds"
 abstract: >-
   Lean 4 + Mathlib formal development of two-sided excess-risk bounds for federated
   differentially private variational quantum learning, with the manuscript, the

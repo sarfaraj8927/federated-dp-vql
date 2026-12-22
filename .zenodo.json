@@ -1,5 +1,5 @@
 {
-  "title": "federated-dp-vql: two-sided excess-risk theory for federated differentially private variational quantum learning",
+  "title": "Excess risk in federated differentially private variational quantum learning: matching upper and lower bounds",
   "upload_type": "software",
   "version": "1.0",
   "language": "eng",
@@ -9,7 +9,7 @@
     {"name": "Khan, Sarfaraj", "affiliation": "Vidyasagar University"},
     {"name": "Sultana, Jasmine", "affiliation": "Vidyasagar University"}
   ],
-  "description": "Research artifact for the paper 'How well does a privately, collaboratively trained quantum model perform on unseen data? A two-sided excess-risk theory for federated differentially private variational quantum learning'. Contents: the Lean 4 + Mathlib formal development of the theory (RequestProject/QML), the manuscript source and compiled PDF (manuscript/), the dependency-free Python numerical study with its raw results (experiments/), the experimental programme and hardware migration plan (plan/), and the supporting notes (docs/, analysis/). Code is licensed Apache-2.0; the manuscript and documentation are licensed CC-BY-4.0.",
+  "description": "Research artifact for the paper 'Excess risk in federated differentially private variational quantum learning: matching upper and lower bounds'. Contents: the Lean 4 + Mathlib formal development of the theory (RequestProject/QML), the manuscript source and compiled PDF (manuscript/), the dependency-free Python numerical study with its raw results (experiments/), the experimental programme and hardware migration plan (plan/), and the supporting notes (docs/, analysis/). Code is licensed Apache-2.0; the manuscript and documentation are licensed CC-BY-4.0.",
   "keywords": [
     "differential privacy",
     "quantum machine learning",

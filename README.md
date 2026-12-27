@@ -51,6 +51,8 @@ data and fails on any disagreement.
 | `RequestProject/` | Lean 4 + Mathlib development (~11.7k lines, 47 modules): the full theory |
 | `manuscript/` | The paper: `main.tex`, `refs.bib`, compiled `main.pdf`, pre-submission audit, submission notes |
 | `experiments/` | Dependency-free Python study of the hard family: rates, shot-noise privacy, composition, non-i.i.d. parties, ablations. Raw results in `results*.json`, generated report in `REPORT.txt` |
+| `kaggle/` | GPU follow-up code kept separate from canonical results: batched state-vector simulator with adjoint gradients, federated DP-SGD benchmark, barren-plateau sweep, and Kaggle instructions. The PyTorch/CUDA path has not yet been run on a GPU |
+| `hardware/iqm/` | H4 concrete-hardware shot-noise privacy test for IQM (synthetic, fake-backend, and IQM device modes; raw per-shot JSON; standard-library analysis). The synthetic path was checked locally; the IQM device path has not been run on hardware |
 | `plan/` | Experimental programme and the phased migration plan to superconducting hardware (IQM), with machine-checked sizing rules |
 | `analysis/` | Experiment log and analysis of the CPU-scale runs: what was run, the numbers, and what they mean (`ANALYSIS.md`, `analysis.tex`) |
 | `docs/` | Long-form notes: problem statement, experiment catalogue, status, roadmap, related work, literature review, and a hardware/simulation stack assessment |
@@ -81,6 +83,16 @@ python3 experiments/make_figures.py      # vector figures for the manuscript (ne
 ./scripts/check.sh                       # all three checks at once
 ```
 
+**Optional GPU and hardware follow-ups** (separate folders; they write only their own `--out` files and never touch `experiments/`):
+
+```bash
+# Kaggle/CUDA instructions and pre-registered presets: kaggle/README.md
+python3 kaggle/kaggle_gpu_experiments.py self-test --device cuda --out selftest_cuda.json
+
+# H4 shot-noise privacy on IQM (synthetic mode needs only the standard library; see hardware/iqm/README.md)
+python3 hardware/iqm/exp_h4_shot_privacy.py --mode synthetic --preset quick --out h4_synthetic.json
+```
+
 **Manuscript:**
 
 ```bash
@@ -93,10 +105,13 @@ This repository is a research artifact, not a finished product. Known limitation
 
 - The numerical study is a classical simulation of a small, separable hard family. It validates the
   rates and constants; it does not demonstrate a quantum advantage.
-- The paper-scale benchmark (20 qubits, `T=40`, `n=8000`, 100 rounds) has not been run; this
-  requires a GPU and is specified in `docs/NVIDIA_STACK.md`.
-- Hardware validation is planned (`plan/experiment_plan.tex`, phases H0–H6) but has not been
-  executed. The theory does not depend on it.
+- The paper-scale benchmark (20 qubits, `T=40`, `n=8000`, 100 rounds) has not been run; runnable
+  GPU code and Kaggle instructions are in `kaggle/`, and the PyTorch/CUDA path has not yet been
+  executed on a GPU.
+- Hardware validation is planned (`plan/experiment_plan.tex`, phases H0–H6) and has not been
+  executed on hardware. The H4 IQM script and raw-record analysis live in `hardware/iqm/`; its
+  synthetic path was checked locally, while the IQM fake/device paths have not been run on IQM
+  hardware. The theory does not depend on hardware validation.
 - Author, affiliation, funding, and code-release metadata in the manuscript are still placeholders.
 
 The honest framing is: a quantum-specific privacy theory with matching bounds, verified by machine

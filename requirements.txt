@@ -12,4 +12,8 @@
 # pennylane-lightning[gpu]>=0.38
 # qiskit>=1.2
 # qiskit-aer-gpu>=0.15
-# qiskit-iqm>=0.1            # hardware track, plan/experiment_plan.tex H0-H6
+#
+# IQM hardware track (H4, hardware/iqm/README.md): use the current IQM SDK
+# instead of the obsolete qiskit-iqm / cirq-iqm packages, and see
+# hardware/iqm/requirements.txt:
+# iqm-client[qiskit]>=37.1.0,<38

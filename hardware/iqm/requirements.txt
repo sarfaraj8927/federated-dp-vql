@@ -1,0 +1,10 @@
+# Optional dependencies for the H4 IQM script, fake and device modes only.
+# Synthetic mode uses only the Python standard library.
+#
+# Current IQM Qiskit adapter (the legacy qiskit-iqm / cirq-iqm packages are
+# obsolete/deprecated by IQM). The [qiskit] extra installs compatible Qiskit and
+# Qiskit Aer versions. Code paths were inspected against iqm-client 37.1.1
+# and qiskit 2.1.2 (with iqm-client's declared qiskit-aer<0.18 constraint),
+# and were not executed on IQM hardware in the authoring environment; see
+# hardware/iqm/README.md.
+iqm-client[qiskit]>=37.1.0,<38

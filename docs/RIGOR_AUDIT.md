@@ -107,6 +107,7 @@ constant; the canonical `results_v2.json`; no QEC/Stim/Sage machinery added
 (wrong repo, wrong paper); no GPU or hardware result claimed — both paths remain
 labelled unexecuted until their JSON exists.
 
-Latest on-record green CI run at the time of writing: run `52051105806`
-(head `109cb22`), which predates this pass; the run for this commit supersedes
-it and is the one to cite afterwards.
+Latest on-record green CI run at the time of writing: run `52161363338`
+(head `9d35cc8`, the rigor-pass commit; expanded 46-name axiom audit green).
+The run for this recording commit supersedes it and is the one to cite
+afterwards.

@@ -20,6 +20,9 @@ python3 experiments/reconcile.py --strict
 echo "== claim map vs Lean declarations (namespace-aware) =="
 python3 experiments/check_claim_map.py
 
+echo "== concrete-instance recomputations vs Lean numeric instances =="
+python3 experiments/check_instances.py
+
 echo "== shot-budget frontier =="
 python3 experiments/exp_shot_frontier.py >/dev/null
 echo "ok"

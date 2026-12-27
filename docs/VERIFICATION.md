@@ -2,8 +2,11 @@
 
 Every claim in `../manuscript/main.tex` should resolve to either a Lean declaration in
 `../RequestProject/` or a cell in `../experiments/results_v2.json`. This file is the index. It is
-maintained by hand — the Lean names are checked with `#check`, not by a script — so re-check after
-any rename.
+maintained by hand, but every Lean name below (and every `\lean{}` name quoted in the manuscript)
+is checked by `experiments/check_claim_map.py` with namespace-aware suffix matching against the
+listed module — a name that moved namespace, or a bare name that became ambiguous, fails the
+check. `scripts/check.sh` runs it locally; the kernel-side audit (`#print axioms` on every
+declaration below) runs in CI (`.github/workflows/verify.yml`).
 
 To verify a name:
 
@@ -50,11 +53,13 @@ EOF
 | Test-set design rule | `testSetSize_design`, `testSetSize_design_numeric` | `SimulationDesign.lean` |
 | Hardware reading rule | `hardware_design`, `hardware_shot_budget_numeric`, `hardware_testSetSize_numeric` | `HardwareBudget.lean` |
 | Explicit bound non-vacuous at `n = m = 10^6` | `excess_risk_bound_nonvacuous` | `Numerics.lean` |
+| Advanced composition beats basic at `K=100, ε=1/20, δ=10^-5` (proved instance) | `advanced_composition_numeric`, `advanced_composition_regime_numeric` | `CompositionNumerics.lean` |
 | Slope estimator and its certified error | `lsSlope_of_affine`, `abs_lsSlope_sub_le` | `SlopeFit.lean` |
 
-Build health (from `STATUS.md`): `lake build` succeeds, no `sorry`/`admit`, no `axiom`
-declarations, and the checked declarations depend only on `propext`, `Classical.choice`,
-`Quot.sound`.
+Build health: `lake build` succeeds, no `sorry`/`admit`, no `axiom` declarations, and every
+declaration in the table above is axioms-audited in CI (`.github/workflows/verify.yml`) to depend
+only on `propext`, `Classical.choice`, `Quot.sound`. The on-record green runs are listed in
+`BASELINE.md` / `RIGOR_AUDIT.md`; a kernel claim is only as good as the latest green run at HEAD.
 
 ## Empirical claims
 
@@ -79,7 +84,11 @@ fails if one disagrees with the JSON. `experiments/RECONCILIATION.md` is its out
   interpret them are (`SimulationDesign.lean`, `SlopeFit.lean`).
 - **The paper-scale benchmark and the hardware plan are not executed.** `H0–H6` in
   `../plan/experiment_plan.tex` are protocols; no device data exists yet.
-- **Author, affiliation, funding, and code-URL metadata are placeholders** in the manuscript, tracked
-  in `../manuscript/SUBMISSION_NOTES.md`.
-- **`refs.bib` entries flagged `[AUTHOR TO VERIFY]`** have not been checked against the publisher
-  records. This is a submission blocker, not a code issue.
+- **Author metadata is resolved in the manuscript front matter** (two authors, affiliation,
+  corresponding-author email, equal-contribution statement, no-funding/no-competing-interests
+  declaration, Zenodo DOI `10.5281/zenodo.25528349`). Remaining author-only items are tracked in
+  `../manuscript/SUBMISSION_NOTES.md`.
+- **Bibliography:** no `refs.bib` entry carries `[AUTHOR TO VERIFY]`; the load-bearing entries
+  were verified against arXiv/Crossref records and full texts in December 2026 (batches 1–4,
+  `literature_audit.md`). Residual camera-ready given-name/full-text spot-checks, if any, are
+  tracked in `../manuscript/SUBMISSION_NOTES.md` — they are not a code issue.

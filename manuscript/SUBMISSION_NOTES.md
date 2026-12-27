@@ -29,13 +29,13 @@ Rejected as unsupported or promotional: anything containing "optimal", "quantum 
 
 | # | Claim in the manuscript | Why it needs checking |
 |---|---|---|
-| V1 | All bibliography entries: identifiers, venues, years, author given names. | Collected from arXiv/Crossref API responses recorded in `RELATED_WORK.md`; several entries were recorded from abstracts only, and given names were not always recorded. Entries carrying `[AUTHOR TO VERIFY]` notes in `refs.bib` are the ones known to be incomplete. |
+| V1 | All bibliography entries: identifiers, venues, years, author given names. | **Mostly resolved (2026-12-19):** batches 1–4 in `docs/literature_audit.md` verified the load-bearing entries against arXiv/Crossref records and full texts; no `refs.bib` entry still carries `[AUTHOR TO VERIFY]`. Residual given-name spot-checks on non-load-bearing entries remain a camera-ready item. |
 | V2 | "Our exact finite-`N` binomial constant is sharper than the Gaussian approximation used by Ju et al.", and analogous deltas against Li et al., Pokharel et al., Aaronson–Rothblum. | Based on abstract-level reading. Requires full-text comparison of constants before the delta is asserted in a camera-ready version. |
 | V3 | "To our knowledge, no work in the federated-QML-with-DP line states a population-risk bound." | Search-limited; venues that do not deposit preprints are under-represented. |
 | V4 | "The barren-plateau/private-sample-complexity statement is not in the literature." | Adjacent results exist (effective dimension; DP-SGD clipping bias). Phrased as "we are not aware of"; keep it so unless a full search is done. |
 | V5 | "Privacy implies generalization is anticipated quantumly by Dasgupta et al." | Identifier and scope must be confirmed; the manuscript's positioning depends on it. |
-| V6 | Author list, affiliations, contributions, funding, acknowledgements. | Not present in the supplied material; not invented. |
-| V7 | The public repository/DOI for code and data. | Must exist before the availability statement is truthful. |
+| V6 | Author list, affiliations, contributions, funding, acknowledgements. | **Resolved in `main.tex` front matter:** two authors (Sarfaraj Khan, Jasmine Sultana), affiliation Vidyasagar University, corresponding-author email, equal-contribution statement, AI-assistance disclosure, and an author-confirmed no-funding / no-competing-interests declaration. |
+| V7 | The public repository/DOI for code and data. | **Resolved:** Zenodo archival DOI `10.5281/zenodo.25528349` (concept DOI `10.5281/zenodo.25528348`) is cited in the manuscript; the numerics mirror is `federated-dp-vql-numerics`. |
 | V8 | Numbers quoted in Section 8 (tables and fitted exponents). | They are the output of the released scripts and were reproduced bit-identically on re-run in the environment that produced them; the authors should re-run once in the submission environment and confirm. |
 
 ## 3. Missing experiments and analyses that would materially strengthen the paper

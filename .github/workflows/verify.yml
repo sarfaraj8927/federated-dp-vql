@@ -65,10 +65,13 @@ jobs:
           fi
           echo "Static token scan passed."
 
-      - name: Kernel axiom audit (headline declarations)
+      - name: Kernel axiom audit (every declaration in docs/VERIFICATION.md)
         run: |
           cat > /tmp/Audit.lean <<'EOF'
+          import RequestProject.QML.UniformConvergence
+          import RequestProject.QML.Privacy
           import RequestProject.QML.PrivateERM
+          import RequestProject.QML.EfficientMechanism
           import RequestProject.QML.PrivateMinimax
           import RequestProject.QML.StatMinimax
           import RequestProject.QML.ApproxMinimax
@@ -77,24 +80,57 @@ jobs:
           import RequestProject.QML.FiniteShot
           import RequestProject.QML.LowerBounds
           import RequestProject.QML.ClientMinimax
+          import RequestProject.QML.HardwareBudget
+          import RequestProject.QML.SimulationDesign
+          import RequestProject.QML.Numerics
+          import RequestProject.QML.CompositionNumerics
+          import RequestProject.QML.SlopeFit
+          #print axioms QML.exists_good_event_uniform_bound
+          #print axioms QML.DP.dp_expected_generalization_le
+          #print axioms QML.privateERM
           #print axioms QML.federated_private_excess_risk
+          #print axioms QML.DP.outputPerturb
+          #print axioms QML.DP.isDP_outputPerturb
           #print axioms QML.vqc_private_iid_minimax_explicit
-          #print axioms QML.vqc_statistical_iid_minimax_explicit
           #print axioms QML.vqc_approxDP_iid_minimax_explicit
           #print axioms QML.vqc_approxDP_two_sided_minimax
-          #print axioms QML.DP.isDP_shotMechanism
-          #print axioms QML.DP.shotMechanism_privacy_exact
-          #print axioms QML.shots_privacy_accuracy_budget
-          #print axioms QML.DP.barren_plateau_private_sample_complexity
+          #print axioms QML.vqc_statistical_iid_minimax_explicit
           #print axioms QML.vqc_client_private_iid_minimax_explicit
           #print axioms QML.vqc_client_statistical_iid_minimax_explicit
-          #print axioms QML.DP.IsClientDP.expect_diff_le_coupling
           #print axioms QML.vqc_client_private_iid_minimax_general
           #print axioms QML.vqc_client_private_iid_minimax_saturating
           #print axioms QML.DP.expect_partyDiffCount_coupled
           #print axioms QML.DP.IsClientApproxDP.expect_diff_le_coupling
+          #print axioms QML.vqc_client_approxDP_iid_minimax_explicit
           #print axioms QML.vqc_client_approxDP_two_sided_minimax
+          #print axioms QML.DP.isClientDP_expMech
           #print axioms QML.DP.isClientDP_privateERM
+          #print axioms QML.DP.IsDP.expect_diff_le_coupling
+          #print axioms QML.DP.IsApproxDP.expect_diff_le_coupling
+          #print axioms QML.DP.IsClientDP.expect_diff_le_coupling
+          #print axioms QML.DP.isDP_shotMechanism
+          #print axioms QML.DP.shotNoise_free_privacy_federated
+          #print axioms QML.DP.not_isDP_shotMechanism_of_lt
+          #print axioms QML.DP.shotMechanism_privacy_exact
+          #print axioms QML.DP.shotNoise_federated_exact_upper
+          #print axioms QML.DP.shotNoise_federated_exact
+          #print axioms QML.shots_privacy_accuracy_budget
+          #print axioms QML.free_privacy_shot_error
+          #print axioms QML.DP.barren_plateau_private_sample_complexity
+          #print axioms QML.DP.isDP_shotMechanism_readout
+          #print axioms QML.DP.isDP_readoutMitigation
+          #print axioms QML.shotCount_design
+          #print axioms QML.shotCount_design_numeric
+          #print axioms QML.testSetSize_design
+          #print axioms QML.testSetSize_design_numeric
+          #print axioms QML.hardware_design
+          #print axioms QML.hardware_shot_budget_numeric
+          #print axioms QML.hardware_testSetSize_numeric
+          #print axioms QML.excess_risk_bound_nonvacuous
+          #print axioms QML.DP.advanced_composition_numeric
+          #print axioms QML.DP.advanced_composition_regime_numeric
+          #print axioms QML.lsSlope_of_affine
+          #print axioms QML.abs_lsSlope_sub_le
           EOF
           lake env lean /tmp/Audit.lean > audit.log 2>&1 || { cat audit.log; exit 1; }
           cat audit.log

@@ -31,6 +31,16 @@ echo "== Python syntax (experiments/, kaggle/, hardware/iqm/) =="
 python3 -m py_compile experiments/*.py kaggle/*.py hardware/iqm/*.py
 echo "ok"
 
+echo "== hardware synthetic smokes (H2 fidelity + H3 device-eval on public Iris) =="
+SMOKE_DIR="$(python3 -c 'import tempfile; print(tempfile.mkdtemp(prefix="h4smoke_"))')"
+trap 'rm -rf "$SMOKE_DIR"' EXIT
+python3 hardware/iqm/exp_h2_fidelity.py --mode synthetic --vectors 3 --shots 64 \
+  --cal-shots 50 --out "$SMOKE_DIR/h2.json" >/dev/null
+python3 hardware/iqm/exp_h3_device_eval.py --mode synthetic --theta-random-seed 5 \
+  --max-records 4 --shots 64 --cal-shots 50 --bootstrap 50 --b 0.03 \
+  --out "$SMOKE_DIR/h3.json" >/dev/null
+echo "ok"
+
 echo "== JSON validity (canonical results + Kaggle notebook) =="
 python3 - <<'PYEOF'
 import glob, json, sys

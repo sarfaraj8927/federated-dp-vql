@@ -52,7 +52,7 @@ data and fails on any disagreement.
 | `manuscript/` | The paper: `main.tex`, `refs.bib`, compiled `main.pdf`, pre-submission audit, submission notes |
 | `experiments/` | Dependency-free Python study of the hard family: rates, shot-noise privacy, composition, non-i.i.d. parties, ablations. Raw results in `results*.json`, generated report in `REPORT.txt` |
 | `kaggle/` | GPU follow-up code kept separate from canonical results: batched state-vector simulator with adjoint gradients, federated DP-SGD benchmark, barren-plateau sweep, and Kaggle instructions. The PyTorch/CUDA path has not yet been run on a GPU |
-| `hardware/iqm/` | H4 concrete-hardware shot-noise privacy test for IQM (synthetic, fake-backend, and IQM device modes; raw per-shot JSON; standard-library analysis). The synthetic path was checked locally; the IQM device path has not been run on hardware |
+| `hardware/iqm/` | Hardware-track tests for IQM (synthetic, fake-backend, and IQM device modes; raw per-shot JSON; standard-library analysis): H2 expectation fidelity (measuring the offset `b`), H3 device evaluation of a simulator-trained model on real public data (embedded UCI Iris or a user CSV), and H4 shot-noise privacy. Synthetic paths were checked locally; fake/device paths have not been run on hardware |
 | `plan/` | Experimental programme and the phased migration plan to superconducting hardware (IQM), with machine-checked sizing rules |
 | `analysis/` | Experiment log and analysis of the CPU-scale runs: what was run, the numbers, and what they mean (`ANALYSIS.md`, `analysis.tex`) |
 | `docs/` | Long-form notes: problem statement, experiment catalogue, status, roadmap, related work, literature review, and a hardware/simulation stack assessment |

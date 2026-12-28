@@ -358,6 +358,99 @@ population-risk shot-error parameter `t` is claimed, and `gap` is not
 applicable to synthetic/public data without a held-out population-risk
 evaluation. The manifest records `resolution` with `measured: false` and
 `readable_resolution: null`; do not quote a `b + t + gap` risk number from H4.
+For the `b` measurement see H2 below; for a readable `b+t+gap` see H3.
+
+## H2 — Expectation-value fidelity (measuring `b`)
+
+`exp_h2_fidelity.py` evaluates `<Z_0>` of the repository ansatz
+(`experiments/vqc.py` conventions, exact values from that simulator) at
+seeded random parameter vectors on synthetic / fake / IQM device modes, and
+reports `b_hat = max |device - exact|` (raw and readout-corrected), the mean
+deviation (bias), and the RMS deviation (scatter), with the plan's abort
+threshold `b > 0.1` flagged. Circuit encoding, transpilation (fixed initial
+layout, asserted), calibration circuits, resume, and JSON contract mirror H4
+via the shared `iqm_harness.py`; raw per-shot memory is stored per circuit.
+Default ansatz: `q=4`, `layers=2` (`T=16` gates `RY/RZ` alternating per wire,
+ring entanglers; `--entangle chain|none` available).
+
+```bash
+# synthetic (stdlib; exact values from experiments/vqc.py)
+python3 hardware/iqm/exp_h2_fidelity.py --mode synthetic --preset quick \
+  --out /tmp/h2_synthetic.json
+# fake dry run, then the device run (token via env IQM_TOKEN / IQM_TOKENS_FILE)
+python3 hardware/iqm/exp_h2_fidelity.py --mode fake --fake-backend garnet \
+  --physical-qubits QB1,QB2,QB3,QB4 --preset quick --out /tmp/h2_fake.json
+python3 hardware/iqm/exp_h2_fidelity.py --mode device \
+  --url https://resonance.iqm.tech/ --quantum-computer garnet \
+  --physical-qubits QB1,QB2,QB3,QB4 --preset full \
+  --out hardware/iqm/results/h2_iqm_full.json
+```
+
+Presets: `quick` = 12 vectors × 1024 shots (+1000-shot calibrations,
+≈16k shots); `full` = 50 vectors × 4096 shots (+3000-shot calibrations,
+≈217k shots). Synthetic mode also accepts `--syn-offset`/`--r-syn` to
+simulate a biased device (for testing that `b_hat` detects it).
+
+## H3 — Device evaluation on real public data (Iris / CSV)
+
+`exp_h3_device_eval.py` is the plan's essential migration: a fixed `theta`
+trained in simulation is evaluated on the device against the exact simulator
+risk on the same public records, with `b+t+gap` resolution reporting.
+
+**Data (real, public).** Default is the UCI Iris data set embedded in
+`public_iris.py` (150 records, 4 features — generated programmatically from
+the UCI file, SHA-256 recorded in the module and in every manifest).
+Binarization: `--positive-class` (default `virginica`) vs rest. Or supply any
+public CSV with `--data-csv` (numeric feature columns + `--label-col`;
+`--positive-value` mapped to `y=+1`); the file hash, columns, and per-feature
+min/max scaling to angles in `[-π, π]` are recorded. Encoding/loss follow
+`vqc.py`/`exp_benchmark.py` exactly (`RY` angle encoding per wire, wire `i`
+uses feature `i mod d`, loss `(1 - y<Z0>)/2`).
+
+**Theta.** `--theta-file` accepts a JSON list, `{"theta": [...], "epsilon": ...}`,
+or a Kaggle benchmark JSON (`per_seed` records, `--theta-seed-index`); length
+must equal `T = 2*q*layers` for the chosen `--qubits/--layers`. Extract a
+theta from a Kaggle run, e.g.:
+
+```bash
+python3 -c "import json; d=json.load(open('e2_kaggle_gpu.json')); \
+  t=[s['theta'] for s in d['per_seed'] if s['epsilon']==1.0][0]; \
+  json.dump({'theta': t, 'epsilon': 1.0}, open('theta_eps1.json','w'))"
+```
+
+`--theta-random-seed` gives a labelled untrained smoke theta (not a DP model).
+**Resolution:** `--h2-results h2.json` (reads `b_hat_raw`) or `--b`. Without
+`b` the readable resolution stays `null` by design.
+
+**Threat model.** Route (iii) when the theta file records an epsilon
+(privatized in simulation; evaluation on public data spends no budget),
+else route (i). Private records are never submitted.
+
+```bash
+python3 hardware/iqm/exp_h3_device_eval.py --mode synthetic \
+  --theta-file theta_eps1.json --preset quick --h2-results h2_synthetic.json \
+  --out /tmp/h3_synthetic.json
+python3 hardware/iqm/exp_h3_device_eval.py --mode device \
+  --url https://resonance.iqm.tech/ --quantum-computer garnet \
+  --physical-qubits QB1,QB2,QB3,QB4 --theta-file theta_eps1.json \
+  --preset full --h2-results hardware/iqm/results/h2_iqm_full.json \
+  --out hardware/iqm/results/h3_iqm_full.json
+```
+
+Presets: `quick` = 24 records × 1024 shots (+calibrations, ≈29k shots);
+`full` = all 150 Iris records × 4096 shots (+calibrations, ≈626k shots).
+Analysis is a pure function of manifest + raw memory (re-analyze offline with
+`analyze(record)` from the module, stdlib only): simulator/device risks
+(raw + readout-corrected), paired bootstrap CI for the difference, and
+`b+t+gap` with `t = sqrt(log(2/δ)/(2·n·N))`, `gap = sqrt(log(2/δ)/(2n))`.
+
+**H2/H3 honest status.** Synthetic paths were executed in the authoring
+environment (including offset-injection, CSV mode, θ validation, crash/resume,
+pure re-analysis). Fake/device paths share the H4-tested harness patterns
+(transpile with asserted layout, Aer `memory=True`, per-job calibration-set
+check) and were stub-tested, but **not executed with the real IQM SDK or on
+hardware**. Only a completed `device` JSON with `is_hardware_result: true`
+counts as hardware evidence for H2/H3 either.
 
 ## Honest limitations
 

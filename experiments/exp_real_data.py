@@ -3,9 +3,13 @@
 Protocol (fixed before running; see docs/EXPERIMENTS.md section 8):
 
 * Datasets: UCI Iris (virginica vs rest), Wine (class 1 vs rest), Breast
-  Cancer Wisconsin diagnostic (malignant vs benign) -- all public, embedded
-  with provenance hashes (public_iris in hardware/iqm/, public_wine.py,
-  public_breast_cancer.py here).
+  Cancer Wisconsin diagnostic (malignant vs benign), Banknote Authentication
+  (class 1 vs 0), Ionosphere (good vs bad) -- all public, embedded with
+  provenance hashes (public_iris in hardware/iqm/, public_wine.py,
+  public_breast_cancer.py, public_banknote.py, public_ionosphere.py here).
+  Banknote (four wavelet features) and Ionosphere (radar returns with an
+  effectively binary first attribute and a constant second) are included as
+  deliberately peculiar cases; no cleaning beyond the common scaling.
 * Features min-max scaled to [-pi, pi] per column (H3 convention); angle
   encoding as in experiments/vqc.py (wire i uses feature i mod d, so q=4
   uses the first four features).
@@ -20,7 +24,12 @@ Protocol (fixed before running; see docs/EXPERIMENTS.md section 8):
   gives the same initialization and the same noise uniforms). Primary
   endpoint: test-risk degradation vs the paired non-private run.
 * Negative control: label-shuffled training (eps=inf, 3 seeds) must stay near
-  the majority-class baseline.
+  the majority-class baseline. Exception, kept and reported as-is: on
+  Ionosphere the control reaches the non-private error (~0.24) because the
+  majority-biased shuffled gradient still follows the predictive mean
+  direction of the encoding; the control does not fit its shuffled labels
+  (train error 0.41) yet generalizes to the true labels. The encoding's mean
+  direction separates this dataset's classes on its own.
 
 Writes experiments/results_real_data.json. Never touches results_v2.json.
 """
@@ -40,7 +49,9 @@ sys.path.insert(0, HERE)
 
 import backends          # noqa: E402
 import exp_benchmark     # noqa: E402
+import public_banknote   # noqa: E402
 import public_breast_cancer  # noqa: E402
+import public_ionosphere     # noqa: E402
 import public_wine       # noqa: E402
 
 
@@ -162,6 +173,10 @@ def main():
         ("Wine (class 1 vs rest)", public_wine.FEATURES, public_wine.LABELS, "1"),
         ("Breast Cancer (malignant vs benign)",
          public_breast_cancer.FEATURES, public_breast_cancer.LABELS, "M"),
+        ("Banknote (class 1 vs 0)",
+         public_banknote.FEATURES, public_banknote.LABELS, "1"),
+        ("Ionosphere (good vs bad)",
+         public_ionosphere.FEATURES, public_ionosphere.LABELS, "good"),
     ]
     q, T = 4, 8
     gates = [("ry" if k % 2 == 0 else "rz", k % q) for k in range(T)]

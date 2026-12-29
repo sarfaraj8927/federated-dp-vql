@@ -277,10 +277,12 @@ been run:
   express an arbitrary classical boundary with `T = 16`.
 
 **Real public datasets (CPU).** `experiments/exp_real_data.py` runs the same federated DP-SGD
-(q=4, T=8 ring, 30 rounds, lr=8, 4 parties) on three real UCI datasets — Iris (virginica vs rest),
-Wine (class 1 vs rest), Breast Cancer Wisconsin (malignant vs benign) — embedded with provenance
+(q=4, T=8 ring, 30 rounds, lr=8, 4 parties) on five real UCI datasets — Iris (virginica vs rest),
+Wine (class 1 vs rest), Breast Cancer Wisconsin (malignant vs benign), Banknote Authentication
+(class 1 vs 0), Ionosphere (good vs bad) — embedded with provenance
 hashes (`hardware/iqm/public_iris.py`, `experiments/public_wine.py`,
-`experiments/public_breast_cancer.py`). Protocol: stratified seeded 70/30 split; ε ∈ {0.5, 1, 3, ∞}
+`experiments/public_breast_cancer.py`, `experiments/public_banknote.py`,
+`experiments/public_ionosphere.py`). Protocol: stratified seeded 70/30 split; ε ∈ {0.5, 1, 3, ∞}
 × 10 paired seeds (same seed = same initialization and noise uniforms across ε); primary endpoint
 test-risk degradation vs the paired non-private run with percentile-bootstrap 95% CI over seeds;
 label-shuffled negative control. Results (`experiments/results_real_data.json`):
@@ -290,13 +292,22 @@ label-shuffled negative control. Results (`experiments/results_real_data.json`):
 | Iris | 45 | 0.202 | 0.333 | 0.258 | 0.524 | 0.151 [0.098, 0.204] |
 | Wine | 54 | 0.185 | 0.333 | 0.296 | 0.496 | 0.069 [0.045, 0.094] |
 | Breast Cancer | 171 | 0.104 | 0.374 | 0.380 | 0.443 | 0.036 [0.022, 0.053] |
+| Banknote | 412 | 0.067 | 0.444 | 0.354 | 0.485 | 0.052 [0.027, 0.077] |
+| Ionosphere | 105 | 0.133 | 0.362 | 0.246 | 0.503 | 0.212 [0.132, 0.298] |
 
 The non-private model beats the majority baseline only on Iris; at these sample sizes DP noise
 dominates the signal at every ε ≤ 3 (errors at or worse than majority), and while the paired
 degradations are distinguishable across DP seeds, they lie **below the test-set resolution**
 (gap95) on all three datasets — with test sets this small the population degradation cannot be
 resolved more finely, which is exactly what the proved sizing rules are for. The shuffled-label
-controls stay at or above the majority baseline, as they should.
+controls stay at or above the majority baseline on Iris, Wine and Breast Cancer. Two peculiar
+additions sharpen the picture: on Banknote (n_test=412, gap95=0.067) degradation at ε=3 is
+0.008 [0.004, 0.012] — resolvable and nearly free, the only finite-ε point that is — while on
+Ionosphere the degradations (0.16–0.27) exceed the resolution and are resolvable, but the
+shuffled-label control is uninformative there: majority-biased shuffled gradients still find the
+encoding's predictive mean direction (control error ≈ non-private error, although the control does
+not fit its shuffled labels), so on this dataset the control cannot certify absence of leakage and
+is reported as-is.
 
 The `smoke` preset remains a code-path check. The `paper` preset (20 qubits, `T = 40`,
 `n = 8000`, 100 rounds, 10 seeds) has still not been run; `NVIDIA_STACK.md` §3 gives the cost

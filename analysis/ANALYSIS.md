@@ -170,15 +170,20 @@ t = 0.02 at 95%):
 
 ## 8. Real-data CPU benchmark
 
-`experiments/exp_real_data.py` (2026-12-29) extends the benchmark to three real public datasets
-(Iris, Wine, Breast Cancer Wisconsin; embedded with SHA-256 provenance) under a frozen protocol:
+`experiments/exp_real_data.py` (2026-12-29) extends the benchmark to five real public datasets
+(Iris, Wine, Breast Cancer Wisconsin, Banknote Authentication, Ionosphere; embedded with SHA-256
+provenance) under a frozen protocol:
 stratified seeded 70/30 split, q=4/T=8 ring, 30 rounds, ε ∈ {0.5, 1, 3, ∞} × 10 paired seeds,
 primary endpoint paired test-risk degradation with bootstrap CIs, label-shuffled negative control.
-Findings (`experiments/results_real_data.json`): non-private errors 0.258 / 0.296 / 0.380 against
-majority baselines 0.333 / 0.333 / 0.374; at ε ≤ 3 the DP noise dominates at these sample sizes
-(errors at or worse than majority), with paired degradations 0.15 / 0.07 / 0.04 (CIs exclude 0
-across seeds) that lie below the certified test resolutions (gap95 = 0.20 / 0.19 / 0.10). The
-controls behave correctly. In short: on small real datasets at these privacy budgets the binding
+Findings (`experiments/results_real_data.json`): non-private errors 0.258 / 0.296 / 0.380 / 0.354 /
+0.246 against majority baselines 0.333 / 0.333 / 0.374 / 0.444 / 0.362; at ε ≤ 3 the DP noise dominates at these sample sizes
+(errors at or worse than majority), with paired degradations that are distinguishable across seeds
+but mostly below the certified test resolutions (gap95 = 0.20 / 0.19 / 0.10 / 0.067 / 0.133).
+Banknote is the exception in the other direction: at ε=3 its degradation is 0.008, resolvable and
+nearly free. Ionosphere's degradations exceed its resolution, but its shuffled-label control is
+uninformative (the encoding's mean direction alone predicts the classes; the control does not fit
+its shuffled labels yet matches the non-private error) and is reported as-is. In short: on small
+real datasets at these privacy budgets the binding
 constraint is statistical resolution, not the circuit.
 
 ## 9. Reproduce

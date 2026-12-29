@@ -965,6 +965,26 @@ every $t \ge 0$,
 \]
 \end{theorem}
 
+\begin{proposition}[Shot-budget lower bound]
+\label{prop:shotbudgetlb}
+Let a learner make $K$ adaptive releases of $N$ shots each at federated sensitivity
+$\Delta=1/n$, with total shot count $S=KN$. Its privacy budget is
+$\varepsilon_S = S\log\big(1+1/(\mu n)\big)$, and if $T\le 2\varepsilon_S n$ then every such
+learner suffers expected excess population risk at least $T\mu/(8S)$ on some hidden pattern:
+the privacy price in shots, independent of $n$.
+\end{proposition}
+
+\paragraph{Proof idea.}
+Adaptive composition of Theorem~\ref{thm:shotdp} gives the budget $KN\log(1+\Delta/\mu)$ ---
+a function of the total shot count alone, however the shots are split into releases.
+Substituting $\varepsilon_S$ into Theorem~\ref{thm:privlower} and using
+$\mu n\log\big(1+1/(\mu n)\big)\le1$ gives the bound. The sufficient free-privacy condition is
+$S\le\varepsilon\mu n$; with one release per party ($K=m$) the threshold is $N\le\varepsilon\mu n/m$
+per party. At paper scale ($n=10^4$, $\mu=1/4$, $T=40$ gates, $K=100$ rounds, hence 8000
+parameter-shift releases) the allowance at budget $\varepsilon=1$ is $0.3125$ shots per release,
+and a single shot per release already exceeds the budget ($8000\log(1+1/2500)>3.19>1$); both
+instances are machine-checked.
+
 Read together with the previous subsection, $N$ appears twice with opposite signs in one
 population-risk statement: $N \le \varepsilon\mu n$ buys $\varepsilon$-DP for free, while accuracy
 $t$ requires $nN \ge \log(2/\beta)/(2t^2)$. Eliminating $N$ in the free-privacy regime
@@ -1701,6 +1721,7 @@ Theorem~\ref{thm:shotexact} & \lean{QML.DP.not\_isDP\_shotMechanism\_of\_lt},
 \lean{QML.DP.shotNoise\_federated\_exact\_upper},
 \lean{QML.DP.shotNoise\_federated\_exact} \\
 Theorem~\ref{thm:shotbudget} & \lean{QML.shots\_privacy\_accuracy\_budget} \\
+Proposition~\ref{prop:shotbudgetlb} & \lean{QML.shot\_lower\_bound\_explicit}, \lean{QML.DP.isDP\_shotAdaptive}, \lean{QML.shot\_budget\_paper\_gt\_one} \\
 Theorem~\ref{thm:plateau} & \lean{QML.DP.barren\_plateau\_private\_sample\_complexity} \\
 Theorem~\ref{thm:clientprivlower} & \lean{QML.vqc\_client\_private\_iid\_minimax\_explicit} \\
 Theorem~\ref{thm:clientstatlower} & \lean{QML.vqc\_client\_statistical\_iid\_minimax\_explicit} \\

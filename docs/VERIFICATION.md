@@ -47,6 +47,9 @@ EOF
 | Federated shot constant exact, `N log(1+(1−2μ)/(μn))` | `DP.shotNoise_federated_exact_upper`, `DP.shotNoise_federated_exact` | `ShotTightness.lean` |
 | Shots–privacy–accuracy budget | `shots_privacy_accuracy_budget` | `FiniteShot.lean` |
 | Accuracy floor at free privacy | `free_privacy_shot_error` | `FiniteShot.lean` |
+| Adaptive shot composition: budget `(KN)·shotL` | `isDP_shotAdaptive`, `isDP_shotAdaptive_federated` | `ShotBudget.lean` |
+| Shot-form lower bound `Tμ/(8S)` | `shot_lower_bound_explicit` | `ShotBudget.lean` |
+| Paper-scale wall instance (8000 releases > budget 1) | `shot_budget_paper_gt_one` | `ShotBudget.lean` |
 | Barren-plateau obstruction `n ≥ 1/(8εG)` | `barren_plateau_private_sample_complexity` | `LowerBounds.lean` |
 | Readout error and mitigation preserve DP | `isDP_shotMechanism_readout`, `isDP_readoutMitigation` | `HardwareBudget.lean` |
 | Shot-count design rule | `shotCount_design`, `shotCount_design_numeric` | `SimulationDesign.lean` |

@@ -1,7 +1,10 @@
 # Item 1A — Is measurement noise a scalable privacy resource?
 
-**Status: the currency conversion is proved; the scaling law is negative; one construction is
-open.** This note states the result precisely, derives the consequences, and records what would
+**Status: formalized in `RequestProject/QML/ShotBudget.lean` (CI run #88): adaptive shot
+composition (`isDP_shotAdaptive`), the S-form lower bound `Tμ/(8S)`
+(`shot_lower_bound_explicit`), the free-privacy sufficient condition, and the paper-scale wall
+instance (`shot_budget_paper_gt_one`). The scaling law is negative; one construction (a noise-free
+end-to-end learner) remains open.** This note states the result precisely, derives the consequences, and records what would
 have to be added to make it a paper section. Numerics are in
 `experiments/exp_shot_frontier.py` → `experiments/shot_frontier.json`.
 

@@ -67,7 +67,6 @@ lemma shotL_ge {μ : ℝ} {n : ℕ} (hμ : 0 < μ) (hn : 0 < n) :
   have hfrac : x / (1 + x) = 1 / (μ * n + 1) := by
     rw [hx]
     field_simp
-    ring
   have hlog : shotL μ n = Real.log (1 + x) := rfl
   rw [hlog, ← hfrac, heq]
   linarith
@@ -104,7 +103,7 @@ noncomputable def shotAdaptiveRound (N : ℕ)
     (pfun : ∀ k : ℕ, (Fin k → Fin (N + 1)) → (Fin n → Z) → ℝ)
     (hp0 : ∀ k h S, 0 ≤ pfun k h S) (hp1 : ∀ k h S, pfun k h S ≤ 1) :
     ∀ k : ℕ, (Fin k → Fin (N + 1)) → (Fin n → Z) → FinDist (Fin (N + 1)) :=
-  fun k h S => shotMechanism N (pfun k h) (hp0 k h) (hp1 k h)
+  fun k h S => shotMechanism N (pfun k h) (hp0 k h) (hp1 k h) S
 
 /-- **The shot budget depends on the total shot count alone.**  `K` adaptive
 releases of `N` shots each, at per-release sensitivity `Δ`, are

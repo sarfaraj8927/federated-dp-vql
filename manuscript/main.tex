@@ -97,7 +97,7 @@ estimation error of the risk the experimenter measures, so the shot count enters
 inequality twice with opposite signs. And because the parameter-shift gradient's sensitivity is set
 by the observable norm rather than the gradient magnitude, resolving a signal of size $G>0$ privately
 ($0<\varepsilon\le 1/8$, accuracy $G/2$ with probability $\ge 2/3$) requires $n \ge 1/(8\varepsilon G)$ records. Every theorem is machine-checked in Lean~4 with no
-\texttt{sorry} and no added axioms, and a dependency-free numerical study together with device runs on IQM Garnet calibrates the constants:
+\texttt{sorry} and no added axioms, and a dependency-free numerical study together with public-dataset benchmarks and device runs on IQM Garnet calibrates the constants:
 four private learners on the hard family all sit within a factor $2.2$ of the proved privacy lower bound at its margin, the
 shot-noise constant is attained exactly, and the explicit upper bound---honestly---is numerically
 vacuous at the sample sizes we can simulate.
@@ -1058,11 +1058,13 @@ wrong.
 \label{sec:numerics}
 %======================================================================
 
-\paragraph{Status.} Everything in this section except the final subsection is \emph{simulation}, on
-\emph{synthetic} data, at small scale, on \emph{classical} hardware; none of those results is
-evidence about hardware-scale training. The final subsection reports device runs on IQM Garnet at
-quick-preset scale. Their purpose is to calibrate constants and to falsify the claims where they
-can be falsified.
+\paragraph{Status.} Most of this section is \emph{simulation} of controlled synthetic studies, which
+are tied to the theorems they calibrate (hard family, shot mechanism, composition, ablations) and
+are labelled as such throughout. The public-dataset benchmark
+(Section~\ref{sec:realdata}) uses real UCI data at the same scale; the final subsection reports
+device runs on IQM Garnet at quick-preset scale. None of these results is evidence about
+hardware-scale training. Their purpose is to calibrate constants and to falsify the claims where
+they can be falsified.
 
 \paragraph{Set-up.} The simulator is an exact state-vector implementation (pure Python, standard
 library only; an optional NumPy fast path with batched adjoint gradients is used for the larger
@@ -1251,6 +1253,69 @@ $\varepsilon=3$, $K=100$ the excess risk is $0.0229$ under basic and $0.0197$ un
 accounting, a $14\%$ improvement purely from the accounting. The comparison is not apples-to-apples:
 basic composition certifies pure $\varepsilon$-DP, the other two $(\varepsilon,\delta)$-DP.
 
+\subsection{Benchmark on public datasets}
+\label{sec:realdata}
+
+The synthetic benchmark (Figure~\ref{fig:benchmark}) is a positive control: it shows the pipeline
+learns when the task is realizable. The benchmark that speaks to practice uses real public data
+under a frozen protocol: five UCI datasets (Iris, virginica vs rest; Wine, class~1 vs rest; Breast
+Cancer Wisconsin, malignant vs benign; Banknote Authentication, class~1 vs 0; Ionosphere, good vs
+bad), embedded with provenance hashes; per-feature min--max scaling to $[-\pi,\pi]$; a stratified
+seeded 70/30 train/test split; the identical federated DP-SGD as the synthetic benchmark
+($q=4$, $T=8$ ring, 30 rounds, learning rate 8, clip 1, 4 parties); $\varepsilon\in\{0.5,1,3,\infty\}$
+crossed with 10 paired seeds (the same seed gives the same initialization and noise uniforms at
+every $\varepsilon$). The four-qubit angle encoding uses the first four features of each data set
+(the project convention), so the 13-, 30- and 34-feature sets are used through those coordinates
+only. The primary endpoint is the paired test-risk degradation against the non-private run at the
+same seed, reported with percentile-bootstrap 95\% intervals over seeds; a label-shuffled
+negative control is included. Table~\ref{tab:realdata} and Figure~\ref{fig:realdata} report the
+outcome at $\varepsilon=1$ and across the grid.
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Dataset & $n_{\mathrm{test}}$ & majority & non-private & $\varepsilon=1$ & degradation at $\varepsilon=1$ & gap$_{95}$ \\
+\midrule
+Iris (virginica vs rest) & 45 & 0.333 & 0.258 & 0.524 & 0.151 [0.098, 0.204] & 0.202 \\
+Wine (class 1 vs rest) & 54 & 0.333 & 0.296 & 0.496 & 0.069 [0.045, 0.094] & 0.185 \\
+Breast Cancer (malignant) & 171 & 0.374 & 0.380 & 0.443 & 0.036 [0.022, 0.053] & 0.104 \\
+Banknote (class 1) & 412 & 0.444 & 0.354 & 0.485 & 0.052 [0.027, 0.077] & 0.067 \\
+Ionosphere (good) & 105 & 0.362 & 0.246 & 0.503 & 0.212 [0.132, 0.298] & 0.133 \\
+\bottomrule
+\end{tabular}
+\caption{Public-dataset benchmark (errors are test error rates; degradation is test-risk increase
+over the paired non-private run). gap$_{95}=\sqrt{\log(2/0.05)/(2n_{\mathrm{test}})}$ is the
+certified test resolution; degradations below it are not resolvable at population level with
+these test sizes, however consistent they are across DP seeds.}
+\label{tab:realdata}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig7_real_data}
+\caption{Paired test-risk degradation against the non-private run on five public datasets
+(10 paired seeds; whiskers are bootstrap 95\% intervals over seeds). At $\varepsilon\le1$ the
+degradation is at residual level on Iris, Wine, Breast Cancer and Banknote; Banknote at
+$\varepsilon=3$ is nearly free (degradation $0.008$).}
+\label{fig:realdata}
+\end{figure*}
+
+The non-private model beats the majority baseline on Iris, Wine, Banknote and Ionosphere, but not
+on Breast Cancer ($0.380$ against $0.374$) at this ansatz and encoding. At every
+$\varepsilon\le3$ the DP noise dominates the signal at these sample sizes: test errors are at or
+worse than the majority baseline except on Banknote, where $\varepsilon=3$ is nearly free
+(degradation $0.008$ with interval $[0.004,0.012]$, resolvable against gap$_{95}=0.067$ because
+$n_{\mathrm{test}}$ is large). On Ionosphere the degradations exceed the resolution, but the
+shuffled-label control is uninformative there: majority-biased shuffled gradients still land on
+the encoding's predictive mean direction, so the control matches the non-private error while not
+fitting its shuffled labels; we report this rather than a clean control verdict. On the remaining
+datasets the controls stay at or above the majority baseline, as they should. The statistical
+moral is the sizing rule of Section~\ref{sec:numerics} applied to ourselves: with test sets of
+45--171 held-out records, population degradations below roughly $0.1$--$0.2$ risk units cannot be
+resolved, and most of what DP costs at these budgets on data this small lies below that line.
+
 \subsection{Hardware validation and experiments not performed}
 \label{sec:notrun}
 
@@ -1369,7 +1434,8 @@ file) by \texttt{experiments/make\_figures.py}; they summarize the tables quoted
 Figure~\ref{fig:privacy-rate} (privacy term), Figure~\ref{fig:statistical-rate} (statistical term),
 Figure~\ref{fig:shots} (shot budget), Figure~\ref{fig:plateau} (barren plateau),
 Figure~\ref{fig:lightcone} (light cone), and Figure~\ref{fig:benchmark} (CPU-scale benchmark), Figure~\ref{fig:h4hw} (shot-noise privacy on the
-device), and Figure~\ref{fig:h2hw} (expectation fidelity on the device). The hardware figures are
+device), and Figure~\ref{fig:h2hw} (expectation fidelity on the device). The public-dataset degradation
+curves are Figure~\ref{fig:realdata}. The hardware figures are
 generated from \texttt{hardware/iqm/results/*.json} by
 \texttt{hardware/iqm/make\_hardware\_figures.py}.
 
@@ -1508,8 +1574,8 @@ and for approximate quantum DP such a theorem is known to fail \cite{alabi2026co
 implementations, floating-point behaviour and side channels are out of scope. Instantiating the
 mechanisms with verified samplers \cite{demedeiros2024sampcert} would close this gap.
 \item \textbf{Numerics are small; hardware runs are at quick-preset scale.} The main study uses
-four qubits on synthetic data, one CPU core; the benchmark was extended to a CPU-scale 8-qubit run
-(Section~\ref{sec:numerics}). Device runs on IQM Garnet cover one qubit (H4) and up to four qubits
+four qubits on synthetic data, one CPU core, complemented by a public-dataset benchmark at the
+same scale (Section~\ref{sec:realdata}). Device runs on IQM Garnet cover one qubit (H4) and up to four qubits
 (H2) at quick presets (Section~\ref{sec:notrun}); the H3 device evaluation is checkpointed pending
 credits. PennyLane and Qiskit cross-checks on CPU agree with the reference simulator (maximum discrepancy
 $2.8\times10^{-16}$); the GPU simulator

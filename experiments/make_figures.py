@@ -150,6 +150,34 @@ def fig_lightcone(res):
     save(fig, "fig6_lightcone.pdf")
 
 
+def fig_real_data():
+    """Paired test-risk degradation vs non-private run, per public dataset."""
+    path = os.path.join(HERE, "results_real_data.json")
+    if not os.path.exists(path):
+        return
+    with open(path) as f:
+        real = json.load(f)
+    fig, ax = plt.subplots(figsize=(3.3, 2.5))
+    xs = [0, 1, 2]
+    for name, res in real["datasets"].items():
+        rows = {r["epsilon"]: r for r in res["rows"]}
+        ys, lo, hi = [], [], []
+        for e in (0.5, 1.0, 3.0):
+            r = rows[e]
+            ys.append(r["mean_degradation_vs_nonprivate"])
+            lo.append(r["mean_degradation_vs_nonprivate"] - r["degradation_ci95"][0])
+            hi.append(r["degradation_ci95"][1] - r["mean_degradation_vs_nonprivate"])
+        ax.errorbar(xs, ys, yerr=[lo, hi], marker="o", markersize=3, capsize=1.5,
+                    label=name.split(" (")[0])
+    ax.axhline(0.0, color="k", lw=0.8, ls="--")
+    ax.set_xticks(xs)
+    ax.set_xticklabels(["0.5", "1", "3"])
+    ax.set_xlabel("$\\varepsilon$")
+    ax.set_ylabel("degradation vs non-private (test risk)")
+    ax.legend(frameon=False, loc="upper left", fontsize=7)
+    save(fig, "fig7_real_data.pdf")
+
+
 def fig_benchmark():
     path = os.path.join(HERE, "results_benchmark_cpu8.json")
     if not os.path.exists(path):
@@ -183,6 +211,7 @@ def main():
     fig_shots(res)
     fig_plateau(res)
     fig_lightcone(res)
+    fig_real_data()
     fig_benchmark()
 
 

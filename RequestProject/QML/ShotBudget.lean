@@ -136,10 +136,13 @@ theorem isDP_shotAdaptive_federated {n : ℕ} (hn : 0 < n) (N K : ℕ)
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
   have h := isDP_shotAdaptive N K pfun hp0 hp1 hμ (by positivity) hlow hhigh hsens
   have heq : (1 / (n : ℝ)) / μ = 1 / (μ * n) := by field_simp
-  rw [heq] at h
-  convert h using 2
-  unfold shotL
-  ring
+  have heq2 : ((K : ℝ) * N) * shotL μ n
+      = (K : ℝ) * ((N : ℝ) * Real.log (1 + (1 / (n : ℝ)) / μ)) := by
+    rw [heq]
+    unfold shotL
+    ring
+  rw [heq2]
+  exact h
 
 end DP
 
@@ -159,7 +162,7 @@ theorem shot_lower_bound_explicit {K N : ℕ} {μ : ℝ} (hμ : 0 < μ) (hn : 0 
     ∃ (w : Fin T → Bool) (hγ0 : (0 : ℝ) ≤ T / (2 * (((K : ℝ) * N) * shotL μ n) * n))
       (hγ1 : (T : ℝ) / (2 * (((K : ℝ) * N) * shotL μ n) * n) ≤ 1),
       (T : ℝ) * μ / (8 * ((K : ℝ) * N))
-        ≤ (sampleDist (hardDist T (T / (2 * (((K : ℝ) * N) * shotL μ n) * n)) hγ0 hγ1 w) n).expect
+        ≤ (DP.sampleDist (hardDist T (T / (2 * (((K : ℝ) * N) * shotL μ n) * n)) hγ0 hγ1 w) n).expect
             (fun S => (A S).expect
               (fun o => (hardDist T (T / (2 * (((K : ℝ) * N) * shotL μ n) * n)) hγ0 hγ1 w).expect
                 (qubitLoss T (dec o))))

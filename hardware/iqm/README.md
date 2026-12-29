@@ -12,9 +12,12 @@ nothing here can overwrite the canonical CPU results.
   and pure re-analysis from the saved JSON were checked.
 - The **fake** and **device** paths are written against the current IQM Qiskit
   adapter (`iqm-client[qiskit]`, inspected at version `37.1.1`, with
-  `qiskit 2.1.2` and `qiskit-aer` as resolved by that extra). **They were not
-  executed in the authoring environment**, which has no Qiskit/IQM packages and
-  no IQM Resonance token.
+  `qiskit 2.1.2` and `qiskit-aer` as resolved by that extra). They were not
+  executed in the original authoring environment, which has no Qiskit/IQM
+  packages and no IQM Resonance token. **Update (2026-12-29):** the H4 and H2
+  device quick presets have since been executed on IQM Garnet from a Colab
+  runtime; see [Device runs executed](#device-runs-executed). H3's device mode
+  has not been executed yet.
 - Only a completed `--mode device` JSON with top-level
   `"is_hardware_result": true` is an IQM hardware result. Synthetic and fake
   JSON files set `"is_hardware_result": false` and are code-path checks only.
@@ -446,11 +449,30 @@ Analysis is a pure function of manifest + raw memory (re-analyze offline with
 
 **H2/H3 honest status.** Synthetic paths were executed in the authoring
 environment (including offset-injection, CSV mode, θ validation, crash/resume,
-pure re-analysis). Fake/device paths share the H4-tested harness patterns
-(transpile with asserted layout, Aer `memory=True`, per-job calibration-set
-check) and were stub-tested, but **not executed with the real IQM SDK or on
-hardware**. Only a completed `device` JSON with `is_hardware_result: true`
-counts as hardware evidence for H2/H3 either.
+pure re-analysis). The fake paths share the H4 harness patterns (transpile with
+asserted layout, Aer `memory=True`, per-job calibration-set check) and were
+stub-tested. **Update (2026-12-29):** H2's device mode has been executed on IQM
+Garnet (see below); H3's device mode has **not** been executed yet. Only a
+completed `device` JSON with `is_hardware_result: true` counts as hardware
+evidence for H2/H3 either.
+
+## Device runs executed
+
+All runs below were executed 2026-12-29 on IQM Garnet (calibration set
+`e8bdd568-22ac-49fd-90a5-e096d220be55` throughout), quick presets, and are
+committed under `results/`. Slope/correlation are post-hoc regressions of
+`est_z_raw` on `exact_z` over the stored per-vector records.
+
+| Run | File | Result |
+|---|---|---|
+| H4 shot privacy, QB1 | `results/h4_iqm_quick.json` | `is_hardware_result: true`; exit outcome **inconclusive** — readout asymmetry rejects (`r0=0.0045`, `r1=0.0245`), binomial GOF/lag-1 and interval checks pass; empirical loss ≤ bound at every N |
+| H2 fidelity, q=4 T=16 (layers=2), opt0, QB1–QB4 | `results/h2_iqm_quick.json` | `b_hat_raw=0.612` (abort region); slope 0.241, corr 0.683 |
+| H2 fidelity, q=4 T=8 (layers=1), opt0, QB1–QB4 | `results/h2_iqm_L1_quick.json` | `b_hat_raw=0.401` (abort region); slope 0.422, corr 0.940 |
+| H2 fidelity, q=4 T=16 (layers=2), opt2, QB1–QB4 | `results/h2_iqm_L2_opt2_quick.json` | `b_hat_raw=0.412` (abort region); slope 0.440, corr 0.909 |
+
+Reading: the device signal is damped (slope < 1), not biased or permuted;
+halving depth and transpiler optimization each recover roughly half the lost
+signal. No run yet meets the plan's `b <= 0.1` abort threshold at q=4.
 
 ## Honest limitations
 

@@ -1,0 +1,30 @@
+{
+  "theta": [
+    -1.5496895079347215,
+    0.1283622986504699,
+    0.2762968645943259,
+    -0.12622477334132068,
+    0.05836506044409778,
+    0.12253192010604758,
+    0.09682983433429845,
+    -0.2339027706496729
+  ],
+  "epsilon": null,
+  "source": "hardware/iqm/train_theta.py (simulator DP-SGD, public Iris)",
+  "config": {
+    "qubits": 4,
+    "layers": 1,
+    "entangle": "chain",
+    "T": 8,
+    "rounds": 60,
+    "lr": 8.0,
+    "clip": 1.0,
+    "parties": 4,
+    "seed": 17,
+    "positive_class": "virginica",
+    "uci_file_sha256": "6f608b71a7317216319b4d27b4d9bc84e6abd734eda7872b71a458569e2656c0"
+  },
+  "simulator_error": 0.19333333333333333,
+  "simulator_risk": 0.27166545345255966,
+  "simulator_error_nonprivate_baseline": 0.19333333333333333
+}

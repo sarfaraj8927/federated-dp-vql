@@ -1,0 +1,5146 @@
+{
+  "experiment": "H4_shot_noise_privacy_iqm",
+  "schema_version": "1.0",
+  "preset": "quick",
+  "status": "complete",
+  "is_hardware_result": true,
+  "started_utc": "2026-12-29T12:57:56.085660+00:00",
+  "config": {
+    "preset": "quick",
+    "model": {
+      "n": 200,
+      "k_A": 60,
+      "k_B": 61,
+      "p_A_ideal": 0.3,
+      "p_B_ideal": 0.305,
+      "sensitivity_Delta": 0.005,
+      "mu": 0.25,
+      "eps_target": 1.0,
+      "free_shot_threshold_eps_mu_n": 50.0,
+      "neighbour_rule": "k_B = k_A + 1; one-record replacement gives p_B - p_A = 1/n",
+      "observable": "f(x) = 2x - 1 in [-1, 1]; success probability p = (1 + mean f)/2 = k/n"
+    },
+    "shot_grid": [
+      8,
+      16,
+      32,
+      64,
+      128,
+      256
+    ],
+    "repeats": 25,
+    "cal_shots": 1000,
+    "seed": 17,
+    "derived_seeds": {
+      "data_job_order": 8151409185590180706,
+      "circuit_order_by_N": {
+        "8": 3181563536068882960,
+        "16": 2503962465094474818,
+        "32": 247061664351450092,
+        "64": 6221861264598987206,
+        "128": 1509397353531223441,
+        "256": 9092405994086990715
+      },
+      "bootstrap": 1245280077687530635
+    },
+    "bootstrap_replicates": 2000,
+    "bootstrap_confidence": 0.95,
+    "bootstrap_seed": 1245280077687530635,
+    "shot_design_rule": {
+      "name": "H4 free-privacy threshold sweep",
+      "threshold_rule": "N <= eps_target * mu * n is the single-release free-privacy threshold of QML.DP.shotNoise_free_privacy_federated (plan/experiment_plan.tex H4)",
+      "threshold": 50.0,
+      "shots_at_or_below_threshold": [
+        8,
+        16,
+        32
+      ],
+      "shots_above_threshold": [
+        64,
+        128,
+        256
+      ],
+      "purpose": "raw per-shot records for binomial GOF, lag-1 serial correlation, readout calibration and privacy-constant comparison; this is not a QML.shotCount_design held-out-risk campaign",
+      "total_shots_formula": "2 * repeats * sum(shot_grid) + 4 * cal_shots",
+      "total_shots_planned": 29200,
+      "jobs_planned": 8
+    },
+    "planned_job_kinds": "calibration_pre, one data job per N in shuffled order, calibration_post"
+  },
+  "seed_protocol": {
+    "base_seed": 17,
+    "derivation": "SHA-256 of '<base_seed>:<label>', first 8 bytes masked to 63 bits",
+    "derived_seeds": {
+      "data_job_order": 8151409185590180706,
+      "circuit_order_by_N": {
+        "8": 3181563536068882960,
+        "16": 2503962465094474818,
+        "32": 247061664351450092,
+        "64": 6221861264598987206,
+        "128": 1509397353531223441,
+        "256": 9092405994086990715
+      },
+      "bootstrap": 1245280077687530635
+    },
+    "synthetic_circuit_label": "synthetic:<job_id>:<circuit_id>",
+    "fake_job_label": "aer:<job_id> (Aer seed is reduced modulo 2^31-1)",
+    "transpiler_label": "transpiler:<template_id> (reduced modulo 2^32-1)",
+    "bootstrap_label": "bootstrap",
+    "device_rng_note": "Device shot randomness is outside experiment control and cannot be seeded; classical ordering and bootstrap draws are seeded and recorded."
+  },
+  "threat_model": {
+    "route": "(i)",
+    "route_name": "public or synthetic data only",
+    "rule": "plan/experiment_plan.tex Rule 1 (Gate 0 threat model)",
+    "description": "H4 submits only fixed one-qubit state-preparation circuits encoding synthetic pooled probabilities p_A and p_B; no private records are sent to the device.",
+    "private_records_submitted": false,
+    "privacy_budget_spent": false,
+    "note": "H4 is a device-physics test of the per-release shot law, not a private training run."
+  },
+  "standing_decision": {
+    "formal_budget_mechanism": "QML.DP.dlap (classical discrete Laplace, seeded on the host)",
+    "shot_noise_status": "measured additional, unclaimed privacy; not counted in the formal budget",
+    "reasons": [
+      "correlated errors",
+      "calibration drift",
+      "device RNG outside the experiment's control"
+    ],
+    "reference": "plan/experiment_plan.tex H4 standing decision"
+  },
+  "device": {
+    "mode": "device",
+    "is_hardware_result": true,
+    "device_name": "garnet",
+    "backend_class": "IQMBackend",
+    "qubit_name": "QB1",
+    "physical_qubit_index": 0,
+    "calibration_set_id": "e8bdd568-22ac-49fd-90a5-e096d220be55",
+    "requested_calibration_set_id": null,
+    "calibration_set_id_source": "backend",
+    "device_num_qubits": 20,
+    "rng_seeded": false,
+    "quantum_computer": "garnet",
+    "server_url": "https://resonance.iqm.tech/",
+    "use_timeslot": false,
+    "run_path": "IQMProvider(url, quantum_computer).get_backend(...); backend.run(..., memory=True)",
+    "auth_mode": "IQM_TOKEN",
+    "token_stored_in_output": false
+  },
+  "circuits": {
+    "encoding": {
+      "state_preparation": "RY(2 asin(sqrt(p)))|0> for data; identity for |0>; X for |1>",
+      "outcome_1_probability": "p for the ideal data circuit; readout calibration uses |0> and |1>",
+      "endianness": "one qubit and one classical bit; Qiskit memory string '0'/'1' is the measured bit",
+      "ry_convention": "RY(theta) = exp(-i theta Y / 2); prob(1) = sin^2(theta/2) = p",
+      "trainable_gates": 0,
+      "note": "fixed state preparation for the H4 pooled-Bernoulli test, not a VQC training run or a parameter-shift circuit"
+    },
+    "templates": [
+      {
+        "template_id": "cal0",
+        "purpose": "calibration_prepare_0",
+        "dataset": null,
+        "preparation": "identity",
+        "encoded_probability": null,
+        "ideal_success_probability": 0.0,
+        "transpiler_seed": 3190944624,
+        "logical_qasm": "OPENQASM 2.0;\ninclude \"qelib1.inc\";\nqreg q[1];\ncreg c[1];\nmeasure q[0] -> c[0];",
+        "logical_qasm_format": "qasm2",
+        "transpiled_qasm": "OPENQASM 2.0;\ninclude \"qelib1.inc\";\nqreg q[20];\ncreg c[1];\nmeasure q[0] -> c[0];",
+        "transpiled_qasm_format": "qasm2",
+        "layout": {
+          "virtual_qubit": 0,
+          "physical_qubit_index": 0,
+          "qubit_name": "QB1",
+          "initial_layout_physical_indices": [
+            0
+          ],
+          "transpiled_active_qubit_indices_before_relocation": [
+            0
+          ],
+          "transpiled_num_qubits_before_relocation": 20,
+          "submitted_num_qubits": 20,
+          "transpiled_operations": [
+            {
+              "name": "measure",
+              "params": [],
+              "qubit": "QB1",
+              "physical_qubit_index": 0
+            }
+          ],
+          "gate_sequence": []
+        },
+        "transpiled_operations": [
+          {
+            "name": "measure",
+            "params": [],
+            "qubit": "QB1",
+            "physical_qubit_index": 0
+          }
+        ],
+        "assertions": {
+          "C1_trainable_gate_count": {
+            "logical": 0,
+            "transpiled": 0,
+            "passed": true,
+            "note": "fixed state preparation; the circuit has no trainable parameter"
+          },
+          "C2_parameter_shift_rule": {
+            "applicable": false,
+            "passed": null,
+            "note": "not applicable: there is no trainable gate and no gradient is estimated"
+          },
+          "C3_light_cone_size": {
+            "logical": 1,
+            "transpiled": 1,
+            "passed": true,
+            "note": "single-qubit observable; the transpiled/submitted circuit has no two-qubit gate"
+          }
+        }
+      },
+      {
+        "template_id": "cal1",
+        "purpose": "calibration_prepare_1",
+        "dataset": null,
+        "preparation": "X",
+        "encoded_probability": null,
+        "ideal_success_probability": 1.0,
+        "transpiler_seed": 667535825,
+        "logical_qasm": "OPENQASM 2.0;\ninclude \"qelib1.inc\";\nqreg q[1];\ncreg c[1];\nx q[0];\nmeasure q[0] -> c[0];",
+        "logical_qasm_format": "qasm2",
+        "transpiled_qasm": "OPENQASM 2.0;\ninclude \"qelib1.inc\";\ngate r(param0,param1) q0 { u(param0,-pi/2 + param1,pi/2 - param1) q0; }\nqreg q[20];\ncreg c[1];\nr(pi,0) q[0];\nmeasure q[0] -> c[0];",
+        "transpiled_qasm_format": "qasm2",
+        "layout": {
+          "virtual_qubit": 0,
+          "physical_qubit_index": 0,
+          "qubit_name": "QB1",
+          "initial_layout_physical_indices": [
+            0
+          ],
+          "transpiled_active_qubit_indices_before_relocation": [
+            0
+          ],
+          "transpiled_num_qubits_before_relocation": 20,
+          "submitted_num_qubits": 20,
+          "transpiled_operations": [
+            {
+              "name": "r",
+              "params": [
+                3.141592653589793,
+                0.0
+              ],
+              "qubit": "QB1",
+              "physical_qubit_index": 0
+            },
+            {
+              "name": "measure",
+              "params": [],
+              "qubit": "QB1",
+              "physical_qubit_index": 0
+            }
+          ],
+          "gate_sequence": [
+            "r"
+          ]
+        },
+        "transpiled_operations": [
+          {
+            "name": "r",
+            "params": [
+              3.141592653589793,
+              0.0
+            ],
+            "qubit": "QB1",
+            "physical_qubit_index": 0
+          },
+          {
+            "name": "measure",
+            "params": [],
+            "qubit": "QB1",
+            "physical_qubit_index": 0
+          }
+        ],
+        "assertions": {
+          "C1_trainable_gate_count": {
+            "logical": 0,
+            "transpiled": 0,
+            "passed": true,
+            "note": "fixed state preparation; the circuit has no trainable parameter"
+          },
+          "C2_parameter_shift_rule": {
+            "applicable": false,
+            "passed": null,
+            "note": "not applicable: there is no trainable gate and no gradient is estimated"
+          },
+          "C3_light_cone_size": {
+            "logical": 1,
+            "transpiled": 1,
+            "passed": true,
+            "note": "single-qubit observable; the transpiled/submitted circuit has no two-qubit gate"
+          }
+        }
+      },
+      {
+        "template_id": "data_A",
+        "purpose": "neighbour_dataset_A",
+        "dataset": "A",
+        "preparation": "RY(2*asin(sqrt(p_A)))",
+        "encoded_probability": 0.3,
+        "ideal_success_probability": 0.3,
+        "transpiler_seed": 194865326,
+        "logical_qasm": "OPENQASM 2.0;\ninclude \"qelib1.inc\";\nqreg q[1];\ncreg c[1];\nry(1.1592794807274085) q[0];\nmeasure q[0] -> c[0];",
+        "logical_qasm_format": "qasm2",
+        "transpiled_qasm": "OPENQASM 2.0;\ninclude \"qelib1.inc\";\ngate r(param0,param1) q0 { u(param0,-pi/2 + param1,pi/2 - param1) q0; }\nqreg q[20];\ncreg c[1];\nr(1.1592794807274085,pi/2) q[0];\nmeasure q[0] -> c[0];",
+        "transpiled_qasm_format": "qasm2",
+        "layout": {
+          "virtual_qubit": 0,
+          "physical_qubit_index": 0,
+          "qubit_name": "QB1",
+          "initial_layout_physical_indices": [
+            0
+          ],
+          "transpiled_active_qubit_indices_before_relocation": [
+            0
+          ],
+          "transpiled_num_qubits_before_relocation": 20,
+          "submitted_num_qubits": 20,
+          "transpiled_operations": [
+            {
+              "name": "r",
+              "params": [
+                1.1592794807274085,
+                1.5707963267948966
+              ],
+              "qubit": "QB1",
+              "physical_qubit_index": 0
+            },
+            {
+              "name": "measure",
+              "params": [],
+              "qubit": "QB1",
+              "physical_qubit_index": 0
+            }
+          ],
+          "gate_sequence": [
+            "r"
+          ]
+        },
+        "transpiled_operations": [
+          {
+            "name": "r",
+            "params": [
+              1.1592794807274085,
+              1.5707963267948966
+            ],
+            "qubit": "QB1",
+            "physical_qubit_index": 0
+          },
+          {
+            "name": "measure",
+            "params": [],
+            "qubit": "QB1",
+            "physical_qubit_index": 0
+          }
+        ],
+        "assertions": {
+          "C1_trainable_gate_count": {
+            "logical": 0,
+            "transpiled": 0,
+            "passed": true,
+            "note": "fixed state preparation; the circuit has no trainable parameter"
+          },
+          "C2_parameter_shift_rule": {
+            "applicable": false,
+            "passed": null,
+            "note": "not applicable: there is no trainable gate and no gradient is estimated"
+          },
+          "C3_light_cone_size": {
+            "logical": 1,
+            "transpiled": 1,
+            "passed": true,
+            "note": "single-qubit observable; the transpiled/submitted circuit has no two-qubit gate"
+          }
+        }
+      },
+      {
+        "template_id": "data_B",
+        "purpose": "neighbour_dataset_B",
+        "dataset": "B",
+        "preparation": "RY(2*asin(sqrt(p_B)))",
+        "encoded_probability": 0.305,
+        "ideal_success_probability": 0.305,
+        "transpiler_seed": 228008421,
+        "logical_qasm": "OPENQASM 2.0;\ninclude \"qelib1.inc\";\nqreg q[1];\ncreg c[1];\nry(1.1701647340935246) q[0];\nmeasure q[0] -> c[0];",
+        "logical_qasm_format": "qasm2",
+        "transpiled_qasm": "OPENQASM 2.0;\ninclude \"qelib1.inc\";\ngate r(param0,param1) q0 { u(param0,-pi/2 + param1,pi/2 - param1) q0; }\nqreg q[20];\ncreg c[1];\nr(1.1701647340935246,pi/2) q[0];\nmeasure q[0] -> c[0];",
+        "transpiled_qasm_format": "qasm2",
+        "layout": {
+          "virtual_qubit": 0,
+          "physical_qubit_index": 0,
+          "qubit_name": "QB1",
+          "initial_layout_physical_indices": [
+            0
+          ],
+          "transpiled_active_qubit_indices_before_relocation": [
+            0
+          ],
+          "transpiled_num_qubits_before_relocation": 20,
+          "submitted_num_qubits": 20,
+          "transpiled_operations": [
+            {
+              "name": "r",
+              "params": [
+                1.1701647340935246,
+                1.5707963267948966
+              ],
+              "qubit": "QB1",
+              "physical_qubit_index": 0
+            },
+            {
+              "name": "measure",
+              "params": [],
+              "qubit": "QB1",
+              "physical_qubit_index": 0
+            }
+          ],
+          "gate_sequence": [
+            "r"
+          ]
+        },
+        "transpiled_operations": [
+          {
+            "name": "r",
+            "params": [
+              1.1701647340935246,
+              1.5707963267948966
+            ],
+            "qubit": "QB1",
+            "physical_qubit_index": 0
+          },
+          {
+            "name": "measure",
+            "params": [],
+            "qubit": "QB1",
+            "physical_qubit_index": 0
+          }
+        ],
+        "assertions": {
+          "C1_trainable_gate_count": {
+            "logical": 0,
+            "transpiled": 0,
+            "passed": true,
+            "note": "fixed state preparation; the circuit has no trainable parameter"
+          },
+          "C2_parameter_shift_rule": {
+            "applicable": false,
+            "passed": null,
+            "note": "not applicable: there is no trainable gate and no gradient is estimated"
+          },
+          "C3_light_cone_size": {
+            "logical": 1,
+            "transpiled": 1,
+            "passed": true,
+            "note": "single-qubit observable; the transpiled/submitted circuit has no two-qubit gate"
+          }
+        }
+      }
+    ]
+  },
+  "composition_accounting": {
+    "method": "conservative basic composition across released numbers; circuits batched in one job share a calibration snapshot and device state",
+    "single_release_rule": "one raw N-shot count from one data set; A and B are neighbouring alternatives and are not simultaneously released as a composition pair",
+    "per_release_ideal_bound_formula": "N * log(1 + Delta/mu)",
+    "per_release_readout_bound_formula": "N * log(1 + Delta_r/mu_r)",
+    "free_privacy_rule": "N <= eps_target * mu * n (ideal, one release)",
+    "free_privacy_threshold": 50.0,
+    "data_releases_per_dataset_per_N": 25,
+    "stored_circuit_records": 300,
+    "calibration_release_note": "calibration circuits are public device characterization, not data releases",
+    "actual_private_records_submitted": 0,
+    "route_i_private_budget_spent": false,
+    "illustrative_if_all_stored_data_records_composed_basic": {
+      "n_release_records": 300,
+      "ideal_upper_bound_total": 499.02620786372916,
+      "note": "upper bound if every stored synthetic data circuit count were treated as a separate release under basic composition; illustrative only because A and B are neighbouring alternatives"
+    }
+  },
+  "resolution": {
+    "formula": "b + t + gap (QML.hardware_design)",
+    "b": {
+      "measured": false,
+      "value": null,
+      "note": "H4 does not measure the systematic device offset b; phases H1/H2 are required before reading a risk number at b+t+gap."
+    },
+    "t": {
+      "measured": null,
+      "value": null,
+      "note": "no population-risk shot-error parameter t is claimed; H4 reports binomial probabilities and confidence intervals for the privacy-law test."
+    },
+    "gap": {
+      "measured": false,
+      "value": null,
+      "note": "not applicable: synthetic/public data and no held-out population-risk evaluation."
+    },
+    "readable_resolution": null,
+    "note": "No risk number is read at resolution b+t+gap in H4."
+  },
+  "notes": [
+    "H4 tests the per-release shot-noise privacy law on fixed synthetic data; it is not a VQC training run.",
+    "Only a completed device-mode JSON with is_hardware_result=true is an IQM hardware result; synthetic and fake outputs are code-path checks.",
+    "Threat-model route (i): public/synthetic data only; no private records and no privacy budget spent.",
+    "Standing decision: the formal budget in deployment is carried by a seeded classical discrete mechanism; device shot noise is measured as additional, unclaimed privacy.",
+    "No b+t+gap population-risk resolution is claimed by H4; b is not measured here (requires H1/H2).",
+    "The readout theorem uses a symmetric flip rate r_sym=(r0+r1)/2; asymmetry and pre/post drift are tested and reported.",
+    "The batch shares calibration/device state; basic composition is the conservative accounting choice."
+  ],
+  "completed_utc": "2026-12-29T12:58:28.650287+00:00",
+  "resumed_from_checkpoint": false,
+  "this_process_wall_seconds": 32.56462121009827,
+  "total_job_wall_seconds": 23.960650205612183,
+  "data_job_order": [
+    16,
+    128,
+    64,
+    32,
+    8,
+    256
+  ],
+  "jobs": [
+    {
+      "job_id": "calibration_pre",
+      "kind": "calibration_pre",
+      "shots_per_circuit": 1000,
+      "n_circuits": 2,
+      "total_shots": 2000,
+      "circuits": [
+        {
+          "circuit_id": "calibration_pre_cal0",
+          "template_id": "cal0",
+          "dataset": null,
+          "purpose": "readout_0",
+          "repeat": null,
+          "shots": 1000,
+          "rng_seed": null,
+          "memory": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "circuit_id": "calibration_pre_cal1",
+          "template_id": "cal1",
+          "dataset": null,
+          "purpose": "readout_1",
+          "repeat": null,
+          "shots": 1000,
+          "rng_seed": null,
+          "memory": "1111111111111111111111111111111111111111111011011111111111111111111111111011111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111110111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111110111111111111111111111111111111111111111111111111111111101111111111111111111111111111111111111111111111111111111111111111111111111111110111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111101111111111111111111111111111111111111111111111111111111111111111111111111111111111111111011111111111111111111111111111111111101111111111111111111111111111111111111111111111111111111111111111111111101111111111111111111111111111111111111111111111111111111111111111111111111111111111011110111111111111111111101111111111111111111111111011111111111111111111011111111111111110111111111111111111110111111111111111101111111111111111111111111111"
+        }
+      ],
+      "execution": {
+        "mode": "device",
+        "sdk_job_id": "01a2c1e1-1b58-75d9-b761-275fcf26919c",
+        "use_timeslot": false,
+        "calibration_set_id": "e8bdd568-22ac-49fd-90a5-e096d220be55",
+        "calibration_set_id_source": "result",
+        "observed_calibration_set_id": "e8bdd568-22ac-49fd-90a5-e096d220be55",
+        "submitted_utc": "2026-12-29T12:58:04.665320+00:00",
+        "completed_utc": "2026-12-29T12:58:07.246614+00:00",
+        "wall_seconds": 2.5814132690429688,
+        "device_rng_seeded": false
+      },
+      "wall_seconds": 2.581522226333618
+    },
+    {
+      "job_id": "data_N16",
+      "kind": "data",
+      "shots_per_circuit": 16,
+      "n_circuits": 50,
+      "total_shots": 800,
+      "circuits": [
+        {
+          "circuit_id": "data_N16_A_r0000",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 0,
+          "shots": 16,
+          "rng_seed": null,
+          "memory": "0110000110111000"
+        },
+        {
+          "circuit_id": "data_N16_B_r0000",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 0,
+          "shots": 16,
+          "rng_seed": null,
+          "memory": "0010000000101000"
+        },
+        {
+          "circuit_id": "data_N16_A_r0001",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 1,
+          "shots": 16,
+          "rng_seed": null,
+          "memory": "0101010100100000"
+        },
+        {
+          "circuit_id": "data_N16_B_r0001",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 1,
+          "shots": 16,
+          "rng_seed": null,
+          "memory": "0100101000001100"
+        },
+        {
+          "circuit_id": "data_N16_B_r0002",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 2,
+          "shots": 16,
+          "rng_seed": null,
+          "memory": "0000000011010100"
+        },
+        {
+          "circuit_id": "data_N16_A_r0002",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 2,
+          "shots": 16,
+          "rng_seed": null,
+          "memory": "1110011110101001"
+        },
+        {
+          "circuit_id": "data_N16_B_r0003",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 3,
+          "shots": 16,
+          "rng_seed": null,
+          "memory": "1010011000111010"
+        },
+        {
+          "circuit_id": "data_N16_A_r0003",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 3,
+          "shots": 16,
+          "rng_seed": null,
+          "memory": "0000110000111001"
+        },
+        {
+          "circuit_id": "data_N16_B_r0004",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 4,
+          "shots": 16,
+          "rng_seed": null,
+          "memory": "1010111010010010"
+        },
+        {
+          "circuit_id": "data_N16_A_r0004",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 4,
+          "shots": 16,
+          "rng_seed": null,
+          "memory": "1001000001000000"
+        },
+        {
+          "circuit_id": "data_N16_B_r0005",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 5,
+          "shots": 16,
+          "rng_seed": null,
+          "memory": "1000111000110000"
+        },
+        {
+          "circuit_id": "data_N16_A_r0005",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 5,
+          "shots": 16,
+          "rng_seed": null,
+          "memory": "0111001010010110"
+        },
+        {
+          "circuit_id": "data_N16_B_r0006",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 6,
+          "shots": 16,
+          "rng_seed": null,
+          "memory": "0000000010001010"
+        },
+        {
+          "circuit_id": "data_N16_A_r0006",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 6,
+          "shots": 16,
+          "rng_seed": null,
+          "memory": "0101000000111100"
+        },
+        {
+          "circuit_id": "data_N16_A_r0007",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 7,
+          "shots": 16,
+          "rng_seed": null,
+          "memory": "1010101000000010"
+        },
+        {
+          "circuit_id": "data_N16_B_r0007",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 7,
+          "shots": 16,
+          "rng_seed": null,
+          "memory": "0000110000000110"
+        },
+        {
+          "circuit_id": "data_N16_A_r0008",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 8,
+          "shots": 16,
+          "rng_seed": null,
+          "memory": "0100011001010000"
+        },
+        {
+          "circuit_id": "data_N16_B_r0008",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 8,
+          "shots": 16,
+          "rng_seed": null,
+          "memory": "1100100001010100"
+        },
+        {
+          "circuit_id": "data_N16_A_r0009",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 9,
+          "shots": 16,
+          "rng_seed": null,
+          "memory": "0000000100010001"
+        },
+        {
+          "circuit_id": "data_N16_B_r0009",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 9,
+          "shots": 16,
+          "rng_seed": null,
+          "memory": "1000000110000111"
+        },
+        {
+          "circuit_id": "data_N16_A_r0010",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 10,
+          "shots": 16,
+          "rng_seed": null,
+          "memory": "0000111001000110"
+        },
+        {
+          "circuit_id": "data_N16_B_r0010",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 10,
+          "shots": 16,
+          "rng_seed": null,
+          "memory": "0001000100010000"
+        },
+        {
+          "circuit_id": "data_N16_B_r0011",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 11,
+          "shots": 16,
+          "rng_seed": null,
+          "memory": "0100011000000000"
+        },
+        {
+          "circuit_id": "data_N16_A_r0011",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 11,
+          "shots": 16,
+          "rng_seed": null,
+          "memory": "0000110101000010"
+        },
+        {
+          "circuit_id": "data_N16_B_r0012",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 12,
+          "shots": 16,
+          "rng_seed": null,
+          "memory": "1100001100010100"
+        },
+        {
+          "circuit_id": "data_N16_A_r0012",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 12,
+          "shots": 16,
+          "rng_seed": null,
+          "memory": "0101010100110111"
+        },
+        {
+          "circuit_id": "data_N16_A_r0013",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 13,
+          "shots": 16,
+          "rng_seed": null,
+          "memory": "0001010111101000"
+        },
+        {
+          "circuit_id": "data_N16_B_r0013",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 13,
+          "shots": 16,
+          "rng_seed": null,
+          "memory": "0000010001110101"
+        },
+        {
+          "circuit_id": "data_N16_A_r0014",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 14,
+          "shots": 16,
+          "rng_seed": null,
+          "memory": "0001000111001001"
+        },
+        {
+          "circuit_id": "data_N16_B_r0014",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 14,
+          "shots": 16,
+          "rng_seed": null,
+          "memory": "1101010001110100"
+        },
+        {
+          "circuit_id": "data_N16_B_r0015",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 15,
+          "shots": 16,
+          "rng_seed": null,
+          "memory": "0110100000011011"
+        },
+        {
+          "circuit_id": "data_N16_A_r0015",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 15,
+          "shots": 16,
+          "rng_seed": null,
+          "memory": "0001011000101011"
+        },
+        {
+          "circuit_id": "data_N16_A_r0016",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 16,
+          "shots": 16,
+          "rng_seed": null,
+          "memory": "0110001010001001"
+        },
+        {
+          "circuit_id": "data_N16_B_r0016",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 16,
+          "shots": 16,
+          "rng_seed": null,
+          "memory": "1110011110000111"
+        },
+        {
+          "circuit_id": "data_N16_A_r0017",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 17,
+          "shots": 16,
+          "rng_seed": null,
+          "memory": "1000110101000111"
+        },
+        {
+          "circuit_id": "data_N16_B_r0017",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 17,
+          "shots": 16,
+          "rng_seed": null,
+          "memory": "0100000001010000"
+        },
+        {
+          "circuit_id": "data_N16_B_r0018",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 18,
+          "shots": 16,
+          "rng_seed": null,
+          "memory": "0010100011010100"
+        },
+        {
+          "circuit_id": "data_N16_A_r0018",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 18,
+          "shots": 16,
+          "rng_seed": null,
+          "memory": "1100100100100010"
+        },
+        {
+          "circuit_id": "data_N16_B_r0019",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 19,
+          "shots": 16,
+          "rng_seed": null,
+          "memory": "1011000000010110"
+        },
+        {
+          "circuit_id": "data_N16_A_r0019",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 19,
+          "shots": 16,
+          "rng_seed": null,
+          "memory": "0011000011001010"
+        },
+        {
+          "circuit_id": "data_N16_B_r0020",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 20,
+          "shots": 16,
+          "rng_seed": null,
+          "memory": "0011010110000000"
+        },
+        {
+          "circuit_id": "data_N16_A_r0020",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 20,
+          "shots": 16,
+          "rng_seed": null,
+          "memory": "0000000010001001"
+        },
+        {
+          "circuit_id": "data_N16_B_r0021",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 21,
+          "shots": 16,
+          "rng_seed": null,
+          "memory": "1011010110011000"
+        },
+        {
+          "circuit_id": "data_N16_A_r0021",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 21,
+          "shots": 16,
+          "rng_seed": null,
+          "memory": "0011000001000010"
+        },
+        {
+          "circuit_id": "data_N16_B_r0022",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 22,
+          "shots": 16,
+          "rng_seed": null,
+          "memory": "1001000000100110"
+        },
+        {
+          "circuit_id": "data_N16_A_r0022",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 22,
+          "shots": 16,
+          "rng_seed": null,
+          "memory": "0011010101010001"
+        },
+        {
+          "circuit_id": "data_N16_B_r0023",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 23,
+          "shots": 16,
+          "rng_seed": null,
+          "memory": "0001010011001000"
+        },
+        {
+          "circuit_id": "data_N16_A_r0023",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 23,
+          "shots": 16,
+          "rng_seed": null,
+          "memory": "0010010010111010"
+        },
+        {
+          "circuit_id": "data_N16_A_r0024",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 24,
+          "shots": 16,
+          "rng_seed": null,
+          "memory": "0011010000000001"
+        },
+        {
+          "circuit_id": "data_N16_B_r0024",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 24,
+          "shots": 16,
+          "rng_seed": null,
+          "memory": "0000100001001010"
+        }
+      ],
+      "execution": {
+        "mode": "device",
+        "sdk_job_id": "01a2c1e1-2567-70c6-bc16-6769f9f36ee1",
+        "use_timeslot": false,
+        "calibration_set_id": "e8bdd568-22ac-49fd-90a5-e096d220be55",
+        "calibration_set_id_source": "result",
+        "observed_calibration_set_id": "e8bdd568-22ac-49fd-90a5-e096d220be55",
+        "submitted_utc": "2026-12-29T12:58:07.249634+00:00",
+        "completed_utc": "2026-12-29T12:58:09.596354+00:00",
+        "wall_seconds": 2.3483335971832275,
+        "device_rng_seeded": false
+      },
+      "wall_seconds": 2.3484508991241455
+    },
+    {
+      "job_id": "data_N128",
+      "kind": "data",
+      "shots_per_circuit": 128,
+      "n_circuits": 50,
+      "total_shots": 6400,
+      "circuits": [
+        {
+          "circuit_id": "data_N128_A_r0000",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 0,
+          "shots": 128,
+          "rng_seed": null,
+          "memory": "00000011100011001001001000101000110000100010010100001000010000010010000111100001011011010100010110000011000110101110010010001100"
+        },
+        {
+          "circuit_id": "data_N128_B_r0000",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 0,
+          "shots": 128,
+          "rng_seed": null,
+          "memory": "01000000011000100011000011000001110000001011100111000110000110011100010101100110010011100010000011000011100001000100010000100010"
+        },
+        {
+          "circuit_id": "data_N128_A_r0001",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 1,
+          "shots": 128,
+          "rng_seed": null,
+          "memory": "01001000000000000101000001000101001011000101000010001010101000000111010000000011000000001101000001100001100100000100000100001011"
+        },
+        {
+          "circuit_id": "data_N128_B_r0001",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 1,
+          "shots": 128,
+          "rng_seed": null,
+          "memory": "01100010111000110000010110010001010010110101000000000100110001000000010010100100010100001001000100000011101010100011100000101001"
+        },
+        {
+          "circuit_id": "data_N128_B_r0002",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 2,
+          "shots": 128,
+          "rng_seed": null,
+          "memory": "00000011100100001101101000000011001001001101000000000110110001110000100001010000101010110100100101000100011101000110000001000010"
+        },
+        {
+          "circuit_id": "data_N128_A_r0002",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 2,
+          "shots": 128,
+          "rng_seed": null,
+          "memory": "10001000000000000100001011100001100011000010010100000111101010110110101101000111000010100010011000001001111100000100101011110100"
+        },
+        {
+          "circuit_id": "data_N128_B_r0003",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 3,
+          "shots": 128,
+          "rng_seed": null,
+          "memory": "11000010101111010000000011000000001111000010100011000010001001100001100100100000000000001010011000000000110000000000010000101001"
+        },
+        {
+          "circuit_id": "data_N128_A_r0003",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 3,
+          "shots": 128,
+          "rng_seed": null,
+          "memory": "01001000000001001010100010001001100000000010011010110100000101100001011011010010000001001010011001101001100101101000000000100000"
+        },
+        {
+          "circuit_id": "data_N128_A_r0004",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 4,
+          "shots": 128,
+          "rng_seed": null,
+          "memory": "10110001011001000100000001101010000010000100100001000100101101011000110001011001100000000100000010010000001001000100010000001001"
+        },
+        {
+          "circuit_id": "data_N128_B_r0004",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 4,
+          "shots": 128,
+          "rng_seed": null,
+          "memory": "00001001010111100010101011000000000000010000010101000111001100000000010100010101111001001100110001000100000101101110011000111011"
+        },
+        {
+          "circuit_id": "data_N128_B_r0005",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 5,
+          "shots": 128,
+          "rng_seed": null,
+          "memory": "00000100000000101001011110000011100000110001100011001001011000100110000010001010010110000000000001000000010000100101100001000011"
+        },
+        {
+          "circuit_id": "data_N128_A_r0005",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 5,
+          "shots": 128,
+          "rng_seed": null,
+          "memory": "00100000001000101001100000001110110001100000011000110110000000010000000001010000110100001001000000100100001001000000100101100100"
+        },
+        {
+          "circuit_id": "data_N128_A_r0006",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 6,
+          "shots": 128,
+          "rng_seed": null,
+          "memory": "00001011011010100110000010100010110010001100001010000111000000001100010101000001100000010000101111000100100100001001000110001010"
+        },
+        {
+          "circuit_id": "data_N128_B_r0006",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 6,
+          "shots": 128,
+          "rng_seed": null,
+          "memory": "00001010000100100010000100000001011000000010100000100100010001001100100000000000001000100010101101000010010001100001010100111000"
+        },
+        {
+          "circuit_id": "data_N128_B_r0007",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 7,
+          "shots": 128,
+          "rng_seed": null,
+          "memory": "10000001000001001110000101011000001110110000011100000100010000010010000010001010000000000000000110000000110100100100001010000001"
+        },
+        {
+          "circuit_id": "data_N128_A_r0007",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 7,
+          "shots": 128,
+          "rng_seed": null,
+          "memory": "01000000000100100010110000000111000100000000110000100010001101001110100100011011000100100101110000010001000100000000001010000000"
+        },
+        {
+          "circuit_id": "data_N128_B_r0008",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 8,
+          "shots": 128,
+          "rng_seed": null,
+          "memory": "00011000111000000001100000010101000100000001001001100101010000000001010010001001100010101001001000110001101101000100000111010111"
+        },
+        {
+          "circuit_id": "data_N128_A_r0008",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 8,
+          "shots": 128,
+          "rng_seed": null,
+          "memory": "00111110111000101100100000010101000000110000010010000001000000000000011000110110101000010010000011000000010101101010100001000000"
+        },
+        {
+          "circuit_id": "data_N128_B_r0009",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 9,
+          "shots": 128,
+          "rng_seed": null,
+          "memory": "11000000000100100010000100101101110001010000010110010000100101000000011100101100001110100011001100101100111000000100100001001101"
+        },
+        {
+          "circuit_id": "data_N128_A_r0009",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 9,
+          "shots": 128,
+          "rng_seed": null,
+          "memory": "00100000010011010010001100110101100000010001011010111100100000001001011100000001000110110000011000000001001000110100011101001001"
+        },
+        {
+          "circuit_id": "data_N128_A_r0010",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 10,
+          "shots": 128,
+          "rng_seed": null,
+          "memory": "01000001001000000000000000000000100101010001001000100001000000101000001011000010011100000010110010010011000110000101001011110100"
+        },
+        {
+          "circuit_id": "data_N128_B_r0010",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 10,
+          "shots": 128,
+          "rng_seed": null,
+          "memory": "01010100101000010000101110100100110000000100100010010100010001000010001001000000111001001000111010100101010010110010000001100100"
+        },
+        {
+          "circuit_id": "data_N128_A_r0011",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 11,
+          "shots": 128,
+          "rng_seed": null,
+          "memory": "11000110000100000110110000100001010100100000111001010000101100100100001000010001001001010110101100000000100010100000010001000011"
+        },
+        {
+          "circuit_id": "data_N128_B_r0011",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 11,
+          "shots": 128,
+          "rng_seed": null,
+          "memory": "01110010010000100001000000000100100110000100110001000000101010100000100100001000000101100000001010100110010101001000010011010000"
+        },
+        {
+          "circuit_id": "data_N128_A_r0012",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 12,
+          "shots": 128,
+          "rng_seed": null,
+          "memory": "00001000111001000011001111001110001000001101001001010000000000100010100000000001000000110010110010000010101100001001011001110000"
+        },
+        {
+          "circuit_id": "data_N128_B_r0012",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 12,
+          "shots": 128,
+          "rng_seed": null,
+          "memory": "00000000101001000000000000100001000000000100100111000000010100001000010000110000000101110010010011101010000100101000000011000010"
+        },
+        {
+          "circuit_id": "data_N128_B_r0013",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 13,
+          "shots": 128,
+          "rng_seed": null,
+          "memory": "11000101100000000001001101110000000001110001101100001101000100010000101010000001000001000000010100011010100000001110000001000000"
+        },
+        {
+          "circuit_id": "data_N128_A_r0013",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 13,
+          "shots": 128,
+          "rng_seed": null,
+          "memory": "00000101000100000110000101001001000100011100000000010100001100001011011100101010100100010010110000000000010010100000000101010011"
+        },
+        {
+          "circuit_id": "data_N128_B_r0014",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 14,
+          "shots": 128,
+          "rng_seed": null,
+          "memory": "00000000001011000001000000000000010000001010111000100000010001101111000011011101101000010000010100001000001000110011000101101000"
+        },
+        {
+          "circuit_id": "data_N128_A_r0014",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 14,
+          "shots": 128,
+          "rng_seed": null,
+          "memory": "01000000010010010100000011000100000000010010001000001000001000100100000000011010101000000000010000010100100000000000110101110001"
+        },
+        {
+          "circuit_id": "data_N128_B_r0015",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 15,
+          "shots": 128,
+          "rng_seed": null,
+          "memory": "00001010000000101010000000001000100000010011000001100000100100100000110010100101001011011110001000011001000010001011001000010100"
+        },
+        {
+          "circuit_id": "data_N128_A_r0015",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 15,
+          "shots": 128,
+          "rng_seed": null,
+          "memory": "01000100000001011000100001110100010010000100001010100111011101001000011001000001000000001000000000101100010010111000000000001010"
+        },
+        {
+          "circuit_id": "data_N128_A_r0016",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 16,
+          "shots": 128,
+          "rng_seed": null,
+          "memory": "00100000010111100011100000010001100001101000100000011100100000000010000001100000001000000100001010010100010110010001101001010100"
+        },
+        {
+          "circuit_id": "data_N128_B_r0016",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 16,
+          "shots": 128,
+          "rng_seed": null,
+          "memory": "00100000100100100000010010000000110000000110100001000001000100110000010010011010101010011000100100011001111000000110000000010011"
+        },
+        {
+          "circuit_id": "data_N128_A_r0017",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 17,
+          "shots": 128,
+          "rng_seed": null,
+          "memory": "01101101010000010001000010100001101000000000100100010001101110010000110111011001101101000000010101001001100000111001110000000000"
+        },
+        {
+          "circuit_id": "data_N128_B_r0017",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 17,
+          "shots": 128,
+          "rng_seed": null,
+          "memory": "00000000000010001000000010000001100011000100101010011010000001111111000101100100010010100010100000001110101010110100000001001100"
+        },
+        {
+          "circuit_id": "data_N128_A_r0018",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 18,
+          "shots": 128,
+          "rng_seed": null,
+          "memory": "00010000100001000100000101100001111100000000101000010010000001100000000001001001100100011010001000100010100011001110101010000010"
+        },
+        {
+          "circuit_id": "data_N128_B_r0018",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 18,
+          "shots": 128,
+          "rng_seed": null,
+          "memory": "11010001000000001101000110000100110010100110000000000011011010000000000010101101101010100011101001000000100001100101010000110011"
+        },
+        {
+          "circuit_id": "data_N128_A_r0019",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 19,
+          "shots": 128,
+          "rng_seed": null,
+          "memory": "00011010101000110001011110001010000001010000000100101011000000000110000000001011000000100000001110000010100001000001010000010100"
+        },
+        {
+          "circuit_id": "data_N128_B_r0019",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 19,
+          "shots": 128,
+          "rng_seed": null,
+          "memory": "11001100110000100111000010010001000010000000011001001000000111100010001100110001001110011111101000000000110010100000100011010010"
+        },
+        {
+          "circuit_id": "data_N128_A_r0020",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 20,
+          "shots": 128,
+          "rng_seed": null,
+          "memory": "00100000100001001001000001011100000000000010101010010001000001000101001000010000010001100101001111000001011010111000000011001010"
+        },
+        {
+          "circuit_id": "data_N128_B_r0020",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 20,
+          "shots": 128,
+          "rng_seed": null,
+          "memory": "00001000010000110101010100100100100000000001011010000110000100000000000000000010001000100010001110100110100001010101111011001010"
+        },
+        {
+          "circuit_id": "data_N128_B_r0021",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 21,
+          "shots": 128,
+          "rng_seed": null,
+          "memory": "00000010101101001010011010000010000100011000100001000000000111000011110001101101000110110011000000000011001100000010001001000111"
+        },
+        {
+          "circuit_id": "data_N128_A_r0021",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 21,
+          "shots": 128,
+          "rng_seed": null,
+          "memory": "00001001001110010100000010000000100100000100010010111101100101111001000000011101001001111110001100100011001001010010000010000000"
+        },
+        {
+          "circuit_id": "data_N128_B_r0022",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 22,
+          "shots": 128,
+          "rng_seed": null,
+          "memory": "00000011100000110101001010101000000000000001011000100010000000011000010000011110000100000000011001100100010100011111000100000100"
+        },
+        {
+          "circuit_id": "data_N128_A_r0022",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 22,
+          "shots": 128,
+          "rng_seed": null,
+          "memory": "01111101100100111000100010000000010000101000110110101010000011010000100001010010101100110010000000000001100001101000010100010111"
+        },
+        {
+          "circuit_id": "data_N128_B_r0023",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 23,
+          "shots": 128,
+          "rng_seed": null,
+          "memory": "01010000010001001010000110001100001000011000001000010100111000100001011100100000011101101000000101000011010001011000100111100011"
+        },
+        {
+          "circuit_id": "data_N128_A_r0023",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 23,
+          "shots": 128,
+          "rng_seed": null,
+          "memory": "00110011100100000000010000100100000011100001001010000010000011010011000100010000001001011001100010110001110011101001111100010010"
+        },
+        {
+          "circuit_id": "data_N128_B_r0024",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 24,
+          "shots": 128,
+          "rng_seed": null,
+          "memory": "00000101001000001000001100011101010100000001101010010010000100000000101010100001001000000010100001010010001110010101000000000000"
+        },
+        {
+          "circuit_id": "data_N128_A_r0024",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 24,
+          "shots": 128,
+          "rng_seed": null,
+          "memory": "01000101000001000000000000100010110111111001000001100011000001010110010101000100000011000100000100000000001000100001101010101000"
+        }
+      ],
+      "execution": {
+        "mode": "device",
+        "sdk_job_id": "01a2c1e1-2e8d-71d4-8c58-926e978b2e58",
+        "use_timeslot": false,
+        "calibration_set_id": "e8bdd568-22ac-49fd-90a5-e096d220be55",
+        "calibration_set_id_source": "result",
+        "observed_calibration_set_id": "e8bdd568-22ac-49fd-90a5-e096d220be55",
+        "submitted_utc": "2026-12-29T12:58:09.598794+00:00",
+        "completed_utc": "2026-12-29T12:58:12.954180+00:00",
+        "wall_seconds": 3.3561692237854004,
+        "device_rng_seeded": false
+      },
+      "wall_seconds": 3.3564302921295166
+    },
+    {
+      "job_id": "data_N64",
+      "kind": "data",
+      "shots_per_circuit": 64,
+      "n_circuits": 50,
+      "total_shots": 3200,
+      "circuits": [
+        {
+          "circuit_id": "data_N64_A_r0000",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 0,
+          "shots": 64,
+          "rng_seed": null,
+          "memory": "1000110100001000000011000101111000000100000001111000011000101001"
+        },
+        {
+          "circuit_id": "data_N64_B_r0000",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 0,
+          "shots": 64,
+          "rng_seed": null,
+          "memory": "0110100001001000110010101011000000000001000010000000101101001010"
+        },
+        {
+          "circuit_id": "data_N64_B_r0001",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 1,
+          "shots": 64,
+          "rng_seed": null,
+          "memory": "1010111100110000000110000111101000010100000100000011001100110000"
+        },
+        {
+          "circuit_id": "data_N64_A_r0001",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 1,
+          "shots": 64,
+          "rng_seed": null,
+          "memory": "0000100011010000100010101100000100100100101000011110001010001011"
+        },
+        {
+          "circuit_id": "data_N64_A_r0002",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 2,
+          "shots": 64,
+          "rng_seed": null,
+          "memory": "1110101110000011000010010100000110011001000000001010111101010100"
+        },
+        {
+          "circuit_id": "data_N64_B_r0002",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 2,
+          "shots": 64,
+          "rng_seed": null,
+          "memory": "1001000100001000101000000010001100101110011001000011010001000001"
+        },
+        {
+          "circuit_id": "data_N64_A_r0003",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 3,
+          "shots": 64,
+          "rng_seed": null,
+          "memory": "0010100010110000000000100000101000010010110000111100100001101100"
+        },
+        {
+          "circuit_id": "data_N64_B_r0003",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 3,
+          "shots": 64,
+          "rng_seed": null,
+          "memory": "0001110101010000010001010010100001000010100000001001000000001100"
+        },
+        {
+          "circuit_id": "data_N64_B_r0004",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 4,
+          "shots": 64,
+          "rng_seed": null,
+          "memory": "0010010000110001010100000001000001000000111000100010000100100010"
+        },
+        {
+          "circuit_id": "data_N64_A_r0004",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 4,
+          "shots": 64,
+          "rng_seed": null,
+          "memory": "1000001011010000110000101000001111000000011001000011100100001000"
+        },
+        {
+          "circuit_id": "data_N64_B_r0005",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 5,
+          "shots": 64,
+          "rng_seed": null,
+          "memory": "0000010011010000000110000000000000101011111000011000100010010010"
+        },
+        {
+          "circuit_id": "data_N64_A_r0005",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 5,
+          "shots": 64,
+          "rng_seed": null,
+          "memory": "1000000100001001000100111111001010100001011001000000101101000000"
+        },
+        {
+          "circuit_id": "data_N64_B_r0006",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 6,
+          "shots": 64,
+          "rng_seed": null,
+          "memory": "0001100100000100010000110101110000001000101111011100111011101000"
+        },
+        {
+          "circuit_id": "data_N64_A_r0006",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 6,
+          "shots": 64,
+          "rng_seed": null,
+          "memory": "1100111000110110010100110000001010000001011010001010110100111010"
+        },
+        {
+          "circuit_id": "data_N64_A_r0007",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 7,
+          "shots": 64,
+          "rng_seed": null,
+          "memory": "1011100100100011110000000100000000101001001010100001100000010111"
+        },
+        {
+          "circuit_id": "data_N64_B_r0007",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 7,
+          "shots": 64,
+          "rng_seed": null,
+          "memory": "0000110000000010111110000001001000000000000100011101010010000110"
+        },
+        {
+          "circuit_id": "data_N64_A_r0008",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 8,
+          "shots": 64,
+          "rng_seed": null,
+          "memory": "0010100100101000010110100010000100100001111011010000000010000010"
+        },
+        {
+          "circuit_id": "data_N64_B_r0008",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 8,
+          "shots": 64,
+          "rng_seed": null,
+          "memory": "1011000010010001010100000101001010000000011010000000011001000100"
+        },
+        {
+          "circuit_id": "data_N64_A_r0009",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 9,
+          "shots": 64,
+          "rng_seed": null,
+          "memory": "1000101110011101000000111011100000100000010000100000010111000101"
+        },
+        {
+          "circuit_id": "data_N64_B_r0009",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 9,
+          "shots": 64,
+          "rng_seed": null,
+          "memory": "1000110010010101000000010000010010001000111010101000010000111111"
+        },
+        {
+          "circuit_id": "data_N64_A_r0010",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 10,
+          "shots": 64,
+          "rng_seed": null,
+          "memory": "0000001000100010011000100101010011100100001111001010100000010000"
+        },
+        {
+          "circuit_id": "data_N64_B_r0010",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 10,
+          "shots": 64,
+          "rng_seed": null,
+          "memory": "0110000000001000010110001000001000000000100010000010100001000110"
+        },
+        {
+          "circuit_id": "data_N64_A_r0011",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 11,
+          "shots": 64,
+          "rng_seed": null,
+          "memory": "0011100100000100000010010100011000001010100001101010010100000110"
+        },
+        {
+          "circuit_id": "data_N64_B_r0011",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 11,
+          "shots": 64,
+          "rng_seed": null,
+          "memory": "0000000011110101100000000001010001010000001100000001100100011010"
+        },
+        {
+          "circuit_id": "data_N64_A_r0012",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 12,
+          "shots": 64,
+          "rng_seed": null,
+          "memory": "0110011000000100000001000001010001000000000001001100100000000001"
+        },
+        {
+          "circuit_id": "data_N64_B_r0012",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 12,
+          "shots": 64,
+          "rng_seed": null,
+          "memory": "0010010011110011001100001000000100000110010000000011010001000001"
+        },
+        {
+          "circuit_id": "data_N64_B_r0013",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 13,
+          "shots": 64,
+          "rng_seed": null,
+          "memory": "0001100000000000100100000001101100110100100100000100001000110011"
+        },
+        {
+          "circuit_id": "data_N64_A_r0013",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 13,
+          "shots": 64,
+          "rng_seed": null,
+          "memory": "0100010111101000001111010001010111011011101000010000010000011000"
+        },
+        {
+          "circuit_id": "data_N64_A_r0014",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 14,
+          "shots": 64,
+          "rng_seed": null,
+          "memory": "0000100000111010001001000011000100000111111001000001001110101100"
+        },
+        {
+          "circuit_id": "data_N64_B_r0014",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 14,
+          "shots": 64,
+          "rng_seed": null,
+          "memory": "1000000010100000001000110000001000000100000000101010110000010101"
+        },
+        {
+          "circuit_id": "data_N64_A_r0015",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 15,
+          "shots": 64,
+          "rng_seed": null,
+          "memory": "0000100111001100111100010110000011101010100101101000110010000000"
+        },
+        {
+          "circuit_id": "data_N64_B_r0015",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 15,
+          "shots": 64,
+          "rng_seed": null,
+          "memory": "0010100000101000011011000010101010110100000100010011000000010000"
+        },
+        {
+          "circuit_id": "data_N64_B_r0016",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 16,
+          "shots": 64,
+          "rng_seed": null,
+          "memory": "0000010001010001000000000000100110001101000010000011001100000101"
+        },
+        {
+          "circuit_id": "data_N64_A_r0016",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 16,
+          "shots": 64,
+          "rng_seed": null,
+          "memory": "0011000010100100000000000000010100001001000010000010110010001001"
+        },
+        {
+          "circuit_id": "data_N64_A_r0017",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 17,
+          "shots": 64,
+          "rng_seed": null,
+          "memory": "0101000000010101100001001001000000001110000101010000001100000000"
+        },
+        {
+          "circuit_id": "data_N64_B_r0017",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 17,
+          "shots": 64,
+          "rng_seed": null,
+          "memory": "0000000001010000000010001011010000011010000100010001101100010001"
+        },
+        {
+          "circuit_id": "data_N64_A_r0018",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 18,
+          "shots": 64,
+          "rng_seed": null,
+          "memory": "1000000000000000000111000110000001000011100000110000100000010010"
+        },
+        {
+          "circuit_id": "data_N64_B_r0018",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 18,
+          "shots": 64,
+          "rng_seed": null,
+          "memory": "0000100100011011001001100100011100110000010100001101100000001100"
+        },
+        {
+          "circuit_id": "data_N64_B_r0019",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 19,
+          "shots": 64,
+          "rng_seed": null,
+          "memory": "1010000000010000001101010000011100011000010100000001110000010000"
+        },
+        {
+          "circuit_id": "data_N64_A_r0019",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 19,
+          "shots": 64,
+          "rng_seed": null,
+          "memory": "1010010001101000101100010001100110010000001010000001100010101001"
+        },
+        {
+          "circuit_id": "data_N64_A_r0020",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 20,
+          "shots": 64,
+          "rng_seed": null,
+          "memory": "1011000000000000001000000010010000011010000100000100000110010100"
+        },
+        {
+          "circuit_id": "data_N64_B_r0020",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 20,
+          "shots": 64,
+          "rng_seed": null,
+          "memory": "0000111110000100001000010010001010100000100000100001001000000010"
+        },
+        {
+          "circuit_id": "data_N64_B_r0021",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 21,
+          "shots": 64,
+          "rng_seed": null,
+          "memory": "1110110111100000010010000101000000001111100010110010000111001000"
+        },
+        {
+          "circuit_id": "data_N64_A_r0021",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 21,
+          "shots": 64,
+          "rng_seed": null,
+          "memory": "0011011000010100001010011100001100010011000000000000100111101100"
+        },
+        {
+          "circuit_id": "data_N64_B_r0022",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 22,
+          "shots": 64,
+          "rng_seed": null,
+          "memory": "0001000000011001000100100010000110010010000100000100001000100100"
+        },
+        {
+          "circuit_id": "data_N64_A_r0022",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 22,
+          "shots": 64,
+          "rng_seed": null,
+          "memory": "0101011010000111010001001001110010000000110010100000100010100000"
+        },
+        {
+          "circuit_id": "data_N64_A_r0023",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 23,
+          "shots": 64,
+          "rng_seed": null,
+          "memory": "0000100100100011011101110010000100000000010111001010100000101001"
+        },
+        {
+          "circuit_id": "data_N64_B_r0023",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 23,
+          "shots": 64,
+          "rng_seed": null,
+          "memory": "0000110001010010100000111000000011001000000010000001100110000001"
+        },
+        {
+          "circuit_id": "data_N64_A_r0024",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 24,
+          "shots": 64,
+          "rng_seed": null,
+          "memory": "0010000000000000001101000001000100110000001000000001100000111101"
+        },
+        {
+          "circuit_id": "data_N64_B_r0024",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 24,
+          "shots": 64,
+          "rng_seed": null,
+          "memory": "1010010000110000000100101010000011110101011100001101010100001100"
+        }
+      ],
+      "execution": {
+        "mode": "device",
+        "sdk_job_id": "01a2c1e1-3ba7-7139-ba19-d32688813e56",
+        "use_timeslot": false,
+        "calibration_set_id": "e8bdd568-22ac-49fd-90a5-e096d220be55",
+        "calibration_set_id_source": "result",
+        "observed_calibration_set_id": "e8bdd568-22ac-49fd-90a5-e096d220be55",
+        "submitted_utc": "2026-12-29T12:58:12.957921+00:00",
+        "completed_utc": "2026-12-29T12:58:15.077572+00:00",
+        "wall_seconds": 2.120711088180542,
+        "device_rng_seeded": false
+      },
+      "wall_seconds": 2.12087345123291
+    },
+    {
+      "job_id": "data_N32",
+      "kind": "data",
+      "shots_per_circuit": 32,
+      "n_circuits": 50,
+      "total_shots": 1600,
+      "circuits": [
+        {
+          "circuit_id": "data_N32_A_r0000",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 0,
+          "shots": 32,
+          "rng_seed": null,
+          "memory": "01000000100101100000010000001001"
+        },
+        {
+          "circuit_id": "data_N32_B_r0000",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 0,
+          "shots": 32,
+          "rng_seed": null,
+          "memory": "00001000100000000001010111001000"
+        },
+        {
+          "circuit_id": "data_N32_B_r0001",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 1,
+          "shots": 32,
+          "rng_seed": null,
+          "memory": "00000111001001011101000001011010"
+        },
+        {
+          "circuit_id": "data_N32_A_r0001",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 1,
+          "shots": 32,
+          "rng_seed": null,
+          "memory": "00010000000000100111110110101000"
+        },
+        {
+          "circuit_id": "data_N32_B_r0002",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 2,
+          "shots": 32,
+          "rng_seed": null,
+          "memory": "00110100100000100100100111000100"
+        },
+        {
+          "circuit_id": "data_N32_A_r0002",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 2,
+          "shots": 32,
+          "rng_seed": null,
+          "memory": "01011100000000001011100000010000"
+        },
+        {
+          "circuit_id": "data_N32_A_r0003",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 3,
+          "shots": 32,
+          "rng_seed": null,
+          "memory": "00100011100000101000001010100100"
+        },
+        {
+          "circuit_id": "data_N32_B_r0003",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 3,
+          "shots": 32,
+          "rng_seed": null,
+          "memory": "00100000100000010000010010001010"
+        },
+        {
+          "circuit_id": "data_N32_A_r0004",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 4,
+          "shots": 32,
+          "rng_seed": null,
+          "memory": "10101000010000000001010100000010"
+        },
+        {
+          "circuit_id": "data_N32_B_r0004",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 4,
+          "shots": 32,
+          "rng_seed": null,
+          "memory": "00100100010100000100010000000010"
+        },
+        {
+          "circuit_id": "data_N32_A_r0005",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 5,
+          "shots": 32,
+          "rng_seed": null,
+          "memory": "10000101101000100100010001000100"
+        },
+        {
+          "circuit_id": "data_N32_B_r0005",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 5,
+          "shots": 32,
+          "rng_seed": null,
+          "memory": "00000000010000010000010010000001"
+        },
+        {
+          "circuit_id": "data_N32_A_r0006",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 6,
+          "shots": 32,
+          "rng_seed": null,
+          "memory": "10010110001001110000110001100110"
+        },
+        {
+          "circuit_id": "data_N32_B_r0006",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 6,
+          "shots": 32,
+          "rng_seed": null,
+          "memory": "01001001000110000000000000110000"
+        },
+        {
+          "circuit_id": "data_N32_B_r0007",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 7,
+          "shots": 32,
+          "rng_seed": null,
+          "memory": "00000101000010010100010001110100"
+        },
+        {
+          "circuit_id": "data_N32_A_r0007",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 7,
+          "shots": 32,
+          "rng_seed": null,
+          "memory": "01110000001001100000001010000000"
+        },
+        {
+          "circuit_id": "data_N32_B_r0008",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 8,
+          "shots": 32,
+          "rng_seed": null,
+          "memory": "01000110100000110000000010110001"
+        },
+        {
+          "circuit_id": "data_N32_A_r0008",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 8,
+          "shots": 32,
+          "rng_seed": null,
+          "memory": "00100000010000101011010011001111"
+        },
+        {
+          "circuit_id": "data_N32_A_r0009",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 9,
+          "shots": 32,
+          "rng_seed": null,
+          "memory": "01101000010001000000001000111110"
+        },
+        {
+          "circuit_id": "data_N32_B_r0009",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 9,
+          "shots": 32,
+          "rng_seed": null,
+          "memory": "10110100111111000000110010001000"
+        },
+        {
+          "circuit_id": "data_N32_A_r0010",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 10,
+          "shots": 32,
+          "rng_seed": null,
+          "memory": "01000000010000000001010100000001"
+        },
+        {
+          "circuit_id": "data_N32_B_r0010",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 10,
+          "shots": 32,
+          "rng_seed": null,
+          "memory": "00011001000010010000100000111000"
+        },
+        {
+          "circuit_id": "data_N32_B_r0011",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 11,
+          "shots": 32,
+          "rng_seed": null,
+          "memory": "00000000000000000000001000000000"
+        },
+        {
+          "circuit_id": "data_N32_A_r0011",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 11,
+          "shots": 32,
+          "rng_seed": null,
+          "memory": "10000100110000011000000101000000"
+        },
+        {
+          "circuit_id": "data_N32_A_r0012",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 12,
+          "shots": 32,
+          "rng_seed": null,
+          "memory": "00000000000010010100100000000100"
+        },
+        {
+          "circuit_id": "data_N32_B_r0012",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 12,
+          "shots": 32,
+          "rng_seed": null,
+          "memory": "10100010000010000000000100111100"
+        },
+        {
+          "circuit_id": "data_N32_B_r0013",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 13,
+          "shots": 32,
+          "rng_seed": null,
+          "memory": "01000000110010000110101011001001"
+        },
+        {
+          "circuit_id": "data_N32_A_r0013",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 13,
+          "shots": 32,
+          "rng_seed": null,
+          "memory": "11110001000000000000110100001000"
+        },
+        {
+          "circuit_id": "data_N32_A_r0014",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 14,
+          "shots": 32,
+          "rng_seed": null,
+          "memory": "01010001000000100000011100101000"
+        },
+        {
+          "circuit_id": "data_N32_B_r0014",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 14,
+          "shots": 32,
+          "rng_seed": null,
+          "memory": "00010100100010011001010000011000"
+        },
+        {
+          "circuit_id": "data_N32_B_r0015",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 15,
+          "shots": 32,
+          "rng_seed": null,
+          "memory": "00100101100001101100011011001001"
+        },
+        {
+          "circuit_id": "data_N32_A_r0015",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 15,
+          "shots": 32,
+          "rng_seed": null,
+          "memory": "01001000110010100100011000100100"
+        },
+        {
+          "circuit_id": "data_N32_B_r0016",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 16,
+          "shots": 32,
+          "rng_seed": null,
+          "memory": "01001001000001101000010001000100"
+        },
+        {
+          "circuit_id": "data_N32_A_r0016",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 16,
+          "shots": 32,
+          "rng_seed": null,
+          "memory": "10001000101001001001101111000010"
+        },
+        {
+          "circuit_id": "data_N32_A_r0017",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 17,
+          "shots": 32,
+          "rng_seed": null,
+          "memory": "10000011001000000100001110100010"
+        },
+        {
+          "circuit_id": "data_N32_B_r0017",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 17,
+          "shots": 32,
+          "rng_seed": null,
+          "memory": "11010000110000000000100000001001"
+        },
+        {
+          "circuit_id": "data_N32_B_r0018",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 18,
+          "shots": 32,
+          "rng_seed": null,
+          "memory": "00100000000100001000011001110111"
+        },
+        {
+          "circuit_id": "data_N32_A_r0018",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 18,
+          "shots": 32,
+          "rng_seed": null,
+          "memory": "10000000100100000100001010110010"
+        },
+        {
+          "circuit_id": "data_N32_A_r0019",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 19,
+          "shots": 32,
+          "rng_seed": null,
+          "memory": "00000100000010010000001000100000"
+        },
+        {
+          "circuit_id": "data_N32_B_r0019",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 19,
+          "shots": 32,
+          "rng_seed": null,
+          "memory": "01100000000000101001000101100010"
+        },
+        {
+          "circuit_id": "data_N32_A_r0020",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 20,
+          "shots": 32,
+          "rng_seed": null,
+          "memory": "00011100110010111001100100111001"
+        },
+        {
+          "circuit_id": "data_N32_B_r0020",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 20,
+          "shots": 32,
+          "rng_seed": null,
+          "memory": "00110100000000001000100010100010"
+        },
+        {
+          "circuit_id": "data_N32_A_r0021",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 21,
+          "shots": 32,
+          "rng_seed": null,
+          "memory": "01100001001000110000011000100111"
+        },
+        {
+          "circuit_id": "data_N32_B_r0021",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 21,
+          "shots": 32,
+          "rng_seed": null,
+          "memory": "00011001000000000000000001000100"
+        },
+        {
+          "circuit_id": "data_N32_B_r0022",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 22,
+          "shots": 32,
+          "rng_seed": null,
+          "memory": "00001000111001010100000101000101"
+        },
+        {
+          "circuit_id": "data_N32_A_r0022",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 22,
+          "shots": 32,
+          "rng_seed": null,
+          "memory": "01000000000000000001000001000000"
+        },
+        {
+          "circuit_id": "data_N32_A_r0023",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 23,
+          "shots": 32,
+          "rng_seed": null,
+          "memory": "00110010100000100000101001010110"
+        },
+        {
+          "circuit_id": "data_N32_B_r0023",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 23,
+          "shots": 32,
+          "rng_seed": null,
+          "memory": "00001010010011010000000000110001"
+        },
+        {
+          "circuit_id": "data_N32_B_r0024",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 24,
+          "shots": 32,
+          "rng_seed": null,
+          "memory": "11010000011010000000100100000110"
+        },
+        {
+          "circuit_id": "data_N32_A_r0024",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 24,
+          "shots": 32,
+          "rng_seed": null,
+          "memory": "10010000001001000000101010001100"
+        }
+      ],
+      "execution": {
+        "mode": "device",
+        "sdk_job_id": "01a2c1e1-43fe-753b-bbc6-b5aa75d9dbad",
+        "use_timeslot": false,
+        "calibration_set_id": "e8bdd568-22ac-49fd-90a5-e096d220be55",
+        "calibration_set_id_source": "result",
+        "observed_calibration_set_id": "e8bdd568-22ac-49fd-90a5-e096d220be55",
+        "submitted_utc": "2026-12-29T12:58:15.081163+00:00",
+        "completed_utc": "2026-12-29T12:58:17.178960+00:00",
+        "wall_seconds": 2.0986762046813965,
+        "device_rng_seeded": false
+      },
+      "wall_seconds": 2.098792314529419
+    },
+    {
+      "job_id": "data_N8",
+      "kind": "data",
+      "shots_per_circuit": 8,
+      "n_circuits": 50,
+      "total_shots": 400,
+      "circuits": [
+        {
+          "circuit_id": "data_N8_B_r0000",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 0,
+          "shots": 8,
+          "rng_seed": null,
+          "memory": "01101100"
+        },
+        {
+          "circuit_id": "data_N8_A_r0000",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 0,
+          "shots": 8,
+          "rng_seed": null,
+          "memory": "10011001"
+        },
+        {
+          "circuit_id": "data_N8_B_r0001",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 1,
+          "shots": 8,
+          "rng_seed": null,
+          "memory": "10100100"
+        },
+        {
+          "circuit_id": "data_N8_A_r0001",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 1,
+          "shots": 8,
+          "rng_seed": null,
+          "memory": "00000000"
+        },
+        {
+          "circuit_id": "data_N8_B_r0002",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 2,
+          "shots": 8,
+          "rng_seed": null,
+          "memory": "10001010"
+        },
+        {
+          "circuit_id": "data_N8_A_r0002",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 2,
+          "shots": 8,
+          "rng_seed": null,
+          "memory": "01010011"
+        },
+        {
+          "circuit_id": "data_N8_A_r0003",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 3,
+          "shots": 8,
+          "rng_seed": null,
+          "memory": "00010110"
+        },
+        {
+          "circuit_id": "data_N8_B_r0003",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 3,
+          "shots": 8,
+          "rng_seed": null,
+          "memory": "01000010"
+        },
+        {
+          "circuit_id": "data_N8_A_r0004",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 4,
+          "shots": 8,
+          "rng_seed": null,
+          "memory": "00010000"
+        },
+        {
+          "circuit_id": "data_N8_B_r0004",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 4,
+          "shots": 8,
+          "rng_seed": null,
+          "memory": "00010000"
+        },
+        {
+          "circuit_id": "data_N8_B_r0005",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 5,
+          "shots": 8,
+          "rng_seed": null,
+          "memory": "10110000"
+        },
+        {
+          "circuit_id": "data_N8_A_r0005",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 5,
+          "shots": 8,
+          "rng_seed": null,
+          "memory": "00110110"
+        },
+        {
+          "circuit_id": "data_N8_A_r0006",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 6,
+          "shots": 8,
+          "rng_seed": null,
+          "memory": "11001010"
+        },
+        {
+          "circuit_id": "data_N8_B_r0006",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 6,
+          "shots": 8,
+          "rng_seed": null,
+          "memory": "00001000"
+        },
+        {
+          "circuit_id": "data_N8_B_r0007",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 7,
+          "shots": 8,
+          "rng_seed": null,
+          "memory": "00100000"
+        },
+        {
+          "circuit_id": "data_N8_A_r0007",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 7,
+          "shots": 8,
+          "rng_seed": null,
+          "memory": "00001110"
+        },
+        {
+          "circuit_id": "data_N8_B_r0008",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 8,
+          "shots": 8,
+          "rng_seed": null,
+          "memory": "00001010"
+        },
+        {
+          "circuit_id": "data_N8_A_r0008",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 8,
+          "shots": 8,
+          "rng_seed": null,
+          "memory": "10000100"
+        },
+        {
+          "circuit_id": "data_N8_B_r0009",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 9,
+          "shots": 8,
+          "rng_seed": null,
+          "memory": "10001110"
+        },
+        {
+          "circuit_id": "data_N8_A_r0009",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 9,
+          "shots": 8,
+          "rng_seed": null,
+          "memory": "10011000"
+        },
+        {
+          "circuit_id": "data_N8_B_r0010",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 10,
+          "shots": 8,
+          "rng_seed": null,
+          "memory": "00101011"
+        },
+        {
+          "circuit_id": "data_N8_A_r0010",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 10,
+          "shots": 8,
+          "rng_seed": null,
+          "memory": "10011100"
+        },
+        {
+          "circuit_id": "data_N8_B_r0011",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 11,
+          "shots": 8,
+          "rng_seed": null,
+          "memory": "00000010"
+        },
+        {
+          "circuit_id": "data_N8_A_r0011",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 11,
+          "shots": 8,
+          "rng_seed": null,
+          "memory": "00000001"
+        },
+        {
+          "circuit_id": "data_N8_B_r0012",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 12,
+          "shots": 8,
+          "rng_seed": null,
+          "memory": "00100010"
+        },
+        {
+          "circuit_id": "data_N8_A_r0012",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 12,
+          "shots": 8,
+          "rng_seed": null,
+          "memory": "00010010"
+        },
+        {
+          "circuit_id": "data_N8_B_r0013",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 13,
+          "shots": 8,
+          "rng_seed": null,
+          "memory": "01000110"
+        },
+        {
+          "circuit_id": "data_N8_A_r0013",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 13,
+          "shots": 8,
+          "rng_seed": null,
+          "memory": "11111110"
+        },
+        {
+          "circuit_id": "data_N8_A_r0014",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 14,
+          "shots": 8,
+          "rng_seed": null,
+          "memory": "00110010"
+        },
+        {
+          "circuit_id": "data_N8_B_r0014",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 14,
+          "shots": 8,
+          "rng_seed": null,
+          "memory": "10111000"
+        },
+        {
+          "circuit_id": "data_N8_A_r0015",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 15,
+          "shots": 8,
+          "rng_seed": null,
+          "memory": "00010100"
+        },
+        {
+          "circuit_id": "data_N8_B_r0015",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 15,
+          "shots": 8,
+          "rng_seed": null,
+          "memory": "00000100"
+        },
+        {
+          "circuit_id": "data_N8_A_r0016",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 16,
+          "shots": 8,
+          "rng_seed": null,
+          "memory": "00001011"
+        },
+        {
+          "circuit_id": "data_N8_B_r0016",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 16,
+          "shots": 8,
+          "rng_seed": null,
+          "memory": "10101010"
+        },
+        {
+          "circuit_id": "data_N8_B_r0017",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 17,
+          "shots": 8,
+          "rng_seed": null,
+          "memory": "01110000"
+        },
+        {
+          "circuit_id": "data_N8_A_r0017",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 17,
+          "shots": 8,
+          "rng_seed": null,
+          "memory": "01000000"
+        },
+        {
+          "circuit_id": "data_N8_A_r0018",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 18,
+          "shots": 8,
+          "rng_seed": null,
+          "memory": "00001000"
+        },
+        {
+          "circuit_id": "data_N8_B_r0018",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 18,
+          "shots": 8,
+          "rng_seed": null,
+          "memory": "10100000"
+        },
+        {
+          "circuit_id": "data_N8_B_r0019",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 19,
+          "shots": 8,
+          "rng_seed": null,
+          "memory": "00100100"
+        },
+        {
+          "circuit_id": "data_N8_A_r0019",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 19,
+          "shots": 8,
+          "rng_seed": null,
+          "memory": "01100000"
+        },
+        {
+          "circuit_id": "data_N8_B_r0020",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 20,
+          "shots": 8,
+          "rng_seed": null,
+          "memory": "01010000"
+        },
+        {
+          "circuit_id": "data_N8_A_r0020",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 20,
+          "shots": 8,
+          "rng_seed": null,
+          "memory": "00010101"
+        },
+        {
+          "circuit_id": "data_N8_B_r0021",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 21,
+          "shots": 8,
+          "rng_seed": null,
+          "memory": "00100000"
+        },
+        {
+          "circuit_id": "data_N8_A_r0021",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 21,
+          "shots": 8,
+          "rng_seed": null,
+          "memory": "11000000"
+        },
+        {
+          "circuit_id": "data_N8_B_r0022",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 22,
+          "shots": 8,
+          "rng_seed": null,
+          "memory": "01001001"
+        },
+        {
+          "circuit_id": "data_N8_A_r0022",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 22,
+          "shots": 8,
+          "rng_seed": null,
+          "memory": "10111000"
+        },
+        {
+          "circuit_id": "data_N8_B_r0023",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 23,
+          "shots": 8,
+          "rng_seed": null,
+          "memory": "00011000"
+        },
+        {
+          "circuit_id": "data_N8_A_r0023",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 23,
+          "shots": 8,
+          "rng_seed": null,
+          "memory": "10101100"
+        },
+        {
+          "circuit_id": "data_N8_B_r0024",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 24,
+          "shots": 8,
+          "rng_seed": null,
+          "memory": "00000000"
+        },
+        {
+          "circuit_id": "data_N8_A_r0024",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 24,
+          "shots": 8,
+          "rng_seed": null,
+          "memory": "00101010"
+        }
+      ],
+      "execution": {
+        "mode": "device",
+        "sdk_job_id": "01a2c1e1-4c23-722e-8741-80c46adb2882",
+        "use_timeslot": false,
+        "calibration_set_id": "e8bdd568-22ac-49fd-90a5-e096d220be55",
+        "calibration_set_id_source": "result",
+        "observed_calibration_set_id": "e8bdd568-22ac-49fd-90a5-e096d220be55",
+        "submitted_utc": "2026-12-29T12:58:17.182905+00:00",
+        "completed_utc": "2026-12-29T12:58:19.250697+00:00",
+        "wall_seconds": 2.0685818195343018,
+        "device_rng_seeded": false
+      },
+      "wall_seconds": 2.068675994873047
+    },
+    {
+      "job_id": "data_N256",
+      "kind": "data",
+      "shots_per_circuit": 256,
+      "n_circuits": 50,
+      "total_shots": 12800,
+      "circuits": [
+        {
+          "circuit_id": "data_N256_A_r0000",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 0,
+          "shots": 256,
+          "rng_seed": null,
+          "memory": "0000100001101110100000000011101001010011100000100010000111010100011001000001000000010000000011100010010101000100000000000100010101100001000010010010111000000100001000011000010010000000001100100000101101010110010100111010010101001000000001000000100110101010"
+        },
+        {
+          "circuit_id": "data_N256_B_r0000",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 0,
+          "shots": 256,
+          "rng_seed": null,
+          "memory": "0110000010000000110100000101001100100010010000101110110100000001110100010000001110110111010011010001111001000000011000000001000101000000000001000101010010010010010000001000000100001001100010001010000011100100100010100100001000000000010100011001010000001011"
+        },
+        {
+          "circuit_id": "data_N256_B_r0001",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 1,
+          "shots": 256,
+          "rng_seed": null,
+          "memory": "0000011101010000010100010101111000001010010100100000000000000000010111000100000101001100000101000100001000001000000011011001010011100001000000000100011001001000000000100100000000010010011100010000000100010011011100110001001100110000001100111001000010100001"
+        },
+        {
+          "circuit_id": "data_N256_A_r0001",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 1,
+          "shots": 256,
+          "rng_seed": null,
+          "memory": "0001010000100001010100000101010010001000001000101000000001000000000110100010110100100000010101000011010000010100010000100011011100100010100101000010000010000101100101000000000100011011100000001000000010101010100010000111001011110000010000100010000011100000"
+        },
+        {
+          "circuit_id": "data_N256_A_r0002",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 2,
+          "shots": 256,
+          "rng_seed": null,
+          "memory": "1110000010000100000011010101000000100100110000001000010000100101001010000011110110000110010100000000100000000100010000011101010000000001000100010000000001100100000110010000010001100000010001000100001010001110111110000010011001000000001010000100100010110000"
+        },
+        {
+          "circuit_id": "data_N256_B_r0002",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 2,
+          "shots": 256,
+          "rng_seed": null,
+          "memory": "0000000001100110010010000000011010001100010011000000000000010000110000001000101011000000000110010011100111010010000000000010010100000011111010100000000010001001100100111001010000100100001111100100010101000100000000101101110001001000000011010100010000110001"
+        },
+        {
+          "circuit_id": "data_N256_A_r0003",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 3,
+          "shots": 256,
+          "rng_seed": null,
+          "memory": "1111000001000010011000010000100001101001000000101100000001000010000111000000010000000110011010000010011101001000010011000000011000101101110101011000001000100010110110000000001000011001100000011001010100100111000100001111000000100010111010010010101101010100"
+        },
+        {
+          "circuit_id": "data_N256_B_r0003",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 3,
+          "shots": 256,
+          "rng_seed": null,
+          "memory": "1000010001011100100000100111001000110010000000100000000011100100001000000111000001111000010101000110000000100100000001000110001010000010000001001001010110111101100000001100001110001100000000000101001001001000000110011111001100100011011000000010000000000000"
+        },
+        {
+          "circuit_id": "data_N256_B_r0004",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 4,
+          "shots": 256,
+          "rng_seed": null,
+          "memory": "0000010110000000010000010101000100001101000110000101000000000101010010000000110011100100101000000111000000001010001000000100000010000000000000011000001000000011111001001010000010110100101010011110100110001111001011000000001000110111000000010000000001110010"
+        },
+        {
+          "circuit_id": "data_N256_A_r0004",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 4,
+          "shots": 256,
+          "rng_seed": null,
+          "memory": "0010000001000001100010001010100000100000010000000110100100000100000001100011001101010010001100000100101000011010000000000111100001000101000010100111001000100100101000111100000001000110101011100100110111010000001000001100001010000001001000110001001001010100"
+        },
+        {
+          "circuit_id": "data_N256_A_r0005",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 5,
+          "shots": 256,
+          "rng_seed": null,
+          "memory": "0100100000000000001001001000001000000100101011111001110001000000000010000100000000011100010000001000110000000010100000000010011100010100010100000000000000001000100011010010100110000000100010000000001011110110110100001001000000000000011010010010000100000110"
+        },
+        {
+          "circuit_id": "data_N256_B_r0005",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 5,
+          "shots": 256,
+          "rng_seed": null,
+          "memory": "0000010110001100111110000010011010100001000000000110010100010010100100100001001110110110011000000001001001010010110100100011010101000000100000000000011010001000000010001000101000110101110001000111100011001010000100101110000100100000010110010011011011000010"
+        },
+        {
+          "circuit_id": "data_N256_B_r0006",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 6,
+          "shots": 256,
+          "rng_seed": null,
+          "memory": "1001000010110000000000000100000101100001000011110010100001000100010000100010010011000110010010010100001001001000000011111010100100010000001000100000000000010100110101010011000000000000000010100001001010100111000100001101001001010000101000110010001001011000"
+        },
+        {
+          "circuit_id": "data_N256_A_r0006",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 6,
+          "shots": 256,
+          "rng_seed": null,
+          "memory": "0001000000000100000110001100101100010010110101001010000101101001111000001010001000011001101000001111100010001110000000110010010010000101011000010010000100011011100010001000000000110000100111101100100011000000110000011100001000100001000100000010101010000110"
+        },
+        {
+          "circuit_id": "data_N256_B_r0007",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 7,
+          "shots": 256,
+          "rng_seed": null,
+          "memory": "0000000110010100001001100100000001010000010000000001000001100100110110001000000000000010100100100110011000011000100100100001011010011010011010000111000000000100000000011100011110100000001101000010000000100000111100010100000000011000011110100000010100010011"
+        },
+        {
+          "circuit_id": "data_N256_A_r0007",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 7,
+          "shots": 256,
+          "rng_seed": null,
+          "memory": "0101011100101001000101101111100000000010100110000010001010010101100100100010010011010001111001000001101100000100000010000000100000110000110011000100000000000000010010111000010100001001011001010000000010000000011100000000010010010001111001001000001101100000"
+        },
+        {
+          "circuit_id": "data_N256_A_r0008",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 8,
+          "shots": 256,
+          "rng_seed": null,
+          "memory": "0010010000001000000001000010000001001001000001010000000100100000001000011010011010000001101001010101100000100010000100011100010000001101100001001000001100110100100010000100000000010000000001000010001010100010001010010010001101001110001010011111011111000000"
+        },
+        {
+          "circuit_id": "data_N256_B_r0008",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 8,
+          "shots": 256,
+          "rng_seed": null,
+          "memory": "0000010000100100101010001001100010001000000111000011000000101101000101010100001000000001100100110000000000011001000011000000011010010101000000000000000101000001101101101100000000001000001111000111000000011000100000000000000110010000100110010010000010000001"
+        },
+        {
+          "circuit_id": "data_N256_B_r0009",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 9,
+          "shots": 256,
+          "rng_seed": null,
+          "memory": "1100001011110011000100101000000100110000000010100000011011000000001001000101010010001000011111000001100100100001010000011011100000010110101000010000000100001101001110000100000000000010000001001010100000000000000110000010000000000001001110001010101001101001"
+        },
+        {
+          "circuit_id": "data_N256_A_r0009",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 9,
+          "shots": 256,
+          "rng_seed": null,
+          "memory": "0100100001001001101000000010011001001000000000000010011001001100100100000100100000000010000000000011010000101011000011000111001110110110001011000000001000001001011000001100100000100001010010010110011101000000010010010001000000111111000100001100000000010000"
+        },
+        {
+          "circuit_id": "data_N256_B_r0010",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 10,
+          "shots": 256,
+          "rng_seed": null,
+          "memory": "1010000000000000000101100010000100001010100000010000100000001000000100000001001010010000000111101000010100010001000100000001100100010001011000111100000010111110011010010010110011000000100010000000101010011000000100110000111110000010100000000101000001010100"
+        },
+        {
+          "circuit_id": "data_N256_A_r0010",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 10,
+          "shots": 256,
+          "rng_seed": null,
+          "memory": "0111101000011000011000001000000000010111000000000000000000101010010100000010000110011111000100010000010000001110010001000000100000000100100111001100000000000000010110000110000110101100000010000100000000010100100011000100000010100101001110100010100100011011"
+        },
+        {
+          "circuit_id": "data_N256_B_r0011",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 11,
+          "shots": 256,
+          "rng_seed": null,
+          "memory": "0000101100001000010010111001000110100001000010010100001001000110010001001000001010101010110001000000000010110001000100101000010110001001011000001100001010100000101011010001011000001001010000001000000011001000010010000001001000010000000100110000001010110000"
+        },
+        {
+          "circuit_id": "data_N256_A_r0011",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 11,
+          "shots": 256,
+          "rng_seed": null,
+          "memory": "1000000010000001001000000010000100001001001001000001011010100110100111010010101000001011101010001011000101110011001000001110100010011000000100101100010110000000000110100100100001000000010011010000100011101011100100000100100011001000010000110001100000001011"
+        },
+        {
+          "circuit_id": "data_N256_A_r0012",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 12,
+          "shots": 256,
+          "rng_seed": null,
+          "memory": "0000010010100010010001000010000000010001000000010001010110110110000100001000100010000111100010000100010001000010010110010100000010001001000000000011001000011001001101000000011000010100100110010000100010000011000000000000000000011101000000111110000000100010"
+        },
+        {
+          "circuit_id": "data_N256_B_r0012",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 12,
+          "shots": 256,
+          "rng_seed": null,
+          "memory": "0101001000001000000010100100000001100000001001100010101000000010101010000000000010000001000000100001100010010010010000000011000010000101010001100100010010000001000000001000000001000010010001111100001101001000000000000000010000100010011010100101011000001110"
+        },
+        {
+          "circuit_id": "data_N256_B_r0013",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 13,
+          "shots": 256,
+          "rng_seed": null,
+          "memory": "0001100000000101000110100101001010000000000110010000110110101001001100010110010001001010000100101000101000110001001000011010101100000100010100000100001010001010110000011000110000100000000101101101000010011000001000000110000011000000110000000100110110001110"
+        },
+        {
+          "circuit_id": "data_N256_A_r0013",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 13,
+          "shots": 256,
+          "rng_seed": null,
+          "memory": "0000000000001100001000010010001010010000001001111000000101100001000000000001000010000100010000111100000100100111001110000001000110001010100110000110110110101001101000010101101101100000010000000100000011000000001100010001000000100001110011111011010100000010"
+        },
+        {
+          "circuit_id": "data_N256_A_r0014",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 14,
+          "shots": 256,
+          "rng_seed": null,
+          "memory": "0100100011000101000101000110001001001101000101001000100011100000011000100010001010110100110000000010001001011000111111011001010001000011000000000000000010000010000011001000001010001001000000100010101101000010110010000001011100110001000000000110000001000010"
+        },
+        {
+          "circuit_id": "data_N256_B_r0014",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 14,
+          "shots": 256,
+          "rng_seed": null,
+          "memory": "0010011010001010011011100001010000010011000100100111010100010100010011001001000100100001101000010110001000001011000111000011101100101011001100001111110010001100101001001100001110001100101100100000000000001010000000000000000000000000001001001010100000000001"
+        },
+        {
+          "circuit_id": "data_N256_B_r0015",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 15,
+          "shots": 256,
+          "rng_seed": null,
+          "memory": "1000011100100001000111100001101010000000000011000011101000011001010001000100110110010111000010101110001000010000100100000000000000100001000000010011000101100000011011000011000010101000001001000000100000110011100000101101010010010001001110101001000010001001"
+        },
+        {
+          "circuit_id": "data_N256_A_r0015",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 15,
+          "shots": 256,
+          "rng_seed": null,
+          "memory": "0000000111000110000000001110000010000000000101110101010000011001001100011000100111001000010000011000001100000010100011101000000000011000011001111110100000011100010001110101000010010001000000000000101110110101101010101010101000011101001101101001000001110000"
+        },
+        {
+          "circuit_id": "data_N256_A_r0016",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 16,
+          "shots": 256,
+          "rng_seed": null,
+          "memory": "0100000101000110001000100000100010101110101010101010111000100000010000000110011001000000011110000110110000100000010001001001001010111010000001100000010000110011000000010100011110101010100001001101000001000100000101100100000010010110100000000010101100100000"
+        },
+        {
+          "circuit_id": "data_N256_B_r0016",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 16,
+          "shots": 256,
+          "rng_seed": null,
+          "memory": "1000000100111000001110100100100111000000100100110010000001001100000000100000101011000001000111000101001000000011110100011001100000000010000010010000110100001110000000000100010101110100000111000000011010000000100000010001000000011001100101001010000101011000"
+        },
+        {
+          "circuit_id": "data_N256_A_r0017",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 17,
+          "shots": 256,
+          "rng_seed": null,
+          "memory": "0011000000100100101001000000000011001000010010000100000001010000001001110011000011011010011111100111110100010011000000111100010100011000011000100100000100000101000000001000100011000001010011000001100111000001011000000100000010010010011001000000100010100000"
+        },
+        {
+          "circuit_id": "data_N256_B_r0017",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 17,
+          "shots": 256,
+          "rng_seed": null,
+          "memory": "0010000000110000000101100101100000000101000100100000000101100011100000110000010000000000100001000001011000111010101010001111010000110010000000001010100000101000100100110000100000000111000101001100101100000001001011101000000000100011110011110100100011001101"
+        },
+        {
+          "circuit_id": "data_N256_B_r0018",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 18,
+          "shots": 256,
+          "rng_seed": null,
+          "memory": "1000010000001000010011111100000001011100101000110000000001000000000100000101100000001000000001000110110010101001110001010001001010000000000000011101100100010000101000110100111100000100011010100001010000000101011000001110000100110100001010011110000000001010"
+        },
+        {
+          "circuit_id": "data_N256_A_r0018",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 18,
+          "shots": 256,
+          "rng_seed": null,
+          "memory": "1000011000100000000001011011011000100000010010101110010101001111001000101001100100100010001010100000000010111110001010010001000101000101000100100100001111010011010000000000100110000010000001000101000011011000000010001001100111000000000001101000010010000000"
+        },
+        {
+          "circuit_id": "data_N256_B_r0019",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 19,
+          "shots": 256,
+          "rng_seed": null,
+          "memory": "1100001000110110111000101010010000000001000000001100001011011000011000101010000010100000100010010100110101100110010001101000000100000101010010100100000100001010011000000101000000000000000010010100010001000110100000010001100000000011010010100110001000001101"
+        },
+        {
+          "circuit_id": "data_N256_A_r0019",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 19,
+          "shots": 256,
+          "rng_seed": null,
+          "memory": "1111110000000000000100000000100101101000000000010110000001000000010000100001000110000000101001001110001001000010001010111111110000101011110011100001000100010000000100100000100001000100010010000000000111010111101100010000000000000000100101000100000010001101"
+        },
+        {
+          "circuit_id": "data_N256_B_r0020",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 20,
+          "shots": 256,
+          "rng_seed": null,
+          "memory": "0000101100100011100000001000110101110000001101000010111000110100010011001111101010010000101010010000110100100000100010001011100100000000101010001000000001000110100011000000110101000001000010101000001001100000100010000000001010010011000100000100000010000010"
+        },
+        {
+          "circuit_id": "data_N256_A_r0020",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 20,
+          "shots": 256,
+          "rng_seed": null,
+          "memory": "0110001010001000000001000011010001011010101000000001100000010000100010000110000000010010010001100000010010111111001000111000001000110000001101101110000001000000001000100011000000011000000010000000010000000001010000011100101010000100000001000000111000011101"
+        },
+        {
+          "circuit_id": "data_N256_B_r0021",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 21,
+          "shots": 256,
+          "rng_seed": null,
+          "memory": "1010001101010000110001000000000001000000100000000111000100000001000000100001011110000010001110011011000100000110010101010000001000010100100101000000000110100100101000101110010000001100000010110011001000001100000011000011100101101001100110010001101101010010"
+        },
+        {
+          "circuit_id": "data_N256_A_r0021",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 21,
+          "shots": 256,
+          "rng_seed": null,
+          "memory": "1000111001100110001000010010100110010100100000000000010010010010001110011101000101000101001000000110000010010111110110010110000000011010010110000110010110101000000000100100000111101010000010100100110001110100000001011111010010000000000000001000110100100000"
+        },
+        {
+          "circuit_id": "data_N256_A_r0022",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 22,
+          "shots": 256,
+          "rng_seed": null,
+          "memory": "1000010000011000010000001000001000001110111001101000000001000001100001001100001101000001010001010001000100000000000001100110000000011000010110001000010000001011101000000101100110000000010100100000010010010000000000111110000010000100010100011001001011010000"
+        },
+        {
+          "circuit_id": "data_N256_B_r0022",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 22,
+          "shots": 256,
+          "rng_seed": null,
+          "memory": "1000011000000010001100001010000011111110001100000111100010100001111101111010101010000001010100011000001010000010010001000000000110000000011000000000101000110000101100001100100100000101010010001101110101011110000001011010100001011000010001100000101000000010"
+        },
+        {
+          "circuit_id": "data_N256_B_r0023",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 23,
+          "shots": 256,
+          "rng_seed": null,
+          "memory": "0101010100010110001010101000111110100101011111010000100001011000110010100000010110111001000000001000000011100011000000001011001000000000101110001001111000010001000101100100100010000110000101111010001010100100110010000000101111100111000000001001001011101010"
+        },
+        {
+          "circuit_id": "data_N256_A_r0023",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 23,
+          "shots": 256,
+          "rng_seed": null,
+          "memory": "1011100111000100011100010001100000010010100011100000010000100001000000000001001110110011001100001000000000001000000001111001000000000100100110110110001011000000110101011111101010010000100010001000100110011000110000000101010000011101010001000101001001100101"
+        },
+        {
+          "circuit_id": "data_N256_A_r0024",
+          "template_id": "data_A",
+          "dataset": "A",
+          "purpose": "neighbour_A",
+          "repeat": 24,
+          "shots": 256,
+          "rng_seed": null,
+          "memory": "0100010000000010000010000000001010000100110010000000000000000010100000100100000101101101000000000000100010010101001000010001010000010111100001000010110100110010011111001000100000010011010100000000000000010000100100110000000001010100001100010001110000100100"
+        },
+        {
+          "circuit_id": "data_N256_B_r0024",
+          "template_id": "data_B",
+          "dataset": "B",
+          "purpose": "neighbour_B",
+          "repeat": 24,
+          "shots": 256,
+          "rng_seed": null,
+          "memory": "1000001001000010011000000100100001100010001010010101011010100001101010101001100101000100011010011100100100001001000100000001100001100000111000010010001000101001000000001000000010001101001110000010010111000000001011001011010000000000000010001100100000011010"
+        }
+      ],
+      "execution": {
+        "mode": "device",
+        "sdk_job_id": "01a2c1e1-5451-7638-aed6-6f6cb3a21c05",
+        "use_timeslot": false,
+        "calibration_set_id": "e8bdd568-22ac-49fd-90a5-e096d220be55",
+        "calibration_set_id_source": "result",
+        "observed_calibration_set_id": "e8bdd568-22ac-49fd-90a5-e096d220be55",
+        "submitted_utc": "2026-12-29T12:58:19.255781+00:00",
+        "completed_utc": "2026-12-29T12:58:25.227013+00:00",
+        "wall_seconds": 5.972191333770752,
+        "device_rng_seeded": false
+      },
+      "wall_seconds": 5.972890377044678
+    },
+    {
+      "job_id": "calibration_post",
+      "kind": "calibration_post",
+      "shots_per_circuit": 1000,
+      "n_circuits": 2,
+      "total_shots": 2000,
+      "circuits": [
+        {
+          "circuit_id": "calibration_post_cal0",
+          "template_id": "cal0",
+          "dataset": null,
+          "purpose": "readout_0",
+          "repeat": null,
+          "shots": 1000,
+          "rng_seed": null,
+          "memory": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "circuit_id": "calibration_post_cal1",
+          "template_id": "cal1",
+          "dataset": null,
+          "purpose": "readout_1",
+          "repeat": null,
+          "shots": 1000,
+          "rng_seed": null,
+          "memory": "1111111111111111111111111111111111111111111111111111111111111111111111101111111101111111111111111111111111111111111110111110111111111111111011111111111111101111101111111111111110111111111111101111111111111111111111111111111111111111111111111111111111111111111111111111111110111111111111111111111111111111111111111111101111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111011111111111111011111101111111111111111111111111111111111111111111111111111110111111111111111111111111111011111111111111111111111111111111111111111111111111111111111110111111111111111101111111111011110111111111111111111111111111111111111111111111111111111111111111110111110111111111111101111111111111111111111111111111111111111111111011111111111111111111111111111111111111111111111111111111111111111111111111111101111111111111111111111111111111111111111111111111111111111111111111111111111111111110111111111111111111111111111111111111110111111011111111011111111101111111111111111111111"
+        }
+      ],
+      "execution": {
+        "mode": "device",
+        "sdk_job_id": "01a2c1e1-6b9c-7213-b1a0-725f8d0ae6ef",
+        "use_timeslot": false,
+        "calibration_set_id": "e8bdd568-22ac-49fd-90a5-e096d220be55",
+        "calibration_set_id_source": "result",
+        "observed_calibration_set_id": "e8bdd568-22ac-49fd-90a5-e096d220be55",
+        "submitted_utc": "2026-12-29T12:58:25.232146+00:00",
+        "completed_utc": "2026-12-29T12:58:28.644914+00:00",
+        "wall_seconds": 3.4129223823547363,
+        "device_rng_seeded": false
+      },
+      "wall_seconds": 3.4130146503448486
+    }
+  ],
+  "environment": {
+    "timestamp_utc": "2026-12-29T12:58:28.650312+00:00",
+    "python": "3.13.18",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "git_commit": "6a907a561e70492e2966cb7b2b57f90524907316",
+    "command": "/content/federated-dp-vql/hardware/iqm/exp_h4_shot_privacy.py --mode device --preset quick --url https://resonance.iqm.tech/ --quantum-computer garnet --qubit-name QB1 --out /content/h4_iqm_quick.json",
+    "packages": {
+      "qiskit": "2.1.2",
+      "qiskit-aer": "0.17.2",
+      "iqm-client": "37.1.1"
+    }
+  },
+  "analysis": {
+    "counts_summary": {
+      "jobs": 8,
+      "data_circuits": 300,
+      "data_shots": 25200,
+      "calibration_shots": 4000,
+      "total_shots": 29200,
+      "shot_grid": [
+        8,
+        16,
+        32,
+        64,
+        128,
+        256
+      ],
+      "repeats": 25,
+      "cal_shots": 1000
+    },
+    "calibration": {
+      "pre": {
+        "n_cal0": 1000,
+        "flips_0_to_1": 4,
+        "r0_P1given0": 0.004,
+        "r0_wilson_ci95": [
+          0.0015565881404084308,
+          0.010239556277262253
+        ],
+        "n_cal1": 1000,
+        "flips_1_to_0": 19,
+        "r1_P0given1": 0.019,
+        "r1_wilson_ci95": [
+          0.012196885750790904,
+          0.02948445591231312
+        ],
+        "r_sym": 0.0115,
+        "note": "measured on |0> and |1> calibration circuits in this phase"
+      },
+      "post": {
+        "n_cal0": 1000,
+        "flips_0_to_1": 5,
+        "r0_P1given0": 0.005,
+        "r0_wilson_ci95": [
+          0.0021375355273244596,
+          0.011650955373375113
+        ],
+        "n_cal1": 1000,
+        "flips_1_to_0": 30,
+        "r1_P0given1": 0.03,
+        "r1_wilson_ci95": [
+          0.0210937388288347,
+          0.042503414147587126
+        ],
+        "r_sym": 0.017499999999999998,
+        "note": "measured on |0> and |1> calibration circuits in this phase"
+      },
+      "pooled": {
+        "n_cal0": 2000,
+        "flips_0_to_1": 9,
+        "r0_P1given0": 0.0045,
+        "r0_wilson_ci95": [
+          0.0023692806369618345,
+          0.008530513218759823
+        ],
+        "n_cal1": 2000,
+        "flips_1_to_0": 49,
+        "r1_P0given1": 0.0245,
+        "r1_wilson_ci95": [
+          0.01858163028213664,
+          0.032241481682334906
+        ],
+        "r_sym": 0.0145
+      },
+      "asymmetry_test_id": "calibration_asymmetry_r0_vs_r1",
+      "drift_test_ids": [
+        "calibration_drift_r0_pre_vs_post",
+        "calibration_drift_r1_pre_vs_post"
+      ],
+      "drift_differences": {
+        "r0_pre_minus_post": -0.001,
+        "r1_pre_minus_post": -0.011,
+        "r_sym_pre_minus_post": -0.005999999999999998
+      }
+    },
+    "readout_model": {
+      "r_sym_pooled": 0.0145,
+      "r_sym_source": "pooled calibration_pre + calibration_post; (r0 + r1) / 2",
+      "mu": 0.25,
+      "Delta": 0.005,
+      "mu_r": 0.25725,
+      "Delta_r": 0.004855,
+      "ideal_ratio_Delta_over_mu": 0.02,
+      "readout_ratio_Delta_r_over_mu_r": 0.018872691933916424,
+      "readout_improves_ratio": true,
+      "theorem_hypotheses_fit": true,
+      "symmetric_formula": "mu_r = (1 - 2 r_sym) mu + r_sym; Delta_r = (1 - 2 r_sym) Delta",
+      "corrected_p_formula": "(p_hat_observed - r0) / (1 - r0 - r1)",
+      "caveat": "The Lean readout theorem assumes a symmetric flip rate r; r0, r1, their asymmetry test and the pre/post drift tests are reported explicitly."
+    },
+    "datasets": {
+      "A": {
+        "n_circuits": 150,
+        "total_shots": 12600,
+        "ones": 4031,
+        "p_hat_observed": 0.31992063492063494,
+        "wilson_ci95": [
+          0.3118320894813035,
+          0.3281189512528595
+        ],
+        "p_hat_corrected_asymmetric": 0.3248410246350514,
+        "p_hat_corrected_symmetric": 0.31454236346100406,
+        "bootstrap_ci95_p_hat_cluster": [
+          0.31261904761904763,
+          0.3269861111111111
+        ],
+        "interval_check": {
+          "interval": [
+            0.25725,
+            0.74275
+          ],
+          "mu_r": 0.25725,
+          "point_inside": true,
+          "wilson_ci95_inside": true,
+          "note": "raw observed probability compared with [mu_r, 1-mu_r]"
+        }
+      },
+      "B": {
+        "n_circuits": 150,
+        "total_shots": 12600,
+        "ones": 3982,
+        "p_hat_observed": 0.31603174603174605,
+        "wilson_ci95": [
+          0.30797091451680625,
+          0.32420471898772873
+        ],
+        "p_hat_corrected_asymmetric": 0.320835989734033,
+        "p_hat_corrected_symmetric": 0.3105373285599856,
+        "bootstrap_ci95_p_hat_cluster": [
+          0.30944246031746037,
+          0.3229365079365079
+        ],
+        "interval_check": {
+          "interval": [
+            0.25725,
+            0.74275
+          ],
+          "mu_r": 0.25725,
+          "point_inside": true,
+          "wilson_ci95_inside": true,
+          "note": "raw observed probability compared with [mu_r, 1-mu_r]"
+        }
+      }
+    },
+    "difference_B_minus_A": {
+      "estimate_p_B_minus_p_A": -0.003888888888888886,
+      "bootstrap_ci95_cluster": [
+        -0.014208333333333349,
+        0.005874999999999979
+      ],
+      "expected_ideal_Delta": 0.005,
+      "expected_readout_Delta_r": 0.004855
+    },
+    "privacy_comparison": [
+      {
+        "N": 8,
+        "below_or_at_free_threshold": true,
+        "theorem_bound_ideal": 0.15842101836943784,
+        "theorem_bound_readout": 0.14957449697224673,
+        "exact_endpoint_loss_at_floor_mu_r": 0.14957449697224673,
+        "exact_endpoint_loss_at_floor_le_readout_bound": true,
+        "readout_bound_le_ideal_bound": true,
+        "empirical_endpoint_loss_from_pooled_p_hats": 0.0978422279441936,
+        "empirical_endpoint_loss_bootstrap_ci95": [
+          0.004061151794324703,
+          0.3568849506650023
+        ],
+        "empirical_loss_le_readout_bound": true,
+        "stratum_p_hat_A": 0.35,
+        "stratum_p_hat_B": 0.29,
+        "stratum_empirical_endpoint_loss": 1.5044178520235179
+      },
+      {
+        "N": 16,
+        "below_or_at_free_threshold": true,
+        "theorem_bound_ideal": 0.3168420367388757,
+        "theorem_bound_readout": 0.29914899394449346,
+        "exact_endpoint_loss_at_floor_mu_r": 0.29914899394449346,
+        "exact_endpoint_loss_at_floor_le_readout_bound": true,
+        "readout_bound_le_ideal_bound": true,
+        "empirical_endpoint_loss_from_pooled_p_hats": 0.1956844558883872,
+        "empirical_endpoint_loss_bootstrap_ci95": [
+          0.008122303588649406,
+          0.7137699013300046
+        ],
+        "empirical_loss_le_readout_bound": true,
+        "stratum_p_hat_A": 0.3725,
+        "stratum_p_hat_B": 0.345,
+        "stratum_empirical_endpoint_loss": 1.2270819326120732
+      },
+      {
+        "N": 32,
+        "below_or_at_free_threshold": true,
+        "theorem_bound_ideal": 0.6336840734777514,
+        "theorem_bound_readout": 0.5982979878889869,
+        "exact_endpoint_loss_at_floor_mu_r": 0.5982979878889869,
+        "exact_endpoint_loss_at_floor_le_readout_bound": true,
+        "readout_bound_le_ideal_bound": true,
+        "empirical_endpoint_loss_from_pooled_p_hats": 0.3913689117767744,
+        "empirical_endpoint_loss_bootstrap_ci95": [
+          0.016244607177298812,
+          1.4275398026600092
+        ],
+        "empirical_loss_le_readout_bound": true,
+        "stratum_p_hat_A": 0.2975,
+        "stratum_p_hat_B": 0.28375,
+        "stratum_empirical_endpoint_loss": 1.5142609980823027
+      },
+      {
+        "N": 64,
+        "below_or_at_free_threshold": false,
+        "theorem_bound_ideal": 1.2673681469555027,
+        "theorem_bound_readout": 1.1965959757779738,
+        "exact_endpoint_loss_at_floor_mu_r": 1.1965959757779738,
+        "exact_endpoint_loss_at_floor_le_readout_bound": true,
+        "readout_bound_le_ideal_bound": true,
+        "empirical_endpoint_loss_from_pooled_p_hats": 0.7827378235535488,
+        "empirical_endpoint_loss_bootstrap_ci95": [
+          0.032489214354597624,
+          2.8550796053200185
+        ],
+        "empirical_loss_le_readout_bound": true,
+        "stratum_p_hat_A": 0.33375,
+        "stratum_p_hat_B": 0.309375,
+        "stratum_empirical_endpoint_loss": 4.853636889056287
+      },
+      {
+        "N": 128,
+        "below_or_at_free_threshold": false,
+        "theorem_bound_ideal": 2.5347362939110054,
+        "theorem_bound_readout": 2.3931919515559477,
+        "exact_endpoint_loss_at_floor_mu_r": 2.3931919515559477,
+        "exact_endpoint_loss_at_floor_le_readout_bound": true,
+        "readout_bound_le_ideal_bound": true,
+        "empirical_endpoint_loss_from_pooled_p_hats": 1.5654756471070976,
+        "empirical_endpoint_loss_bootstrap_ci95": [
+          0.06497842870919525,
+          5.710159210640037
+        ],
+        "empirical_loss_le_readout_bound": true,
+        "stratum_p_hat_A": 0.320625,
+        "stratum_p_hat_B": 0.32125,
+        "stratum_empirical_endpoint_loss": 0.2492697964026405
+      },
+      {
+        "N": 256,
+        "below_or_at_free_threshold": false,
+        "theorem_bound_ideal": 5.069472587822011,
+        "theorem_bound_readout": 4.786383903111895,
+        "exact_endpoint_loss_at_floor_mu_r": 4.786383903111895,
+        "exact_endpoint_loss_at_floor_le_readout_bound": true,
+        "readout_bound_le_ideal_bound": true,
+        "empirical_endpoint_loss_from_pooled_p_hats": 3.1309512942141953,
+        "empirical_endpoint_loss_bootstrap_ci95": [
+          0.1299568574183905,
+          11.420318421280074
+        ],
+        "empirical_loss_le_readout_bound": true,
+        "stratum_p_hat_A": 0.3146875,
+        "stratum_p_hat_B": 0.318125,
+        "stratum_empirical_endpoint_loss": 2.7812619243278496
+      }
+    ],
+    "binomial_diagnostics": [
+      {
+        "dataset": "A",
+        "N": 8,
+        "n_circuits": 25,
+        "p_hat_at_N": 0.35,
+        "p_hat_wilson_ci95": [
+          0.28728824127358077,
+          0.4183653566395992
+        ],
+        "chi2_gof": {
+          "applicable": true,
+          "n_circuits": 25,
+          "shots_per_circuit": 8,
+          "p_hat": 0.35,
+          "n_bins": 3,
+          "df": 1,
+          "statistic": 0.10472944970626513,
+          "p_value": 0.7462262762757976,
+          "bins": [
+            {
+              "k_min": 0,
+              "k_max": 2,
+              "observed": 10,
+              "expected": 10.695341426757789
+            },
+            {
+              "k_min": 3,
+              "k_max": 3,
+              "observed": 7,
+              "expected": 6.964644476562489
+            },
+            {
+              "k_min": 4,
+              "k_max": 8,
+              "observed": 8,
+              "expected": 7.340014096679674
+            }
+          ],
+          "min_expected": 5.0
+        },
+        "chi2_gof_test_id": "chi2_gof_A_N8",
+        "serial_lag1": {
+          "applicable": true,
+          "n_circuits": 25,
+          "n_pairs": 175,
+          "transition_counts": {
+            "00": 73,
+            "01": 37,
+            "10": 41,
+            "11": 24
+          },
+          "lag1_correlation": 0.03332709797254808,
+          "chi2": 0.19437170537256782,
+          "df": 1,
+          "p_value": 0.659302721725892
+        },
+        "serial_lag1_test_id": "serial_lag1_A_N8"
+      },
+      {
+        "dataset": "B",
+        "N": 8,
+        "n_circuits": 25,
+        "p_hat_at_N": 0.29,
+        "p_hat_wilson_ci95": [
+          0.23154025607067882,
+          0.3563747810077731
+        ],
+        "chi2_gof": {
+          "applicable": true,
+          "n_circuits": 25,
+          "shots_per_circuit": 8,
+          "p_hat": 0.29,
+          "n_bins": 3,
+          "df": 1,
+          "statistic": 0.05817983605702271,
+          "p_value": 0.8093962615070354,
+          "bins": [
+            {
+              "k_min": 0,
+              "k_max": 1,
+              "observed": 7,
+              "expected": 6.8895535199811695
+            },
+            {
+              "k_min": 2,
+              "k_max": 2,
+              "observed": 7,
+              "expected": 7.541263714429245
+            },
+            {
+              "k_min": 3,
+              "k_max": 8,
+              "observed": 11,
+              "expected": 10.569182765589527
+            }
+          ],
+          "min_expected": 5.0
+        },
+        "chi2_gof_test_id": "chi2_gof_B_N8",
+        "serial_lag1": {
+          "applicable": true,
+          "n_circuits": 25,
+          "n_pairs": 175,
+          "transition_counts": {
+            "00": 80,
+            "01": 39,
+            "10": 44,
+            "11": 12
+          },
+          "lag1_correlation": -0.11645506192872172,
+          "chi2": 2.3733117535439217,
+          "df": 1,
+          "p_value": 0.12342496547341364
+        },
+        "serial_lag1_test_id": "serial_lag1_B_N8"
+      },
+      {
+        "dataset": "A",
+        "N": 16,
+        "n_circuits": 25,
+        "p_hat_at_N": 0.3725,
+        "p_hat_wilson_ci95": [
+          0.3265438629583563,
+          0.4208817720968893
+        ],
+        "chi2_gof": {
+          "applicable": true,
+          "n_circuits": 25,
+          "shots_per_circuit": 16,
+          "p_hat": 0.3725,
+          "n_bins": 3,
+          "df": 1,
+          "statistic": 0.29432790527921243,
+          "p_value": 0.5874603620999104,
+          "bins": [
+            {
+              "k_min": 0,
+              "k_max": 4,
+              "observed": 5,
+              "expected": 5.719869448542044
+            },
+            {
+              "k_min": 5,
+              "k_max": 6,
+              "observed": 11,
+              "expected": 9.714058921351972
+            },
+            {
+              "k_min": 7,
+              "k_max": 16,
+              "observed": 9,
+              "expected": 9.566071630105974
+            }
+          ],
+          "min_expected": 5.0
+        },
+        "chi2_gof_test_id": "chi2_gof_A_N16",
+        "serial_lag1": {
+          "applicable": true,
+          "n_circuits": 25,
+          "n_pairs": 375,
+          "transition_counts": {
+            "00": 138,
+            "01": 99,
+            "10": 93,
+            "11": 45
+          },
+          "lag1_correlation": -0.0908627319988797,
+          "chi2": 3.096013524862589,
+          "df": 1,
+          "p_value": 0.0784842646326178
+        },
+        "serial_lag1_test_id": "serial_lag1_A_N16"
+      },
+      {
+        "dataset": "B",
+        "N": 16,
+        "n_circuits": 25,
+        "p_hat_at_N": 0.345,
+        "p_hat_wilson_ci95": [
+          0.30008782799282613,
+          0.3928609832508057
+        ],
+        "chi2_gof": {
+          "applicable": true,
+          "n_circuits": 25,
+          "shots_per_circuit": 16,
+          "p_hat": 0.345,
+          "n_bins": 3,
+          "df": 1,
+          "statistic": 0.2887927156499292,
+          "p_value": 0.5909952270957928,
+          "bins": [
+            {
+              "k_min": 0,
+              "k_max": 4,
+              "observed": 8,
+              "expected": 7.593548940163796
+            },
+            {
+              "k_min": 5,
+              "k_max": 5,
+              "observed": 4,
+              "expected": 5.081271653332322
+            },
+            {
+              "k_min": 6,
+              "k_max": 16,
+              "observed": 13,
+              "expected": 12.325179406503908
+            }
+          ],
+          "min_expected": 5.0
+        },
+        "chi2_gof_test_id": "chi2_gof_B_N16",
+        "serial_lag1": {
+          "applicable": true,
+          "n_circuits": 25,
+          "n_pairs": 375,
+          "transition_counts": {
+            "00": 158,
+            "01": 83,
+            "10": 90,
+            "11": 44
+          },
+          "lag1_correlation": -0.016242061043216426,
+          "chi2": 0.09892670509933807,
+          "df": 1,
+          "p_value": 0.7531214513055074
+        },
+        "serial_lag1_test_id": "serial_lag1_B_N16"
+      },
+      {
+        "dataset": "A",
+        "N": 32,
+        "n_circuits": 25,
+        "p_hat_at_N": 0.2975,
+        "p_hat_wilson_ci95": [
+          0.26684982013382574,
+          0.3300856247294731
+        ],
+        "chi2_gof": {
+          "applicable": true,
+          "n_circuits": 25,
+          "shots_per_circuit": 32,
+          "p_hat": 0.2975,
+          "n_bins": 4,
+          "df": 2,
+          "statistic": 0.9286051948653241,
+          "p_value": 0.6285733210132942,
+          "bins": [
+            {
+              "k_min": 0,
+              "k_max": 7,
+              "observed": 4,
+              "expected": 5.517561032376673
+            },
+            {
+              "k_min": 8,
+              "k_max": 9,
+              "observed": 9,
+              "expected": 7.170180470320597
+            },
+            {
+              "k_min": 10,
+              "k_max": 11,
+              "observed": 7,
+              "expected": 6.8411970176719255
+            },
+            {
+              "k_min": 12,
+              "k_max": 32,
+              "observed": 5,
+              "expected": 5.471061479630557
+            }
+          ],
+          "min_expected": 5.0
+        },
+        "chi2_gof_test_id": "chi2_gof_A_N32",
+        "serial_lag1": {
+          "applicable": true,
+          "n_circuits": 25,
+          "n_pairs": 775,
+          "transition_counts": {
+            "00": 379,
+            "01": 163,
+            "10": 167,
+            "11": 66
+          },
+          "lag1_correlation": -0.01756348389624281,
+          "chi2": 0.23906887409452476,
+          "df": 1,
+          "p_value": 0.6248794331860722
+        },
+        "serial_lag1_test_id": "serial_lag1_A_N32"
+      },
+      {
+        "dataset": "B",
+        "N": 32,
+        "n_circuits": 25,
+        "p_hat_at_N": 0.28375,
+        "p_hat_wilson_ci95": [
+          0.25360158842408104,
+          0.3159652755348739
+        ],
+        "chi2_gof": {
+          "applicable": true,
+          "n_circuits": 25,
+          "shots_per_circuit": 32,
+          "p_hat": 0.28375,
+          "n_bins": 3,
+          "df": 1,
+          "statistic": 0.14813952463517857,
+          "p_value": 0.7003196730396241,
+          "bins": [
+            {
+              "k_min": 0,
+              "k_max": 7,
+              "observed": 6,
+              "expected": 6.852643532302556
+            },
+            {
+              "k_min": 8,
+              "k_max": 9,
+              "observed": 8,
+              "expected": 7.551570906505384
+            },
+            {
+              "k_min": 10,
+              "k_max": 32,
+              "observed": 11,
+              "expected": 10.59578556119187
+            }
+          ],
+          "min_expected": 5.0
+        },
+        "chi2_gof_test_id": "chi2_gof_B_N32",
+        "serial_lag1": {
+          "applicable": true,
+          "n_circuits": 25,
+          "n_pairs": 775,
+          "transition_counts": {
+            "00": 392,
+            "01": 164,
+            "10": 160,
+            "11": 59
+          },
+          "lag1_correlation": -0.025418982651381684,
+          "chi2": 0.5007466262492116,
+          "df": 1,
+          "p_value": 0.4791722446913942
+        },
+        "serial_lag1_test_id": "serial_lag1_B_N32"
+      },
+      {
+        "dataset": "A",
+        "N": 64,
+        "n_circuits": 25,
+        "p_hat_at_N": 0.33375,
+        "p_hat_wilson_ci95": [
+          0.3110668427311075,
+          0.3572295483653166
+        ],
+        "chi2_gof": {
+          "applicable": true,
+          "n_circuits": 25,
+          "shots_per_circuit": 64,
+          "p_hat": 0.33375,
+          "n_bins": 4,
+          "df": 2,
+          "statistic": 2.3307619598570666,
+          "p_value": 0.3118038483934007,
+          "bins": [
+            {
+              "k_min": 0,
+              "k_max": 18,
+              "observed": 6,
+              "expected": 5.655192588374583
+            },
+            {
+              "k_min": 19,
+              "k_max": 21,
+              "observed": 5,
+              "expected": 7.361594325915815
+            },
+            {
+              "k_min": 22,
+              "k_max": 24,
+              "observed": 10,
+              "expected": 6.948919910238393
+            },
+            {
+              "k_min": 25,
+              "k_max": 64,
+              "observed": 4,
+              "expected": 5.03429317547198
+            }
+          ],
+          "min_expected": 5.0
+        },
+        "chi2_gof_test_id": "chi2_gof_A_N64",
+        "serial_lag1": {
+          "applicable": true,
+          "n_circuits": 25,
+          "n_pairs": 1575,
+          "transition_counts": {
+            "00": 703,
+            "01": 347,
+            "10": 348,
+            "11": 177
+          },
+          "lag1_correlation": 0.006669849594736236,
+          "chi2": 0.07006685744583493,
+          "df": 1,
+          "p_value": 0.7912394606610453
+        },
+        "serial_lag1_test_id": "serial_lag1_A_N64"
+      },
+      {
+        "dataset": "B",
+        "N": 64,
+        "n_circuits": 25,
+        "p_hat_at_N": 0.309375,
+        "p_hat_wilson_ci95": [
+          0.2872049637208976,
+          0.3324581914836489
+        ],
+        "chi2_gof": {
+          "applicable": true,
+          "n_circuits": 25,
+          "shots_per_circuit": 64,
+          "p_hat": 0.309375,
+          "n_bins": 4,
+          "df": 2,
+          "statistic": 3.824608915266082,
+          "p_value": 0.14773953450870736,
+          "bins": [
+            {
+              "k_min": 0,
+              "k_max": 17,
+              "observed": 6,
+              "expected": 6.767027480201854
+            },
+            {
+              "k_min": 18,
+              "k_max": 19,
+              "observed": 9,
+              "expected": 5.097259296022324
+            },
+            {
+              "k_min": 20,
+              "k_max": 21,
+              "observed": 4,
+              "expected": 5.181844967795374
+            },
+            {
+              "k_min": 22,
+              "k_max": 64,
+              "observed": 6,
+              "expected": 7.953868255981419
+            }
+          ],
+          "min_expected": 5.0
+        },
+        "chi2_gof_test_id": "chi2_gof_B_N64",
+        "serial_lag1": {
+          "applicable": true,
+          "n_circuits": 25,
+          "n_pairs": 1575,
+          "transition_counts": {
+            "00": 751,
+            "01": 337,
+            "10": 337,
+            "11": 150
+          },
+          "lag1_correlation": -0.0017344335064621332,
+          "chi2": 0.00473800885163327,
+          "df": 1,
+          "p_value": 0.9451223942711955
+        },
+        "serial_lag1_test_id": "serial_lag1_B_N64"
+      },
+      {
+        "dataset": "A",
+        "N": 128,
+        "n_circuits": 25,
+        "p_hat_at_N": 0.320625,
+        "p_hat_wilson_ci95": [
+          0.3046777234899942,
+          0.3370024236847762
+        ],
+        "chi2_gof": {
+          "applicable": true,
+          "n_circuits": 25,
+          "shots_per_circuit": 128,
+          "p_hat": 0.320625,
+          "n_bins": 4,
+          "df": 2,
+          "statistic": 2.5586301780301888,
+          "p_value": 0.27822779648345286,
+          "bins": [
+            {
+              "k_min": 0,
+              "k_max": 37,
+              "observed": 6,
+              "expected": 6.3344491719172416
+            },
+            {
+              "k_min": 38,
+              "k_max": 40,
+              "observed": 8,
+              "expected": 5.259845071621317
+            },
+            {
+              "k_min": 41,
+              "k_max": 43,
+              "observed": 3,
+              "expected": 5.466655061955834
+            },
+            {
+              "k_min": 44,
+              "k_max": 128,
+              "observed": 8,
+              "expected": 7.939050694506166
+            }
+          ],
+          "min_expected": 5.0
+        },
+        "chi2_gof_test_id": "chi2_gof_A_N128",
+        "serial_lag1": {
+          "applicable": true,
+          "n_circuits": 25,
+          "n_pairs": 3175,
+          "transition_counts": {
+            "00": 1439,
+            "01": 717,
+            "10": 713,
+            "11": 306
+          },
+          "lag1_correlation": -0.03223266217193033,
+          "chi2": 3.298648821440075,
+          "df": 1,
+          "p_value": 0.0693368958575401
+        },
+        "serial_lag1_test_id": "serial_lag1_A_N128"
+      },
+      {
+        "dataset": "B",
+        "N": 128,
+        "n_circuits": 25,
+        "p_hat_at_N": 0.32125,
+        "p_hat_wilson_ci95": [
+          0.3052936837538732,
+          0.33763496465025333
+        ],
+        "chi2_gof": {
+          "applicable": true,
+          "n_circuits": 25,
+          "shots_per_circuit": 128,
+          "p_hat": 0.32125,
+          "n_bins": 4,
+          "df": 2,
+          "statistic": 6.427733523288874,
+          "p_value": 0.040200865182161594,
+          "bins": [
+            {
+              "k_min": 0,
+              "k_max": 37,
+              "observed": 5,
+              "expected": 6.214570982252057
+            },
+            {
+              "k_min": 38,
+              "k_max": 40,
+              "observed": 8,
+              "expected": 5.22924382908011
+            },
+            {
+              "k_min": 41,
+              "k_max": 43,
+              "observed": 1,
+              "expected": 5.480693515991616
+            },
+            {
+              "k_min": 44,
+              "k_max": 128,
+              "observed": 11,
+              "expected": 8.075491672676524
+            }
+          ],
+          "min_expected": 5.0
+        },
+        "chi2_gof_test_id": "chi2_gof_B_N128",
+        "serial_lag1": {
+          "applicable": true,
+          "n_circuits": 25,
+          "n_pairs": 3175,
+          "transition_counts": {
+            "00": 1453,
+            "01": 705,
+            "10": 700,
+            "11": 317
+          },
+          "lag1_correlation": -0.014970938898561026,
+          "chi2": 0.7116096115266237,
+          "df": 1,
+          "p_value": 0.39890997722807
+        },
+        "serial_lag1_test_id": "serial_lag1_B_N128"
+      },
+      {
+        "dataset": "A",
+        "N": 256,
+        "n_circuits": 25,
+        "p_hat_at_N": 0.3146875,
+        "p_hat_wilson_ci95": [
+          0.30342415505308185,
+          0.3261731709811547
+        ],
+        "chi2_gof": {
+          "applicable": true,
+          "n_circuits": 25,
+          "shots_per_circuit": 256,
+          "p_hat": 0.3146875,
+          "n_bins": 4,
+          "df": 2,
+          "statistic": 0.6098065009798155,
+          "p_value": 0.7371946941669987,
+          "bins": [
+            {
+              "k_min": 0,
+              "k_max": 74,
+              "observed": 4,
+              "expected": 5.204648083931918
+            },
+            {
+              "k_min": 75,
+              "k_max": 79,
+              "observed": 7,
+              "expected": 5.958504312157654
+            },
+            {
+              "k_min": 80,
+              "k_max": 83,
+              "observed": 6,
+              "expected": 5.246156571846125
+            },
+            {
+              "k_min": 84,
+              "k_max": 256,
+              "observed": 8,
+              "expected": 8.590691032063118
+            }
+          ],
+          "min_expected": 5.0
+        },
+        "chi2_gof_test_id": "chi2_gof_A_N256",
+        "serial_lag1": {
+          "applicable": true,
+          "n_circuits": 25,
+          "n_pairs": 6375,
+          "transition_counts": {
+            "00": 2997,
+            "01": 1369,
+            "10": 1372,
+            "11": 637
+          },
+          "lag1_correlation": 0.003515267708486796,
+          "chi2": 0.07877655752235278,
+          "df": 1,
+          "p_value": 0.7789622790842474
+        },
+        "serial_lag1_test_id": "serial_lag1_A_N256"
+      },
+      {
+        "dataset": "B",
+        "N": 256,
+        "n_circuits": 25,
+        "p_hat_at_N": 0.318125,
+        "p_hat_wilson_ci95": [
+          0.3068263783813058,
+          0.3296418235612333
+        ],
+        "chi2_gof": {
+          "applicable": true,
+          "n_circuits": 25,
+          "shots_per_circuit": 256,
+          "p_hat": 0.318125,
+          "n_bins": 4,
+          "df": 2,
+          "statistic": 6.102055703102084,
+          "p_value": 0.04731027145553086,
+          "bins": [
+            {
+              "k_min": 0,
+              "k_max": 75,
+              "observed": 2,
+              "expected": 5.339525029150245
+            },
+            {
+              "k_min": 76,
+              "k_max": 80,
+              "observed": 10,
+              "expected": 5.985631548227664
+            },
+            {
+              "k_min": 81,
+              "k_max": 84,
+              "observed": 7,
+              "expected": 5.21894761984906
+            },
+            {
+              "k_min": 85,
+              "k_max": 256,
+              "observed": 6,
+              "expected": 8.455895802772257
+            }
+          ],
+          "min_expected": 5.0
+        },
+        "chi2_gof_test_id": "chi2_gof_B_N256",
+        "serial_lag1": {
+          "applicable": true,
+          "n_circuits": 25,
+          "n_pairs": 6375,
+          "transition_counts": {
+            "00": 2952,
+            "01": 1397,
+            "10": 1398,
+            "11": 628
+          },
+          "lag1_correlation": -0.011254369040513216,
+          "chi2": 0.8074627434378925,
+          "df": 1,
+          "p_value": 0.3688714561845017
+        },
+        "serial_lag1_test_id": "serial_lag1_B_N256"
+      }
+    ],
+    "tests": [
+      {
+        "test_id": "calibration_asymmetry_r0_vs_r1",
+        "family": "calibration",
+        "description": "Fisher exact test of r0 = P(1|0) vs r1 = P(0|1), pooled pre+post",
+        "p_value": 7.336356300027303e-08,
+        "details": {
+          "table": [
+            [
+              9,
+              1991
+            ],
+            [
+              49,
+              1951
+            ]
+          ],
+          "r0_minus_r1": -0.02
+        },
+        "in_holm_family": true,
+        "p_holm": 1.980816201007372e-06,
+        "reject_holm_0.05": true,
+        "holm_rank": 1,
+        "holm_family_size": 27
+      },
+      {
+        "test_id": "calibration_drift_r0_pre_vs_post",
+        "family": "calibration",
+        "description": "Fisher exact test of r0 drift between calibration_pre and calibration_post",
+        "p_value": 1.0,
+        "details": {
+          "table": [
+            [
+              4,
+              996
+            ],
+            [
+              5,
+              995
+            ]
+          ],
+          "r0_pre_minus_post": -0.001
+        },
+        "in_holm_family": true,
+        "p_holm": 1.0,
+        "reject_holm_0.05": false,
+        "holm_rank": 27,
+        "holm_family_size": 27
+      },
+      {
+        "test_id": "calibration_drift_r1_pre_vs_post",
+        "family": "calibration",
+        "description": "Fisher exact test of r1 drift between calibration_pre and calibration_post",
+        "p_value": 0.14735594818466363,
+        "details": {
+          "table": [
+            [
+              19,
+              981
+            ],
+            [
+              30,
+              970
+            ]
+          ],
+          "r1_pre_minus_post": -0.011
+        },
+        "in_holm_family": true,
+        "p_holm": 1.0,
+        "reject_holm_0.05": false,
+        "holm_rank": 7,
+        "holm_family_size": 27
+      },
+      {
+        "test_id": "chi2_gof_A_N8",
+        "family": "binomial_gof",
+        "description": "Pearson chi-square GOF of 25 counts against Binomial(8, p_hat), greedy expected>=5 bins, df=bins-2",
+        "p_value": 0.7462262762757976,
+        "applicable": true,
+        "in_holm_family": true,
+        "p_holm": 1.0,
+        "reject_holm_0.05": false,
+        "holm_rank": 21,
+        "holm_family_size": 27
+      },
+      {
+        "test_id": "serial_lag1_A_N8",
+        "family": "binomial_serial",
+        "description": "Pearson chi-square test of independence of consecutive shot outcomes within each circuit (pooled 2x2 transition table), df=1",
+        "p_value": 0.659302721725892,
+        "applicable": true,
+        "in_holm_family": true,
+        "p_holm": 1.0,
+        "reject_holm_0.05": false,
+        "holm_rank": 18,
+        "holm_family_size": 27
+      },
+      {
+        "test_id": "chi2_gof_B_N8",
+        "family": "binomial_gof",
+        "description": "Pearson chi-square GOF of 25 counts against Binomial(8, p_hat), greedy expected>=5 bins, df=bins-2",
+        "p_value": 0.8093962615070354,
+        "applicable": true,
+        "in_holm_family": true,
+        "p_holm": 1.0,
+        "reject_holm_0.05": false,
+        "holm_rank": 25,
+        "holm_family_size": 27
+      },
+      {
+        "test_id": "serial_lag1_B_N8",
+        "family": "binomial_serial",
+        "description": "Pearson chi-square test of independence of consecutive shot outcomes within each circuit (pooled 2x2 transition table), df=1",
+        "p_value": 0.12342496547341364,
+        "applicable": true,
+        "in_holm_family": true,
+        "p_holm": 1.0,
+        "reject_holm_0.05": false,
+        "holm_rank": 6,
+        "holm_family_size": 27
+      },
+      {
+        "test_id": "chi2_gof_A_N16",
+        "family": "binomial_gof",
+        "description": "Pearson chi-square GOF of 25 counts against Binomial(16, p_hat), greedy expected>=5 bins, df=bins-2",
+        "p_value": 0.5874603620999104,
+        "applicable": true,
+        "in_holm_family": true,
+        "p_holm": 1.0,
+        "reject_holm_0.05": false,
+        "holm_rank": 14,
+        "holm_family_size": 27
+      },
+      {
+        "test_id": "serial_lag1_A_N16",
+        "family": "binomial_serial",
+        "description": "Pearson chi-square test of independence of consecutive shot outcomes within each circuit (pooled 2x2 transition table), df=1",
+        "p_value": 0.0784842646326178,
+        "applicable": true,
+        "in_holm_family": true,
+        "p_holm": 1.0,
+        "reject_holm_0.05": false,
+        "holm_rank": 5,
+        "holm_family_size": 27
+      },
+      {
+        "test_id": "chi2_gof_B_N16",
+        "family": "binomial_gof",
+        "description": "Pearson chi-square GOF of 25 counts against Binomial(16, p_hat), greedy expected>=5 bins, df=bins-2",
+        "p_value": 0.5909952270957928,
+        "applicable": true,
+        "in_holm_family": true,
+        "p_holm": 1.0,
+        "reject_holm_0.05": false,
+        "holm_rank": 15,
+        "holm_family_size": 27
+      },
+      {
+        "test_id": "serial_lag1_B_N16",
+        "family": "binomial_serial",
+        "description": "Pearson chi-square test of independence of consecutive shot outcomes within each circuit (pooled 2x2 transition table), df=1",
+        "p_value": 0.7531214513055074,
+        "applicable": true,
+        "in_holm_family": true,
+        "p_holm": 1.0,
+        "reject_holm_0.05": false,
+        "holm_rank": 22,
+        "holm_family_size": 27
+      },
+      {
+        "test_id": "chi2_gof_A_N32",
+        "family": "binomial_gof",
+        "description": "Pearson chi-square GOF of 25 counts against Binomial(32, p_hat), greedy expected>=5 bins, df=bins-2",
+        "p_value": 0.6285733210132942,
+        "applicable": true,
+        "in_holm_family": true,
+        "p_holm": 1.0,
+        "reject_holm_0.05": false,
+        "holm_rank": 17,
+        "holm_family_size": 27
+      },
+      {
+        "test_id": "serial_lag1_A_N32",
+        "family": "binomial_serial",
+        "description": "Pearson chi-square test of independence of consecutive shot outcomes within each circuit (pooled 2x2 transition table), df=1",
+        "p_value": 0.6248794331860722,
+        "applicable": true,
+        "in_holm_family": true,
+        "p_holm": 1.0,
+        "reject_holm_0.05": false,
+        "holm_rank": 16,
+        "holm_family_size": 27
+      },
+      {
+        "test_id": "chi2_gof_B_N32",
+        "family": "binomial_gof",
+        "description": "Pearson chi-square GOF of 25 counts against Binomial(32, p_hat), greedy expected>=5 bins, df=bins-2",
+        "p_value": 0.7003196730396241,
+        "applicable": true,
+        "in_holm_family": true,
+        "p_holm": 1.0,
+        "reject_holm_0.05": false,
+        "holm_rank": 19,
+        "holm_family_size": 27
+      },
+      {
+        "test_id": "serial_lag1_B_N32",
+        "family": "binomial_serial",
+        "description": "Pearson chi-square test of independence of consecutive shot outcomes within each circuit (pooled 2x2 transition table), df=1",
+        "p_value": 0.4791722446913942,
+        "applicable": true,
+        "in_holm_family": true,
+        "p_holm": 1.0,
+        "reject_holm_0.05": false,
+        "holm_rank": 13,
+        "holm_family_size": 27
+      },
+      {
+        "test_id": "chi2_gof_A_N64",
+        "family": "binomial_gof",
+        "description": "Pearson chi-square GOF of 25 counts against Binomial(64, p_hat), greedy expected>=5 bins, df=bins-2",
+        "p_value": 0.3118038483934007,
+        "applicable": true,
+        "in_holm_family": true,
+        "p_holm": 1.0,
+        "reject_holm_0.05": false,
+        "holm_rank": 10,
+        "holm_family_size": 27
+      },
+      {
+        "test_id": "serial_lag1_A_N64",
+        "family": "binomial_serial",
+        "description": "Pearson chi-square test of independence of consecutive shot outcomes within each circuit (pooled 2x2 transition table), df=1",
+        "p_value": 0.7912394606610453,
+        "applicable": true,
+        "in_holm_family": true,
+        "p_holm": 1.0,
+        "reject_holm_0.05": false,
+        "holm_rank": 24,
+        "holm_family_size": 27
+      },
+      {
+        "test_id": "chi2_gof_B_N64",
+        "family": "binomial_gof",
+        "description": "Pearson chi-square GOF of 25 counts against Binomial(64, p_hat), greedy expected>=5 bins, df=bins-2",
+        "p_value": 0.14773953450870736,
+        "applicable": true,
+        "in_holm_family": true,
+        "p_holm": 1.0,
+        "reject_holm_0.05": false,
+        "holm_rank": 8,
+        "holm_family_size": 27
+      },
+      {
+        "test_id": "serial_lag1_B_N64",
+        "family": "binomial_serial",
+        "description": "Pearson chi-square test of independence of consecutive shot outcomes within each circuit (pooled 2x2 transition table), df=1",
+        "p_value": 0.9451223942711955,
+        "applicable": true,
+        "in_holm_family": true,
+        "p_holm": 1.0,
+        "reject_holm_0.05": false,
+        "holm_rank": 26,
+        "holm_family_size": 27
+      },
+      {
+        "test_id": "chi2_gof_A_N128",
+        "family": "binomial_gof",
+        "description": "Pearson chi-square GOF of 25 counts against Binomial(128, p_hat), greedy expected>=5 bins, df=bins-2",
+        "p_value": 0.27822779648345286,
+        "applicable": true,
+        "in_holm_family": true,
+        "p_holm": 1.0,
+        "reject_holm_0.05": false,
+        "holm_rank": 9,
+        "holm_family_size": 27
+      },
+      {
+        "test_id": "serial_lag1_A_N128",
+        "family": "binomial_serial",
+        "description": "Pearson chi-square test of independence of consecutive shot outcomes within each circuit (pooled 2x2 transition table), df=1",
+        "p_value": 0.0693368958575401,
+        "applicable": true,
+        "in_holm_family": true,
+        "p_holm": 1.0,
+        "reject_holm_0.05": false,
+        "holm_rank": 4,
+        "holm_family_size": 27
+      },
+      {
+        "test_id": "chi2_gof_B_N128",
+        "family": "binomial_gof",
+        "description": "Pearson chi-square GOF of 25 counts against Binomial(128, p_hat), greedy expected>=5 bins, df=bins-2",
+        "p_value": 0.040200865182161594,
+        "applicable": true,
+        "in_holm_family": true,
+        "p_holm": 1.0,
+        "reject_holm_0.05": false,
+        "holm_rank": 2,
+        "holm_family_size": 27
+      },
+      {
+        "test_id": "serial_lag1_B_N128",
+        "family": "binomial_serial",
+        "description": "Pearson chi-square test of independence of consecutive shot outcomes within each circuit (pooled 2x2 transition table), df=1",
+        "p_value": 0.39890997722807,
+        "applicable": true,
+        "in_holm_family": true,
+        "p_holm": 1.0,
+        "reject_holm_0.05": false,
+        "holm_rank": 12,
+        "holm_family_size": 27
+      },
+      {
+        "test_id": "chi2_gof_A_N256",
+        "family": "binomial_gof",
+        "description": "Pearson chi-square GOF of 25 counts against Binomial(256, p_hat), greedy expected>=5 bins, df=bins-2",
+        "p_value": 0.7371946941669987,
+        "applicable": true,
+        "in_holm_family": true,
+        "p_holm": 1.0,
+        "reject_holm_0.05": false,
+        "holm_rank": 20,
+        "holm_family_size": 27
+      },
+      {
+        "test_id": "serial_lag1_A_N256",
+        "family": "binomial_serial",
+        "description": "Pearson chi-square test of independence of consecutive shot outcomes within each circuit (pooled 2x2 transition table), df=1",
+        "p_value": 0.7789622790842474,
+        "applicable": true,
+        "in_holm_family": true,
+        "p_holm": 1.0,
+        "reject_holm_0.05": false,
+        "holm_rank": 23,
+        "holm_family_size": 27
+      },
+      {
+        "test_id": "chi2_gof_B_N256",
+        "family": "binomial_gof",
+        "description": "Pearson chi-square GOF of 25 counts against Binomial(256, p_hat), greedy expected>=5 bins, df=bins-2",
+        "p_value": 0.04731027145553086,
+        "applicable": true,
+        "in_holm_family": true,
+        "p_holm": 1.0,
+        "reject_holm_0.05": false,
+        "holm_rank": 3,
+        "holm_family_size": 27
+      },
+      {
+        "test_id": "serial_lag1_B_N256",
+        "family": "binomial_serial",
+        "description": "Pearson chi-square test of independence of consecutive shot outcomes within each circuit (pooled 2x2 transition table), df=1",
+        "p_value": 0.3688714561845017,
+        "applicable": true,
+        "in_holm_family": true,
+        "p_holm": 1.0,
+        "reject_holm_0.05": false,
+        "holm_rank": 11,
+        "holm_family_size": 27
+      }
+    ],
+    "multiple_testing": {
+      "method": "Holm-Bonferroni",
+      "alpha": 0.05,
+      "family_size": 27,
+      "n_tests_listed": 27,
+      "n_not_applicable": 0,
+      "rejected_test_ids": [
+        "calibration_asymmetry_r0_vs_r1"
+      ],
+      "rejected_count": 1
+    },
+    "bootstrap": {
+      "method": "percentile cluster bootstrap: resample circuits with replacement within each (dataset, N) stratum",
+      "replicates": 2000,
+      "confidence": 0.95,
+      "seed": 1245280077687530635
+    },
+    "exit_criterion": {
+      "outcome": "inconclusive",
+      "label": "diagnostics insufficient or calibration/interval issue prevents a clean a/b call",
+      "reasons": [
+        "readout asymmetry or calibration drift rejects after Holm correction"
+      ],
+      "binomial_model_rejected_holm": false,
+      "binomial_rejected_test_ids": [],
+      "calibration_rejected_holm": true,
+      "calibration_rejected_test_ids": [
+        "calibration_asymmetry_r0_vs_r1"
+      ],
+      "interval_confirmed_for_both_datasets": true,
+      "non_applicable_binomial_test_ids": [],
+      "scope": "H4 exit criterion only. It is a hardware conclusion only when the top-level is_hardware_result is true (mode=device). The formal budget in deployment still rests on the seeded classical discrete mechanism.",
+      "rule": "outcome b if any binomial GOF/lag-1 test rejects at Holm 0.05; otherwise outcome a only if no calibration test rejects, both interval CIs lie inside [mu_r, 1-mu_r], and all binomial diagnostics are applicable; else inconclusive"
+    }
+  }
+}

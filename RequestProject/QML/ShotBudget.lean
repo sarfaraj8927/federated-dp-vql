@@ -183,7 +183,7 @@ theorem shot_lower_bound_explicit {K N : ℕ} {μ : ℝ} (hμ : 0 < μ) (hn : 0 
     hε hn hTn A hA dec
   refine ⟨w, hγ0, hγ1, le_trans ?_ hw⟩
   have hL1 : μ * ((n : ℝ) * shotL μ n) ≤ 1 := shotL_mul_le hμ hn
-  rw [div_le_div_iff0 (by positivity : (0 : ℝ) < 8 * ((K : ℝ) * N))
+  rw [div_le_div_iff₀ (by positivity : (0 : ℝ) < 8 * ((K : ℝ) * N))
     (by positivity : (0 : ℝ) < 8 * (((K : ℝ) * N) * shotL μ n) * n)]
   have hscaled := mul_le_mul_of_nonneg_left hL1
     (show (0 : ℝ) ≤ 8 * (T : ℝ) * ((K : ℝ) * N) by positivity)

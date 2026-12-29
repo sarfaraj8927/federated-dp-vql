@@ -472,6 +472,7 @@ committed under `results/`. Slope/correlation are post-hoc regressions of
 | H2 fidelity, q=4 T=8 (layers=1), opt2, QB1–QB4 | `results/h2_iqm_L1_opt2_quick.json` | `b_hat_raw=0.290` (abort region); slope 0.585, corr 0.961 |
 | H2 fidelity, q=4 T=8 (layers=1), opt2, chain, QB1–QB4 | `results/h2_iqm_L1_opt2_chain_quick.json` | `b_hat_raw=0.222` (abort region); slope 0.844, corr 0.970 |
 | H2 fidelity, q=4 T=8 (layers=1), opt2, chain, QB19–QB15–QB16–QB20 | `results/h2_iqm_L1_opt2_chain_bestq_quick.json` | `b_hat_raw=0.232` (abort region); slope 0.867, corr 0.981, RMS 0.130 |
+| H2 fidelity, q=2 T=4 (layers=1), opt2, chain, QB19–QB15 | `results/h2_iqm_q2_chain_quick.json` | `b_hat_raw=0.147` (abort region); slope 0.963, corr 0.992, RMS 0.085 |
 
 Reading: the device signal is damped (slope < 1), not biased or permuted.
 Halving depth (slope 0.241 → 0.422), transpiler optimization (→ 0.440), and
@@ -481,18 +482,20 @@ routing — reaches slope 0.844 at correlation 0.970. Rerunning the winning
 configuration on the best-calibration quartet (summed CZ error 0.0131,
 `CALIBRATION_2026-12-29.md`) improves slope only to 0.867 (RMS 0.138 → 0.130;
 `b_hat` is a max-statistic and stays ~0.23), so CZ-link choice is not the
-remaining bottleneck — the residual damping is consistent with decoherence
-and single-qubit errors over the transpiled depth. No run meets the plan's
-`b <= 0.1` abort threshold at q=4; the measured `b ≈ 0.22–0.23` at the best
+remaining bottleneck. A q=2 isolation run (single best link, CZ error
+0.0039) reaches slope 0.963, corr 0.992, RMS 0.085 — below 0.1 in RMS though
+`b_hat_raw=0.147` still exceeds the abort line as a max-statistic. Damping
+therefore grows with circuit size/depth. No q=4 run meets the plan's
+`b <= 0.1` abort threshold; the measured `b ≈ 0.22–0.23` at the best q=4
 configuration is the honest H2 datum for H3 resolution accounting.
 
 ## Honest limitations
 
-- **Not yet executed on IQM hardware.** The device and fake paths have been
-  statically checked against the inspected `iqm-client` source and exercised
-  against stubs, but no Qiskit/IQM run happened in the authoring environment.
-  Only a completed device run with `is_hardware_result: true` and recorded
-  device/calibration IDs is hardware evidence.
+- **Device runs executed; H3 device run pending.** The H4 and H2 device quick
+  runs above are real IQM Garnet executions (`is_hardware_result: true`,
+  calibration recorded); H3's device mode and the full presets have not been
+  executed. Earlier fake/device paths were statically checked against the
+  inspected `iqm-client` source and stub-tested before those runs.
 - **Standalone H4 scope.** One qubit, fixed state preparation, two neighbouring
   synthetic pooled data sets, one observable `f = 2x - 1`. It is not a
   variational-circuit training run and does not satisfy the plan's H1/H2 entry

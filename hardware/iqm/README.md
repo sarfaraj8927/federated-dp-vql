@@ -469,10 +469,14 @@ committed under `results/`. Slope/correlation are post-hoc regressions of
 | H2 fidelity, q=4 T=16 (layers=2), opt0, QB1–QB4 | `results/h2_iqm_quick.json` | `b_hat_raw=0.612` (abort region); slope 0.241, corr 0.683 |
 | H2 fidelity, q=4 T=8 (layers=1), opt0, QB1–QB4 | `results/h2_iqm_L1_quick.json` | `b_hat_raw=0.401` (abort region); slope 0.422, corr 0.940 |
 | H2 fidelity, q=4 T=16 (layers=2), opt2, QB1–QB4 | `results/h2_iqm_L2_opt2_quick.json` | `b_hat_raw=0.412` (abort region); slope 0.440, corr 0.909 |
+| H2 fidelity, q=4 T=8 (layers=1), opt2, QB1–QB4 | `results/h2_iqm_L1_opt2_quick.json` | `b_hat_raw=0.290` (abort region); slope 0.585, corr 0.961 |
 
 Reading: the device signal is damped (slope < 1), not biased or permuted;
 halving depth and transpiler optimization each recover roughly half the lost
-signal. No run yet meets the plan's `b <= 0.1` abort threshold at q=4.
+signal, and combined they reach slope 0.585 with near-perfect ordering
+(corr 0.961). No run yet meets the plan's `b <= 0.1` abort threshold at q=4;
+the remaining levers are the entangler pattern (the ring wrap edge may not be
+native on Garnet) and qubit-subset selection from calibration fidelities.
 
 ## Honest limitations
 

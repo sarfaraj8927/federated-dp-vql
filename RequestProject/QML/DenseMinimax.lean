@@ -124,8 +124,8 @@ lemma expect_denseNoise_disagree {γ : ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1) 
           * (if denseSign w x ≠ denseSign (flipPat k w) x then (1 : ℝ) else 0) := by
         refine Finset.sum_congr rfl fun x _ => ?_
         rw [Fintype.sum_prod_type]
-        simp only [Fintype.sum_bool]
-        ring_nf
+        simp only [Fintype.sum_bool, Bool.false_eq_true, if_false, if_true,
+          mul_zero, add_zero, zero_add]
         field_simp
         ring
     _ = γ * ((Finset.univ.filter

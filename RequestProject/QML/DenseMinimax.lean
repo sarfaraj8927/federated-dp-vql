@@ -180,8 +180,9 @@ lemma centralBinom_div_four_pow_le (m : ℕ) :
     (Nat.centralBinom m : ℝ) / (4 : ℝ) ^ m ≤ 1 / Real.sqrt (3 * (m : ℝ) + 1) := by
   have hnn : (0 : ℝ) ≤ (Nat.centralBinom m : ℝ) / (4 : ℝ) ^ m := by positivity
   have hle : (Nat.centralBinom m : ℝ) / (4 : ℝ) ^ m
-      ≤ Real.sqrt (1 / (3 * (m : ℝ) + 1)) :=
-    (Real.le_sqrt (by positivity : (0 : ℝ) ≤ 1 / (3 * (m : ℝ) + 1))).mpr (central_sq_le m)
+      ≤ Real.sqrt (1 / (3 * (m : ℝ) + 1)) := by
+    rw [← Real.sqrt_sq hnn]
+    exact Real.sqrt_le_sqrt (central_sq_le m)
   rwa [Real.sqrt_div (by norm_num : (0 : ℝ) ≤ 1), Real.sqrt_one] at hle
 
 end CentralBound

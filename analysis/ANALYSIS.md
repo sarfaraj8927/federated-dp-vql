@@ -168,10 +168,24 @@ t = 0.02 at 95%):
    can still be unlearnable by a small VQC, and scaling qubits would not have fixed it.
 5. **Hardware is untouched and still deferred**, as in the plan.
 
-## 8. Reproduce
+## 8. Real-data CPU benchmark
+
+`experiments/exp_real_data.py` (2026-12-29) extends the benchmark to three real public datasets
+(Iris, Wine, Breast Cancer Wisconsin; embedded with SHA-256 provenance) under a frozen protocol:
+stratified seeded 70/30 split, q=4/T=8 ring, 30 rounds, ε ∈ {0.5, 1, 3, ∞} × 10 paired seeds,
+primary endpoint paired test-risk degradation with bootstrap CIs, label-shuffled negative control.
+Findings (`experiments/results_real_data.json`): non-private errors 0.258 / 0.296 / 0.380 against
+majority baselines 0.333 / 0.333 / 0.374; at ε ≤ 3 the DP noise dominates at these sample sizes
+(errors at or worse than majority), with paired degradations 0.15 / 0.07 / 0.04 (CIs exclude 0
+across seeds) that lie below the certified test resolutions (gap95 = 0.20 / 0.19 / 0.10). The
+controls behave correctly. In short: on small real datasets at these privacy budgets the binding
+constraint is statistical resolution, not the circuit.
+
+## 9. Reproduce
 
 ```powershell
 python experiments\exp_benchmark.py --preset cpu8 --eps 0.3,0.5,1,3,inf --out experiments\results_benchmark_cpu8.json
+python experiments\exp_real_data.py
 python experiments\compare_backends.py
 python experiments\make_figures.py
 python experiments\reconcile.py --strict

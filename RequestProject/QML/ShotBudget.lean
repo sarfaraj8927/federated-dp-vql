@@ -173,7 +173,8 @@ theorem shot_lower_bound_explicit {K N : ℕ} {μ : ℝ} (hμ : 0 < μ) (hn : 0 
   have hε : (0 : ℝ) < ((K : ℝ) * N) * shotL μ n :=
     mul_pos ha (lt_of_le_of_ne (shotL_nonneg hμ hn) (by
       intro hzero
-      have : Real.log (1 + 1 / (μ * n)) = 0 := hzero
+      have hlog0 : shotL μ n = 0 := hzero.symm
+      unfold shotL at hlog0
       have h1 : (0 : ℝ) < 1 / (μ * n) := by positivity
       have h2 : Real.log (1 + 1 / (μ * n)) > 0 :=
         Real.log_pos (by linarith)
@@ -182,7 +183,7 @@ theorem shot_lower_bound_explicit {K N : ℕ} {μ : ℝ} (hμ : 0 < μ) (hn : 0 
     hε hn hTn A hA dec
   refine ⟨w, hγ0, hγ1, le_trans ?_ hw⟩
   have hL1 : μ * ((n : ℝ) * shotL μ n) ≤ 1 := shotL_mul_le hμ hn
-  rw [div_le_div_iff (by positivity : (0 : ℝ) < 8 * ((K : ℝ) * N))
+  rw [div_le_div_iff0 (by positivity : (0 : ℝ) < 8 * ((K : ℝ) * N))
     (by positivity : (0 : ℝ) < 8 * (((K : ℝ) * N) * shotL μ n) * n)]
   have hscaled := mul_le_mul_of_nonneg_left hL1
     (show (0 : ℝ) ≤ 8 * (T : ℝ) * ((K : ℝ) * N) by positivity)

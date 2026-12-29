@@ -114,7 +114,7 @@ theorem isDP_shotAdaptive (N K : ℕ)
     (hp0 : ∀ k h S, 0 ≤ pfun k h S) (hp1 : ∀ k h S, pfun k h S ≤ 1)
     {μ Δ : ℝ} (hμ : 0 < μ) (hΔ : 0 ≤ Δ)
     (hlow : ∀ k h S, μ ≤ pfun k h S) (hhigh : ∀ k h S, pfun k h S ≤ 1 - μ)
-    (hsens : ∀ k h S S' : Fin n → Z, Neighbouring S S' → |pfun k h S - pfun k h S'| ≤ Δ) :
+    (hsens : ∀ k h (S S' : Fin n → Z), Neighbouring S S' → |pfun k h S - pfun k h S'| ≤ Δ) :
     IsDP (adaptiveDist (shotAdaptiveRound N pfun hp0 hp1) K)
       ((K : ℝ) * ((N : ℝ) * Real.log (1 + Δ / μ))) := by
   refine isDP_adaptiveDist _ ?_ K
@@ -129,7 +129,7 @@ theorem isDP_shotAdaptive_federated {n : ℕ} (hn : 0 < n) (N K : ℕ)
     (hp0 : ∀ k h S, 0 ≤ pfun k h S) (hp1 : ∀ k h S, pfun k h S ≤ 1)
     {μ : ℝ} (hμ : 0 < μ)
     (hlow : ∀ k h S, μ ≤ pfun k h S) (hhigh : ∀ k h S, pfun k h S ≤ 1 - μ)
-    (hsens : ∀ k h S S' : Fin n → Z, Neighbouring S S' →
+    (hsens : ∀ k h (S S' : Fin n → Z), Neighbouring S S' →
       |pfun k h S - pfun k h S'| ≤ 1 / n) :
     IsDP (adaptiveDist (shotAdaptiveRound N pfun hp0 hp1) K)
       (((K : ℝ) * N) * shotL μ n) := by

@@ -471,14 +471,20 @@ committed under `results/`. Slope/correlation are post-hoc regressions of
 | H2 fidelity, q=4 T=16 (layers=2), opt2, QB1–QB4 | `results/h2_iqm_L2_opt2_quick.json` | `b_hat_raw=0.412` (abort region); slope 0.440, corr 0.909 |
 | H2 fidelity, q=4 T=8 (layers=1), opt2, QB1–QB4 | `results/h2_iqm_L1_opt2_quick.json` | `b_hat_raw=0.290` (abort region); slope 0.585, corr 0.961 |
 | H2 fidelity, q=4 T=8 (layers=1), opt2, chain, QB1–QB4 | `results/h2_iqm_L1_opt2_chain_quick.json` | `b_hat_raw=0.222` (abort region); slope 0.844, corr 0.970 |
+| H2 fidelity, q=4 T=8 (layers=1), opt2, chain, QB19–QB15–QB16–QB20 | `results/h2_iqm_L1_opt2_chain_bestq_quick.json` | `b_hat_raw=0.232` (abort region); slope 0.867, corr 0.981, RMS 0.130 |
 
 Reading: the device signal is damped (slope < 1), not biased or permuted.
 Halving depth (slope 0.241 → 0.422), transpiler optimization (→ 0.440), and
 their combination (→ 0.585) each recover signal; switching the ring
 entangler to a chain — which avoids the QB4→QB1 wrap edge and its SWAP
-routing — reaches slope 0.844 at correlation 0.970. No run yet meets the
-plan's `b <= 0.1` abort threshold at q=4; the remaining lever is
-qubit-subset selection from calibration fidelities.
+routing — reaches slope 0.844 at correlation 0.970. Rerunning the winning
+configuration on the best-calibration quartet (summed CZ error 0.0131,
+`CALIBRATION_2026-12-29.md`) improves slope only to 0.867 (RMS 0.138 → 0.130;
+`b_hat` is a max-statistic and stays ~0.23), so CZ-link choice is not the
+remaining bottleneck — the residual damping is consistent with decoherence
+and single-qubit errors over the transpiled depth. No run meets the plan's
+`b <= 0.1` abort threshold at q=4; the measured `b ≈ 0.22–0.23` at the best
+configuration is the honest H2 datum for H3 resolution accounting.
 
 ## Honest limitations
 

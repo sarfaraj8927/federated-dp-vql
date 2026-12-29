@@ -1,6 +1,7 @@
 # Item 2 — dense circuits under `(ε,δ)`: audit and proof attempt
 
-**Status: open.** This note records what is actually at stake, corrects an earlier wrong reading of
+**Status: week-1 computation done (2026-12-30) — scaling checks pass (the gain is not killed);
+the fingerprinting formalization is pending.** This note records what is actually at stake, corrects an earlier wrong reading of
 the obstruction, and sets a three-week proof sprint with a kill criterion. It is not a proof of the
 dense rate.
 
@@ -159,6 +160,48 @@ formalize; it would let the manuscript say the sparse/dense question is settled 
 **Kill criterion.** If the end of week 1 shows `excess = (γ/√T)A'`, stop the positive attempt and
 write the negative section. Do not spend weeks 2–3 formalizing a coupling whose gain the risk
 functional removes.
+
+## Week 1 outcome (2026-12-30): scaling checks pass
+
+The dense member of route (a) made explicit: a one-qubit re-uploading circuit
+`prod_k RY(theta_k x_k / sqrt(T))` with `x in {+-1}^T` uniform and `theta in [-1,1]^T`, measured
+observable **X** (the Z observable gives `cos(<theta,x>/sqrt(T))`, an even function of `x`, hence
+population risk identically `1/2` against signed labels by the `x -> -x` symmetry — the odd
+observable is part of the definition). With `s = <w,x>/T` and label mean
+`E[y|x] = gamma sign(s)`,
+
+    R_w(theta) = (1 - gamma * E[sign(s) sin(<theta,x>/sqrt(T))]) / 2.
+
+Exact binomial computation (`experiments/exp_dense_risk.py` -> `dense_risk.json`; sign(0)=+1,
+`t*` at grid resolution 0.05): the endpoint gap `G_T = E[sign(s) sin(sqrt(T) s)]` (value at
+`theta = w`, optimal scale `c* = 1` throughout the grid), the per-coordinate label correlation
+`m_T = E[sign(s) r_1]`, the one-coordinate output separation
+`D_T = E|sin(sqrt(T)s) - sin(sqrt(T)s')|`, and the coupling probability `p_T` from
+`exp_dense_coupling.py`:
+
+| T | p*sqrt(T) | m*sqrt(T) | D*sqrt(T) | G(1) |
+|---|---|---|---|---|
+| 4 | 0.750 | 0.750 | 1.296 | 0.534 |
+| 64 | 0.795 | 0.795 | 1.386 | 0.575 |
+| 256 | 0.797 | 0.797 | 1.387 | 0.578 |
+
+Fitted exponents: p, m, D all `-0.49` (predicted `-1/2`); G exponent `0.017` (constant). So:
+endpoint gap tends to a positive constant, while coupling, correlation and separation all scale
+as `1/sqrt(T)`. **No cancellation at the level of these quantities** — the kill criterion is not
+triggered.
+
+Two cautions before week 2. First, the naive Assouad substitution is *invalid* here: the risk is
+not additive over coordinates (the path sum of one-coordinate separations is
+`T * D_T ~ sqrt(T)` times the endpoint gap, due to oscillation of the sine), so the sparse proof
+does not transfer verbatim. Second, the correct route is fingerprinting: with
+`mu_k = E[y x_k] = gamma m_T w_k`, a generalized-fingerprinting `l2` lower bound
+`sum_k E[(mu_hat_k - mu_k)^2] >= cT/(eps n)^2` rescales (at `gamma ~ sqrt(T)/(eps n)`, where
+`m_T ~ c/sqrt(T)`) to saturated parameter error `sum_k E[(theta_hat_k - w_k)^2] >= cT`, whence
+excess risk `~ gamma G_T / 2 ~ sqrt(T)/(eps n)`. Remaining formalization, in order:
+(1) the dense record distribution and a coupling bound `p_T <= C gamma/sqrt(T)` in Lean
+(anti-concentration for Rademacher sums); (2) the fingerprinting `l2` lemma for the `+-1` domain;
+(3) the risk-transfer lemma (saturation/correlation regime). Item (2) is the substantial one;
+none of it is claimed here.
 
 ## What not to do
 

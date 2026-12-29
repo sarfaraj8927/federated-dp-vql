@@ -40,7 +40,8 @@ information the material does not contain and that must be supplied before submi
 * `[AUTHOR TO VERIFY]` — affiliation, funding, acknowledgements, author contributions, and the
   bibliographic details and full-text comparisons that the literature survey could not settle;
 * `[EXPERIMENT REQUIRED]` — the 20-qubit benchmark only. The third-party-simulator cross-check was
-  executed on CPU (PennyLane agrees with the reference simulator to `2.2e-16`), and the benchmark
+  executed on CPU (PennyLane and Qiskit agree with the reference simulator to `2.2e-16`
+and `2.8e-16`), and the benchmark
   was run at CPU scale (8 qubits); both are documented in `../analysis/ANALYSIS.md`;
 * ~~`[FIGURE PRODUCTION REQUIRED]`~~ — resolved: six vector figures are embedded in `main.tex`,
   generated from `../experiments/results_v2.json` by `../experiments/make_figures.py`;

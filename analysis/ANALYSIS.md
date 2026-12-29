@@ -66,7 +66,7 @@ on a CPU.
 | Backend | Result |
 |---|---|
 | PennyLane (`default.qubit`) | OK, max abs change in `<Z0>` = **2.22e-16** |
-| Qiskit | skipped (not installed) |
+| Qiskit | OK, max abs change in `<Z0>` = **2.776e-16** (executed 2026-12-29, qiskit 2.6.3) |
 | CUDA-Q, `lightning.gpu`, Aer-GPU | skipped (no GPU / not installed) |
 | parameter-shift vs finite difference | OK, 1.67e-11 |
 | shot estimator | OK, 3.16e-4 within tolerance 1.2e-2 |

@@ -1332,11 +1332,11 @@ $0.35$. The 20-qubit configuration of the benchmark (20 qubits, $T=40$, $n=8000$
 seeds) requires a GPU state-vector simulator ($\approx 2.7\times10^{16}$ complex multiply--adds)
 and has \emph{not} been run. What was run in simulation is a CPU-scale preset (8 qubits, $T=16$,
 $n=1200$ across four parties, 40 rounds, 3 seeds, $n_{\mathrm{test}}=4612$ held-out points, which
-certifies $t=0.02$ at 95\%), whose privacy--utility curve is Figure~\ref{fig:benchmark}. One
-third-party backend (PennyLane) was cross-validated on CPU against the reference simulator:
-PennyLane agrees to $2.2\times10^{-16}$. Qiskit simulator backends were not executed in that
-environment (not installed), and the GPU simulator backends were not executed. Executing the
-20-qubit configuration remains future work.
+certifies $t=0.02$ at 95\%), whose privacy--utility curve is Figure~\ref{fig:benchmark}. Two
+third-party backends (PennyLane and Qiskit, CPU state-vector) were cross-validated against the
+reference simulator on random circuits: maximum discrepancies $2.2\times10^{-16}$ and
+$2.8\times10^{-16}$ in $\langle Z_0\rangle$. The GPU simulator backends were not executed.
+Executing the 20-qubit configuration remains future work.
 
 \begin{figure*}[t]
 \centering
@@ -1511,7 +1511,8 @@ mechanisms with verified samplers \cite{demedeiros2024sampcert} would close this
 four qubits on synthetic data, one CPU core; the benchmark was extended to a CPU-scale 8-qubit run
 (Section~\ref{sec:numerics}). Device runs on IQM Garnet cover one qubit (H4) and up to four qubits
 (H2) at quick presets (Section~\ref{sec:notrun}); the H3 device evaluation is checkpointed pending
-credits. A PennyLane cross-check on CPU agrees with the reference simulator; the GPU simulator
+credits. PennyLane and Qiskit cross-checks on CPU agree with the reference simulator (maximum discrepancy
+$2.8\times10^{-16}$); the GPU simulator
 backends were not executed, and the intended 20-qubit benchmark was not run.
 \item \textbf{Priority and search scope.} ``Privacy implies generalization'' and ``measurement noise
 gives privacy'' both predate this work. All ``to our knowledge'' statements are scoped to a search of

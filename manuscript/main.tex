@@ -20,7 +20,7 @@
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
 \usepackage{graphicx}
-\graphicspath{{../experiments/figures/}}
+\graphicspath{{../experiments/figures/}{../hardware/iqm/figures/}}
 \usepackage{hyperref}
 \usepackage{url}
 
@@ -97,7 +97,7 @@ estimation error of the risk the experimenter measures, so the shot count enters
 inequality twice with opposite signs. And because the parameter-shift gradient's sensitivity is set
 by the observable norm rather than the gradient magnitude, resolving a signal of size $G>0$ privately
 ($0<\varepsilon\le 1/8$, accuracy $G/2$ with probability $\ge 2/3$) requires $n \ge 1/(8\varepsilon G)$ records. Every theorem is machine-checked in Lean~4 with no
-\texttt{sorry} and no added axioms, and a dependency-free numerical study calibrates the constants:
+\texttt{sorry} and no added axioms, and a dependency-free numerical study together with device runs on IQM Garnet calibrates the constants:
 four private learners on the hard family all sit within a factor $2.2$ of the proved privacy lower bound at its margin, the
 shot-noise constant is attained exactly, and the explicit upper bound---honestly---is numerically
 vacuous at the sample sizes we can simulate.
@@ -1058,10 +1058,11 @@ wrong.
 \label{sec:numerics}
 %======================================================================
 
-\paragraph{Status.} Everything in this section is \emph{simulation}, on \emph{synthetic} data, at
-small scale, on \emph{classical} hardware. No quantum hardware was used and none of these results is
-evidence about hardware-scale training. Their purpose is to calibrate constants and to falsify the
-claims where they can be falsified.
+\paragraph{Status.} Everything in this section except the final subsection is \emph{simulation}, on
+\emph{synthetic} data, at small scale, on \emph{classical} hardware; none of those results is
+evidence about hardware-scale training. The final subsection reports device runs on IQM Garnet at
+quick-preset scale. Their purpose is to calibrate constants and to falsify the claims where they
+can be falsified.
 
 \paragraph{Set-up.} The simulator is an exact state-vector implementation (pure Python, standard
 library only; an optional NumPy fast path with batched adjoint gradients is used for the larger
@@ -1250,19 +1251,115 @@ $\varepsilon=3$, $K=100$ the excess risk is $0.0229$ under basic and $0.0197$ un
 accounting, a $14\%$ improvement purely from the accounting. The comparison is not apples-to-apples:
 basic composition certifies pure $\varepsilon$-DP, the other two $(\varepsilon,\delta)$-DP.
 
-\subsection{Experiments not performed}
+\subsection{Hardware validation and experiments not performed}
 \label{sec:notrun}
 
-No run on quantum hardware was performed; the migration plan is future work. The 20-qubit
-configuration of the benchmark (20 qubits, $T=40$, $n=8000$, 100 rounds, 10 seeds) requires a GPU
-state-vector simulator ($\approx 2.7\times10^{16}$ complex multiply--adds) and has \emph{not}
-been run. What was run is a CPU-scale preset (8 qubits, $T=16$, $n=1200$ across four parties, 40
-rounds, 3 seeds, $n_{\mathrm{test}}=4612$ held-out points, which certifies $t=0.02$ at 95\%), whose
-privacy--utility curve is Figure~\ref{fig:benchmark}. One third-party backend (PennyLane) was
-cross-validated on CPU against the reference simulator: PennyLane agrees to
-$2.2\times10^{-16}$. Qiskit was not executed in that environment (not installed), and the GPU
-backends were not executed. Executing the 20-qubit configuration remains
-future work.
+Device execution was performed on IQM Garnet (20 qubits) through IQM Resonance, on a single
+calibration set (\texttt{e8bdd568-22ac-49fd-90a5-e096d220be55}) shared by all runs below, using
+public or synthetic data only. Two phases of the plan in
+\texttt{plan/experiment\_plan.tex} were executed at quick presets: H4, the shot-noise privacy test
+at one qubit, and H2, expectation-value fidelity at up to four qubits. The raw device outputs are
+committed under \texttt{hardware/iqm/results/}. No private records were submitted to any device,
+and the standing decision is unchanged: in any deployment the formal privacy budget is carried by a
+seeded classical discrete mechanism; device shot noise is measured as additional, unclaimed privacy.
+
+\paragraph{Shot noise as a mechanism, on the device (H4).}
+On QB1, neighbouring synthetic pooled data sets ($n=200$, $k_A=60$, $k_B=61$,
+$\Delta=1/n=0.005$, floor $\mu=0.25$) were prepared as Bernoulli states and released at shot
+counts $N=8,\dots,256$ spanning the free-privacy threshold $N\le\varepsilon\mu n=50$, with
+pre/post readout calibration circuits. The binomial diagnostics do not reject: every
+goodness-of-fit and lag-1 serial-correlation test passes after Holm correction over 27 tests,
+and both data sets' intervals lie inside the readout-adjusted interval. The single rejection is
+readout asymmetry, $r_0=P(1|0)=0.0045$ against $r_1=P(0|1)=0.0245$ (Fisher $p\approx2\times10^{-6}$
+after correction), so the pre-registered exit outcome is \emph{inconclusive} rather than a clean
+pass: the symmetric-flip-rate form of the readout theorem does not literally apply. Recomputing
+the constants under the measured asymmetric channel ($\mu' = r_0+(1-r_0-r_1)\mu = 0.2473$,
+$\Delta'=(1-r_0-r_1)\Delta$) gives the ratio $\Delta'/\mu' = 0.0196$, still below the ideal
+$0.0200$: readout error still improves the shot-noise privacy parameter, slightly less than the
+symmetric estimate promises. The empirical endpoint privacy loss lies at or below the proved
+readout bound at every $N$ (Figure~\ref{fig:h4hw}).
+
+\paragraph{Expectation fidelity (H2).}
+For the ansatz of Section~\ref{sec:setting}, device estimates of $\langle Z_0\rangle$ at seeded
+random parameter vectors were compared with exact simulator values (quick preset: 12 vectors,
+1024 shots each). Table~\ref{tab:hardware} and Figure~\ref{fig:h2hw} summarize six device
+configurations plus a two-qubit isolation run, all on the same calibration set. The device signal
+is \emph{damped}, not permuted or sign-flipped: the regression of device on exact values has
+slope well below 1 with correlation up to $0.99$ and near-zero intercept. Halving the depth
+(16 to 8 trainable gates) raised the slope from $0.24$ to $0.42$; transpiler optimization level 2
+raised it to $0.44$ at full depth and $0.59$ combined; replacing the ring entangler by a chain
+(which avoids additional routing) reached $0.84$; and rerunning on the best-calibration quartet
+QB19--QB15--QB16--QB20 (summed CZ error $0.0131$, against $0.0366$ for the QB1--QB2 link) reached
+$0.867$ with RMS deviation $0.130$. A two-qubit isolation circuit on the single best link reached
+slope $0.963$ (RMS $0.085$). Damping therefore grows with circuit size and depth, consistent with
+decoherence and single-qubit errors accumulating over the transpiled circuit, while the ordering
+of outputs is preserved (correlation $\ge 0.96$ in the shallow configurations). No four-qubit
+configuration meets the plan's abort threshold $b\le 0.1$ for the maximum deviation; the honest
+measured offset at the best configuration is $b\approx0.23$ (raw; $0.21$ readout-corrected), which
+is the value carried into H3's resolution $b+t+\mathrm{gap}$. The fake-backend simulation predicted
+the same failure mode qualitatively but milder (RMS $0.17$ against $0.33$ on hardware for the
+deepest configuration), a useful warning against trusting noise-model magnitudes.
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Configuration (quick preset) & slope & corr. & $\hat b$ (raw) & RMS \\
+\midrule
+$q=4$, $T=16$, ring, opt0, QB1--QB4 & 0.241 & 0.683 & 0.612 & 0.329 \\
+$q=4$, $T=8$, ring, opt0, QB1--QB4 & 0.422 & 0.940 & 0.401 & 0.221 \\
+$q=4$, $T=16$, ring, opt2, QB1--QB4 & 0.440 & 0.909 & 0.412 & 0.245 \\
+$q=4$, $T=8$, ring, opt2, QB1--QB4 & 0.585 & 0.961 & 0.290 & 0.180 \\
+$q=4$, $T=8$, chain, opt2, QB1--QB4 & 0.844 & 0.970 & 0.222 & 0.138 \\
+$q=4$, $T=8$, chain, opt2, best quartet & 0.867 & 0.981 & 0.232 & 0.130 \\
+$q=2$, $T=4$, chain, opt2, QB19--QB15 & 0.963 & 0.992 & 0.147 & 0.085 \\
+\bottomrule
+\end{tabular}
+\caption{H2 device runs on IQM Garnet (one calibration set): regression slope and correlation of
+device against exact simulator $\langle Z_0\rangle$ over 12 random parameter vectors at 1024 shots
+each, maximum absolute deviation $\hat b$, and RMS deviation. ``Best quartet'' is
+QB19--QB15--QB16--QB20 by summed CZ calibration error.}
+\label{tab:hardware}
+\end{table*}
+
+\paragraph{What was not run.}
+The H3 device evaluation (simulator-trained $\theta$ evaluated on the device over public Iris
+records) is checkpointed: its calibration job completed on the device, but the data job was declined
+for insufficient credits, and the run will resume from the saved checkpoint once credits are
+restored; with the measured $b\approx0.23$ its full-set readable resolution will be approximately
+$0.35$. The 20-qubit configuration of the benchmark (20 qubits, $T=40$, $n=8000$, 100 rounds, 10
+seeds) requires a GPU state-vector simulator ($\approx 2.7\times10^{16}$ complex multiply--adds)
+and has \emph{not} been run. What was run in simulation is a CPU-scale preset (8 qubits, $T=16$,
+$n=1200$ across four parties, 40 rounds, 3 seeds, $n_{\mathrm{test}}=4612$ held-out points, which
+certifies $t=0.02$ at 95\%), whose privacy--utility curve is Figure~\ref{fig:benchmark}. One
+third-party backend (PennyLane) was cross-validated on CPU against the reference simulator:
+PennyLane agrees to $2.2\times10^{-16}$. Qiskit simulator backends were not executed in that
+environment (not installed), and the GPU simulator backends were not executed. Executing the
+20-qubit configuration remains future work.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_h4_privacy}
+\caption{H4 on IQM Garnet (QB1, quick preset). Left: per-release privacy loss against shot count
+$N$ --- proved readout bound (dashed) and empirical endpoint loss from the pooled estimates with
+bootstrap intervals; the empirical loss lies at or below the bound at every $N$. Right: pooled
+readout flip rates with Wilson intervals; their asymmetry ($r_0=0.0045$, $r_1=0.0245$) is the sole
+Holm rejection and the reason the pre-registered exit outcome is \emph{inconclusive} rather than
+a clean pass.}
+\label{fig:h4hw}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_h2_damping}
+\caption{H2 on IQM Garnet. Left: damping slope (device against exact simulator
+$\langle Z_0\rangle$) per configuration; dashed line is the ideal slope 1. Right: exact against
+device estimates for the deepest configuration (slope 0.24) and the best shallow configuration
+(slope 0.87), with identity (dashed) and fitted lines. The device preserves ordering
+(correlation up to $0.99$) while damping amplitude, increasingly so with depth.}
+\label{fig:h2hw}
+\end{figure*}
 
 \subsection{Figures}
 \label{sec:figures}
@@ -1271,7 +1368,10 @@ All figures are generated from \texttt{experiments/results\_v2.json} (and the CP
 file) by \texttt{experiments/make\_figures.py}; they summarize the tables quoted above:
 Figure~\ref{fig:privacy-rate} (privacy term), Figure~\ref{fig:statistical-rate} (statistical term),
 Figure~\ref{fig:shots} (shot budget), Figure~\ref{fig:plateau} (barren plateau),
-Figure~\ref{fig:lightcone} (light cone), and Figure~\ref{fig:benchmark} (CPU-scale benchmark).
+Figure~\ref{fig:lightcone} (light cone), and Figure~\ref{fig:benchmark} (CPU-scale benchmark), Figure~\ref{fig:h4hw} (shot-noise privacy on the
+device), and Figure~\ref{fig:h2hw} (expectation fidelity on the device). The hardware figures are
+generated from \texttt{hardware/iqm/results/*.json} by
+\texttt{hardware/iqm/make\_hardware\_figures.py}.
 
 \begin{figure}[t]
 \centering
@@ -1407,10 +1507,12 @@ and for approximate quantum DP such a theorem is known to fail \cite{alabi2026co
 \item \textbf{Mechanisms, not programs.} Everything is proved about distributions; sampling
 implementations, floating-point behaviour and side channels are out of scope. Instantiating the
 mechanisms with verified samplers \cite{demedeiros2024sampcert} would close this gap.
-\item \textbf{Numerics are small and simulator-only.} The main study uses four qubits on synthetic
-data, one CPU core, and no hardware; the benchmark was extended to a CPU-scale 8-qubit run
-(Section~\ref{sec:numerics}). A PennyLane cross-check on CPU agrees with the reference simulator;
-the GPU backends were not executed, and the intended 20-qubit benchmark was not run.
+\item \textbf{Numerics are small; hardware runs are at quick-preset scale.} The main study uses
+four qubits on synthetic data, one CPU core; the benchmark was extended to a CPU-scale 8-qubit run
+(Section~\ref{sec:numerics}). Device runs on IQM Garnet cover one qubit (H4) and up to four qubits
+(H2) at quick presets (Section~\ref{sec:notrun}); the H3 device evaluation is checkpointed pending
+credits. A PennyLane cross-check on CPU agrees with the reference simulator; the GPU simulator
+backends were not executed, and the intended 20-qubit benchmark was not run.
 \item \textbf{Priority and search scope.} ``Privacy implies generalization'' and ``measurement noise
 gives privacy'' both predate this work. All ``to our knowledge'' statements are scoped to a search of
 the arXiv API and Crossref conducted during the preparation of this work. Bibliographic details
@@ -1447,9 +1549,11 @@ been stated inside a variational quantum model class. On the quantum side we hav
 exact finite-shot privacy constants for the federated estimator and a single population-risk
 inequality in which the shot count buys privacy and pays for accuracy, and we have shown---in theory
 and in measurement---both where that mechanism is usable and where composition destroys it. Every
-statement is machine-checked. What the work does not do is validate any of this at hardware scale,
-and the most valuable next step is neither a new theorem nor a new mechanism, but an execution of the
-same protocol at $20+$ qubits with error bars.
+statement is machine-checked. Device runs on IQM Garnet validate the shot-noise law at one qubit
+and quantify expectation-value damping at up to four qubits
+(Section~\ref{sec:notrun}); they do not validate hardware-scale training, and the most valuable
+next step remains the execution of the same protocol at $20+$ qubits with error bars, together with
+the checkpointed H3 evaluation.
 
 %======================================================================
 \section*{Author contributions}
@@ -1473,7 +1577,8 @@ the scientific content, correctness and integrity of the manuscript.
 The Python numerical study (dependency-free, seeded, deterministic;
 \texttt{experiments/}) is released together with the machine-readable results file and
 the generated report at
-\url{https://github.com/sarfaraj8927/federated-dp-vql-numerics}. The
+\url{https://github.com/sarfaraj8927/federated-dp-vql-numerics}. The hardware-validation scripts
+and device outputs will be released together with the formal development. The
 Lean~4 formal development of the proofs will be released with the published version of
 this manuscript; it is available from the authors upon reasonable request
 (sarfaraj.khan.cs@outlook.com). No external data set is used; all data are synthetic and

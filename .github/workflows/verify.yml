@@ -81,6 +81,7 @@ jobs:
           import RequestProject.QML.LowerBounds
           import RequestProject.QML.ClientMinimax
           import RequestProject.QML.ShotBudget
+          import RequestProject.QML.DenseMinimax
           import RequestProject.QML.HardwareBudget
           import RequestProject.QML.SimulationDesign
           import RequestProject.QML.Numerics
@@ -120,6 +121,7 @@ jobs:
           #print axioms QML.DP.isDP_shotAdaptive
           #print axioms QML.shot_lower_bound_explicit
           #print axioms QML.shot_budget_paper_gt_one
+          #print axioms QML.expect_denseNoise_disagree
           #print axioms QML.DP.barren_plateau_private_sample_complexity
           #print axioms QML.DP.isDP_shotMechanism_readout
           #print axioms QML.DP.isDP_readoutMitigation

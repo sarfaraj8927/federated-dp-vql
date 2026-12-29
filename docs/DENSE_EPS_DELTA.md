@@ -1,7 +1,9 @@
 # Item 2 — dense circuits under `(ε,δ)`: audit and proof attempt
 
 **Status: week-1 computation done (2026-12-30) — scaling checks pass (the gain is not killed);
-the fingerprinting formalization is pending.** This note records what is actually at stake, corrects an earlier wrong reading of
+step-1 formalization done (`DenseMinimax.lean`, CI run #92: dense distribution, encoding, and the
+exact coupling expectation); the anti-concentration bound and the fingerprinting transfer are
+pending.** This note records what is actually at stake, corrects an earlier wrong reading of
 the obstruction, and sets a three-week proof sprint with a kill criterion. It is not a proof of the
 dense rate.
 

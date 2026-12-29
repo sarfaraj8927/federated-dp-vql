@@ -231,7 +231,8 @@ def qasm_export(qc):
             return None, "unavailable: %s; %s" % (exc2, exc3)
 
 
-def transpile_circuits(logical_circuits, backend, phys_indices, base_seed):
+def transpile_circuits(logical_circuits, backend, phys_indices, base_seed,
+                       optimization_level=0):
     """Transpile with a fixed initial layout; assert logical 0 -> phys_indices[0].
 
     Returns (transpiled_circuits, layout_details). The submitted circuits keep
@@ -244,7 +245,8 @@ def transpile_circuits(logical_circuits, backend, phys_indices, base_seed):
     for idx, qc in enumerate(logical_circuits):
         seed = derive_seed(base_seed, "transpiler:%s:%d" % (qc.name, idx)) % (2 ** 32 - 1)
         tc = transpile(qc, backend=backend, initial_layout=list(phys_indices),
-                       optimization_level=0, seed_transpiler=int(seed))
+                       optimization_level=int(optimization_level),
+                       seed_transpiler=int(seed))
         layout = getattr(tc, "layout", None)
         if layout is None:
             raise RuntimeError("transpiled circuit %s has no layout object" % qc.name)
@@ -260,6 +262,7 @@ def transpile_circuits(logical_circuits, backend, phys_indices, base_seed):
         details.append({
             "circuit_name": qc.name,
             "transpiler_seed": int(seed),
+            "optimization_level": int(optimization_level),
             "initial_layout_physical_indices": [int(x) for x in initial],
             "transpiled_num_qubits": int(tc.num_qubits),
             "transpiled_num_clbits": int(tc.num_clbits),
@@ -476,6 +479,10 @@ def add_common_args(ap):
     ap.add_argument("--qubits", type=int, default=4, help="logical qubits q")
     ap.add_argument("--layers", type=int, default=2,
                     help="ansatz layers; T = 2*q*layers trainable gates")
+    ap.add_argument("--opt-level", dest="opt_level", type=int, default=0,
+                    choices=[0, 1, 2, 3],
+                    help="Qiskit transpiler optimization level (default 0 = contract "
+                         "baseline; recorded in the layout details)")
     ap.add_argument("--entangle", choices=["ring", "chain", "none"], default="ring",
                     help="entangler pattern after every q rotations (vqc.py convention)")
     ap.add_argument("--shots", type=int, default=None,

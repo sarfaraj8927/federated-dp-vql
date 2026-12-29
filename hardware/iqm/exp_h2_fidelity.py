@@ -358,7 +358,8 @@ def run(args):
         uniq_names = ["cal0", "cal1"] + [v["vector_id"] for v in vectors]
         uniq = [logical[n] for n in uniq_names]
         trans_list, layout_details = H.transpile_circuits(
-            uniq, backend, phys_idx, int(args.seed))
+            uniq, backend, phys_idx, int(args.seed),
+            optimization_level=int(getattr(args, "opt_level", 0)))
         transpiled = dict(zip(uniq_names, trans_list))
         exemplar_qasm, _fmt = H.qasm_export(transpiled[vectors[0]["vector_id"]])
 

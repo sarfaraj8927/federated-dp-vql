@@ -473,7 +473,8 @@ def run(args):
         logical = build_logical_circuits(q, gates, args.entangle, records)
         uniq_names = ["cal0", "cal1"] + [r["circuit_id"] for r in records]
         trans_list, layout_details = H.transpile_circuits(
-            [logical[n] for n in uniq_names], backend, phys_idx, int(args.seed))
+            [logical[n] for n in uniq_names], backend, phys_idx, int(args.seed),
+            optimization_level=int(getattr(args, "opt_level", 0)))
         transpiled = dict(zip(uniq_names, trans_list))
         exemplar_qasm, _f = H.qasm_export(transpiled[records[0]["circuit_id"]])
 

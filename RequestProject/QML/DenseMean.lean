@@ -344,8 +344,10 @@ lemma oddChoose_div_two_pow_ge (m : ℕ) :
       have hm : (0 : ℝ) ≤ (m : ℝ) := Nat.cast_nonneg m
       linarith)
   have hpos : (0 : ℝ) < Real.sqrt (4 * (m : ℝ) + 5) := by positivity
+  have hpos2 : (0 : ℝ) < Real.sqrt (4 * ((m : ℝ) + 1) + 1) := by positivity
   calc
-    1 / Real.sqrt (4 * (m : ℝ) + 5) ≤ 1 / Real.sqrt (4 * ((m : ℝ) + 1) + 1) := one_div_le_one_div_of_le hpos hle
+    1 / Real.sqrt (4 * (m : ℝ) + 5) ≤ 1 / Real.sqrt (4 * ((m : ℝ) + 1) + 1) :=
+      one_div_le_one_div_of_le hpos hpos2 hle
     _ ≤ (Nat.centralBinom (m + 1) : ℝ) / (4 : ℝ) ^ (m + 1) := hcent
     _ = ((2 * m + 1).choose m : ℝ) / (2 : ℝ) ^ (2 * m + 1) := by rw [heq]
 

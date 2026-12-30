@@ -90,10 +90,17 @@ lemma denseTerm_mul_bsgn_denseSign_of_flip {k : Fin T} {w x : Fin T → Bool}
     (hf : denseSign w x ≠ denseSign (flipPat k w) x) :
     (denseTerm w x k : ℝ) * bsgn (denseSign w x) = 1 := by
   have hr := (denseSign_flip_ne_iff k w x).mp hf
-  rw [denseSign_eq_rest_add]
-  rcases hr with hr | hr <;> rcases denseTerm_cases w x k with ha | ha <;>
-    by_cases hs0 : (0 : ℤ) ≤ denseRest w x k + denseTerm w x k <;>
-    simp [bsgn, hr, ha, hs0]
+  cases hsgn : denseSign w x
+  · have hlt : ¬ (0 : ℤ) ≤ denseRest w x k + denseTerm w x k := by
+      rw [denseSign_eq_rest_add] at hsgn
+      exact of_decide_eq_false hsgn
+    rcases hr with hr | hr <;> rcases denseTerm_cases w x k with ha | ha <;>
+      simp [bsgn, ha, hsgn] <;> rw [hr, ha] at hlt <;> norm_num at hlt
+  · have hge : (0 : ℤ) ≤ denseRest w x k + denseTerm w x k := by
+      rw [denseSign_eq_rest_add] at hsgn
+      exact of_decide_eq_true hsgn
+    rcases hr with hr | hr <;> rcases denseTerm_cases w x k with ha | ha <;>
+      simp [bsgn, ha, hsgn] <;> rw [hr, ha] at hge <;> norm_num at hge
 
 /-- **Pairing identity.**  Summing `sign(x_k)·sign(score)` over all sign vectors:
 contributions cancel off the boundary band and equal `ŵ_k` on it. -/

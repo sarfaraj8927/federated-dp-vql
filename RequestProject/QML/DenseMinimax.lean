@@ -159,7 +159,7 @@ lemma denseTerm_flip (k : Fin T) (w x : Fin T → Bool) (j : Fin T) :
     rw [if_pos rfl]
     unfold denseTerm
     rw [flipPat_self]
-    cases hw : w k <;> cases hx : x k <;> simp [hw, hx]
+    cases hw : w j <;> cases hx : x j <;> simp [hw, hx]
   · rw [if_neg hj]
     unfold denseTerm
     rw [flipPat_of_ne hj]

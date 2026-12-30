@@ -349,12 +349,12 @@ lemma oddChoose_div_two_pow_ge (m : ℕ) :
       _ ≤ (Nat.centralBinom (m + 1) : ℝ) / (4 : ℝ) ^ (m + 1) := hcent
   have h₅ : (Nat.centralBinom (m + 1) : ℝ) / (4 : ℝ) ^ (m + 1) = ((2 * m + 1).choose m : ℝ) / (2 : ℝ) ^ (2 * m + 1) := by
     rw [heq]
-    have h₆ : 1 / Real.sqrt (4 * (m : ℝ) + 5) ≤ ((2 * m + 1).choose m : ℝ) / (2 : ℝ) ^ (2 * m + 1) := by
+  have h₆ : 1 / Real.sqrt (4 * (m : ℝ) + 5) ≤ ((2 * m + 1).choose m : ℝ) / (2 : ℝ) ^ (2 * m + 1) := by
     calc
       1 / Real.sqrt (4 * (m : ℝ) + 5) = 1 / Real.sqrt (4 * ((m : ℝ) + 1) + 1) := by rw [h₃]
       _ ≤ (Nat.centralBinom (m + 1) : ℝ) / (4 : ℝ) ^ (m + 1) := hcent
       _ = ((2 * m + 1).choose m : ℝ) / (2 : ℝ) ^ (2 * m + 1) := by rw [heq]
-exact h₆
+  exact h₆
 
 /-- **Correlation lower bound:** `m_T ≥ 1/sqrt(2T+5)`, hence `m_T ≳ 1/√T`. -/
 lemma denseMeanProb_ge {T : ℕ} (hT : 1 ≤ T) :

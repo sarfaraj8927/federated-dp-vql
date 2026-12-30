@@ -52,6 +52,7 @@ EOF
 | Paper-scale wall instance (8000 releases > budget 1) | `shot_budget_paper_gt_one` | `ShotBudget.lean` |
 | Dense coupling: exact disagreement `γ·#{flips}/2^T` | `expect_denseNoise_disagree` | `DenseMinimax.lean` |
 | Dense anti-concentration: disagreement `≤ γ/sqrt(3⌊(T-1)/2⌋+1)` | `expect_dense_disagree_le` | `DenseMinimax.lean` |
+| Light-cone tightness: cone-supported private lower bound at the cone size | `exists_cone_pattern_private_lower` | `LightConeTightness.lean` |
 | Barren-plateau obstruction `n ≥ 1/(8εG)` | `barren_plateau_private_sample_complexity` | `LowerBounds.lean` |
 | Readout error and mitigation preserve DP | `isDP_shotMechanism_readout`, `isDP_readoutMitigation` | `HardwareBudget.lean` |
 | Shot-count design rule | `shotCount_design`, `shotCount_design_numeric` | `SimulationDesign.lean` |

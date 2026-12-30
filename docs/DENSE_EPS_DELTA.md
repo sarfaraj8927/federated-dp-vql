@@ -2,8 +2,9 @@
 
 **Status: week-1 computation done (2026-12-30) — scaling checks pass (the gain is not killed);
 step-1 formalization done (`DenseMinimax.lean`, CI run #92: dense distribution, encoding, and the
-exact coupling expectation); the anti-concentration bound and the fingerprinting transfer are
-pending.** This note records what is actually at stake, corrects an earlier wrong reading of
+exact coupling expectation); the anti-concentration bound is now formalized too
+(`expect_dense_disagree_le`, CI run #104: disagreement `≤ γ/sqrt(3⌊(T-1)/2⌋+1)`); the
+fingerprinting `l2` lemma and the risk-transfer lemma are pending.** This note records what is actually at stake, corrects an earlier wrong reading of
 the obstruction, and sets a three-week proof sprint with a kill criterion. It is not a proof of the
 dense rate.
 
@@ -204,6 +205,26 @@ excess risk `~ gamma G_T / 2 ~ sqrt(T)/(eps n)`. Remaining formalization, in ord
 (anti-concentration for Rademacher sums); (2) the fingerprinting `l2` lemma for the `+-1` domain;
 (3) the risk-transfer lemma (saturation/correlation regime). Item (2) is the substantial one;
 none of it is claimed here.
+
+## Week 2 outcome (2026-12-30): coupling + anti-concentration formalized
+
+`DenseMinimax.lean` now contains, in order: the dense distribution and encoding with the
+exact coupling expectation `expect_denseNoise_disagree` (CI #92); even and odd central
+binomial bounds `centralBinom_div_four_pow_le` / `oddChoose_div_two_pow_le` (CI #96/#99);
+the score decomposition and boundary characterization `denseSign_flip_ne_iff` (signs differ
+iff the rest score is `-1` or `0`), the exact boundary count `card_filter_denseMatches`
+(`2·C(T-1,t)` sign vectors per match count `t`, by a `Finset.card_bij` to
+`powersetCard × Bool`), and the assembled bound `expect_dense_disagree_le` (CI #104):
+
+    P(one-record disagreement under the coupling) ≤ γ / sqrt(3⌊(T-1)/2⌋ + 1)  =  O(γ/√T)
+
+with asymptotic constant `sqrt(2/3) ≈ 0.816` in `p ≤ 0.816 γ/√T`, close to the week-1
+empirical limit `p√T → 0.797` (the true constant is `sqrt(2/π)`). Item (1) of the remaining formalization is therefore **done**; what is
+still missing is exactly items (2) and (3): the fingerprinting `l2` lemma for the `±1`
+domain and the risk-transfer lemma. The coupling bound alone does not prove the dense rate,
+and the naive Assouad substitution remains invalid for the reason recorded above. The
+manuscript is unchanged: its limitations/open-problems statements about dense
+`(ε,δ)`-DP remain accurate.
 
 ## What not to do
 

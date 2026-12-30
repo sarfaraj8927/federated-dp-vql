@@ -122,6 +122,7 @@ jobs:
           #print axioms QML.shot_lower_bound_explicit
           #print axioms QML.shot_budget_paper_gt_one
           #print axioms QML.expect_denseNoise_disagree
+          #print axioms QML.expect_dense_disagree_le
           #print axioms QML.DP.barren_plateau_private_sample_complexity
           #print axioms QML.DP.isDP_shotMechanism_readout
           #print axioms QML.DP.isDP_readoutMitigation

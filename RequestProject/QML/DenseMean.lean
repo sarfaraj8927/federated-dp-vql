@@ -226,8 +226,9 @@ lemma expect_denseDist_feature {γ : ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1)
         * (bsgn (x k) * bsgn (bif cb.2 then denseSign w x else cb.1)) := by
     intro x cb
     rfl
-  rw [Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun cb _ => hterm x cb]
-  rw [Finset.sum_congr rfl fun x _ => hinner x]
+  rw [Finset.sum_congr (s₂ := Finset.univ) rfl fun x _ =>
+    Finset.sum_congr (s₂ := Finset.univ) rfl fun cb _ => hterm x cb]
+  rw [Finset.sum_congr (s₂ := Finset.univ) rfl fun x _ => hinner x]
   rw [← Finset.mul_sum, sum_bsgn_mul_bsgn_denseSign]
   have hmT := card_denseFlip_div k w
   calc γ / (2 : ℝ) ^ T

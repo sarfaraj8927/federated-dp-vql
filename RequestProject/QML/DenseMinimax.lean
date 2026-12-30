@@ -17,13 +17,19 @@ while the endpoint gap tends to a constant.  This file formalizes the family its
 * `denseEncode_flip_ne_iff` — the two encodings differ iff the tilt fires and the signs
   differ (the analogue of `encode_flip_ne_iff`);
 * `expect_denseNoise_disagree` — the exact one-record disagreement probability under the
-  coupling: `gamma` times the fraction of sign vectors whose sign flips.
+  coupling: `gamma` times the fraction of sign vectors whose sign flips;
+* `denseSign_flip_ne_iff` — the signs differ iff the rest score lies in the boundary band
+  `{-1, 0}`;
+* `card_filter_denseMatches` — exactly `2 * C(T-1, t)` sign vectors have `t` matches
+  outside `k`;
+* `expect_dense_disagree_le` — the anti-concentration bound: the disagreement probability
+  is at most `gamma / sqrt(3 * floor((T-1)/2) + 1)`, i.e. `O(gamma / sqrt(T))` with an
+  explicit constant.
 
 The readout is the X observable of the same-axis re-uploading circuit
 (`sin(<theta,x>/sqrt(T))`); with the Z observable the output is even in `x` and the risk is
 identically `1/2`, so the odd observable is part of the definition (see the audit note).
-The anti-concentration bound on the sign-flip fraction and the fingerprinting transfer are
-the next steps and are not claimed here.
+The fingerprinting transfer is the next step and is not claimed here.
 -/
 
 namespace QML
@@ -311,6 +317,118 @@ lemma card_filter_denseMatches (k : Fin T) (w : Fin T → Bool) (t : ℕ) :
   rw [hbij, Finset.card_product, Finset.card_powersetCard, herase, Finset.card_univ,
     Fintype.card_bool]
   ring
+
+/-- Odd case `T = 2m+1`: the sign-flipping sign vectors are exactly those with `m`
+matches outside `k` (rest score `0`), so their number is `2 * C(2m, m)`. -/
+lemma denseFlip_card_of_odd (k : Fin T) (w : Fin T → Bool) {m : ℕ}
+    (hT : T = 2 * m + 1) :
+    ((Finset.univ.filter fun x => denseSign w x ≠ denseSign (flipPat k w) x).card)
+      = 2 * Nat.choose (2 * m) m := by
+  have herase : ((Finset.univ.erase k).card : ℤ) = 2 * (m : ℤ) := by
+    have hnat : (Finset.univ.erase k).card = 2 * m := by
+      rw [Finset.card_erase_of_mem (Finset.mem_univ k), Finset.card_univ,
+        Fintype.card_fin, hT]
+      omega
+    exact_mod_cast hnat
+  have hset : (Finset.univ.filter fun x =>
+        denseSign w x ≠ denseSign (flipPat k w) x)
+      = Finset.univ.filter fun x => denseMatches w x k = m := by
+    refine Finset.filter_congr fun x _ => ?_
+    rw [denseSign_flip_ne_iff, denseRest_eq, herase]
+    omega
+  rw [hset, card_filter_denseMatches]
+  congr 2
+  omega
+
+/-- Even case `T = 2m+2`: the sign-flipping sign vectors are exactly those with `m`
+matches outside `k` (rest score `-1`), so their number is `2 * C(2m+1, m)`. -/
+lemma denseFlip_card_of_even (k : Fin T) (w : Fin T → Bool) {m : ℕ}
+    (hT : T = 2 * m + 2) :
+    ((Finset.univ.filter fun x => denseSign w x ≠ denseSign (flipPat k w) x).card)
+      = 2 * Nat.choose (2 * m + 1) m := by
+  have herase : ((Finset.univ.erase k).card : ℤ) = 2 * (m : ℤ) + 1 := by
+    have hnat : (Finset.univ.erase k).card = 2 * m + 1 := by
+      rw [Finset.card_erase_of_mem (Finset.mem_univ k), Finset.card_univ,
+        Fintype.card_fin, hT]
+      omega
+    exact_mod_cast hnat
+  have hset : (Finset.univ.filter fun x =>
+        denseSign w x ≠ denseSign (flipPat k w) x)
+      = Finset.univ.filter fun x => denseMatches w x k = m := by
+    refine Finset.filter_congr fun x _ => ?_
+    rw [denseSign_flip_ne_iff, denseRest_eq, herase]
+    omega
+  rw [hset, card_filter_denseMatches]
+  congr 2
+  omega
+
+/-- **Anti-concentration, fraction form.**  The fraction of sign vectors whose signed
+label flips when coordinate `k` of the pattern flips is at most
+`1 / sqrt(3 * floor((T-1)/2) + 1)`. -/
+lemma denseFlip_fraction_le (k : Fin T) (w : Fin T → Bool) :
+    (((Finset.univ.filter fun x =>
+        denseSign w x ≠ denseSign (flipPat k w) x).card : ℝ) / (2 : ℝ) ^ T)
+      ≤ 1 / Real.sqrt (3 * (((T - 1) / 2 : ℕ) : ℝ) + 1) := by
+  have hT1 : 1 ≤ T := by
+    have hk := k.2
+    omega
+  rcases Nat.even_or_odd T with ⟨m, hm⟩ | ⟨m, hm⟩
+  · -- Even: T = 2m'+2
+    have hm1 : 1 ≤ m := by omega
+    obtain ⟨m', rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : m ≠ 0)
+    have hT : T = 2 * m' + 2 := by omega
+    subst hT
+    have hcard := denseFlip_card_of_even k w (m := m') rfl
+    have hdiv : (2 * m' + 2 - 1) / 2 = m' := by omega
+    rw [hcard, hdiv]
+    push_cast
+    have hpow : (2 : ℝ) ^ (2 * m' + 2) = 2 * (2 : ℝ) ^ (2 * m' + 1) := by
+      have hexp : 2 * m' + 2 = (2 * m' + 1) + 1 := by ring
+      rw [hexp, pow_succ]
+      ring
+    rw [hpow, mul_div_mul_left _ _ (by norm_num : (2 : ℝ) ≠ 0)]
+    exact oddChoose_div_two_pow_le m'
+  · -- Odd: T = 2m+1
+    subst hm
+    have hcard := denseFlip_card_of_odd k w (m := m) rfl
+    have hdiv : (2 * m + 1 - 1) / 2 = m := by omega
+    rw [hcard, hdiv]
+    push_cast
+    have hcent_eq : ((2 * m).choose m : ℝ) = (Nat.centralBinom m : ℝ) := by
+      rw [Nat.centralBinom_eq_two_mul_choose]
+    rw [hcent_eq]
+    have h4 : (4 : ℝ) ^ m = (2 : ℝ) ^ (2 * m) := by
+      have h22 : (4 : ℝ) = (2 : ℝ) ^ (2 : ℕ) := by norm_num
+      rw [h22, ← pow_mul]
+    have hpow : (2 : ℝ) ^ (2 * m + 1) = 2 * (2 : ℝ) ^ (2 * m) := by
+      rw [pow_succ]
+      ring
+    rw [hpow, mul_div_mul_left _ _ (by norm_num : (2 : ℝ) ≠ 0), ← h4]
+    exact centralBinom_div_four_pow_le m
+
+/-- **Anti-concentration bound on the coupling.**  The one-record disagreement
+probability for neighbouring dense patterns is at most
+`gamma / sqrt(3 * floor((T-1)/2) + 1)`, hence `O(gamma / sqrt(T))` with explicit
+constant.  Combined with `expect_denseNoise_disagree`, this is the dense analogue of
+the sparse coupling bound `gamma / T` — the `1/sqrt(T)` scaling is what makes the
+dense privacy term `sqrt(T) / (eps n)` rather than `T / (eps n)`, subject to the
+fingerprinting transfer, which is not formalized here. -/
+lemma expect_dense_disagree_le {γ : ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1) (k : Fin T)
+    (w : Fin T → Bool) :
+    (denseNoiseDist T γ hγ0 hγ1).expect
+        (fun r => if denseEncode w r = denseEncode (flipPat k w) r then 0 else 1)
+      ≤ γ / Real.sqrt (3 * (((T - 1) / 2 : ℕ) : ℝ) + 1) := by
+  rw [expect_denseNoise_disagree hγ0 hγ1 k w]
+  have hfrac := denseFlip_fraction_le k w
+  calc γ * (((Finset.univ.filter fun x =>
+          denseSign w x ≠ denseSign (flipPat k w) x).card : ℝ)) / (2 : ℝ) ^ T
+      = γ * ((((Finset.univ.filter fun x =>
+          denseSign w x ≠ denseSign (flipPat k w) x).card : ℝ)) / (2 : ℝ) ^ T) := by
+        ring
+    _ ≤ γ * (1 / Real.sqrt (3 * (((T - 1) / 2 : ℕ) : ℝ) + 1)) :=
+        mul_le_mul_of_nonneg_left hfrac hγ0
+    _ = γ / Real.sqrt (3 * (((T - 1) / 2 : ℕ) : ℝ) + 1) := by
+        rw [mul_one_div]
 
 end Dense
 

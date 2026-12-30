@@ -331,23 +331,23 @@ lemma oddChoose_div_two_pow_ge (m : ℕ) :
       ring
     rw [hpow, mul_div_mul_left _ _ (by norm_num : (2 : ℝ) ≠ 0)]
   rw [heq]
-  have hcent := centralBinom_div_four_pow_ge (m + 1)
-  push_cast at hcent
+  have hcent : 1 / Real.sqrt (4 * ((m : ℝ) + 1) + 1) ≤ (Nat.centralBinom (m + 1) : ℝ) / (4 : ℝ) ^ (m + 1) := by
+    have h₁ : 1 / Real.sqrt (4 * ((m + 1 : ℕ) : ℝ) + 1) ≤ (Nat.centralBinom (m + 1) : ℝ) / (4 : ℝ) ^ (m + 1) := centralBinom_div_four_pow_ge (m + 1)
+    norm_cast at h₁ ⊢
+    <;> simp_all [Nat.cast_add, Nat.cast_one]
+    <;> ring_nf at *
+    <;> norm_num at *
+    <;> linarith
   have hle : Real.sqrt (4 * (m : ℝ) + 5)
       ≤ Real.sqrt (4 * ((m : ℝ) + 1) + 1) :=
     Real.sqrt_le_sqrt (by
       have hm : (0 : ℝ) ≤ (m : ℝ) := Nat.cast_nonneg m
       linarith)
   have hpos : (0 : ℝ) < Real.sqrt (4 * (m : ℝ) + 5) := by positivity
-  have hcent' : 1 / Real.sqrt (4 * ((m : ℝ) + 1) + 1) ≤ ((2 * m + 1).choose m : ℝ) / (2 : ℝ) ^ (2 * m + 1) := by
-    calc
-      1 / Real.sqrt (4 * ((m : ℝ) + 1) + 1) = 1 / Real.sqrt (4 * ((m : ℝ) + 1) + 1) := rfl
-      _ ≤ (Nat.centralBinom (m + 1) : ℝ) / (4 : ℝ) ^ (m + 1) := centralBinom_div_four_pow_ge (m + 1)
-      _ = ((2 * m + 1).choose m : ℝ) / (2 : ℝ) ^ (2 * m + 1) := by
-        rw [heq]
   calc
     1 / Real.sqrt (4 * (m : ℝ) + 5) ≤ 1 / Real.sqrt (4 * ((m : ℝ) + 1) + 1) := one_div_le_one_div_of_le hpos hle
-    _ ≤ ((2 * m + 1).choose m : ℝ) / (2 : ℝ) ^ (2 * m + 1) := hcent'
+    _ ≤ (Nat.centralBinom (m + 1) : ℝ) / (4 : ℝ) ^ (m + 1) := hcent
+    _ = ((2 * m + 1).choose m : ℝ) / (2 : ℝ) ^ (2 * m + 1) := by rw [heq]
 
 /-- **Correlation lower bound:** `m_T ≥ 1/sqrt(2T+5)`, hence `m_T ≳ 1/√T`. -/
 lemma denseMeanProb_ge {T : ℕ} (hT : 1 ≤ T) :

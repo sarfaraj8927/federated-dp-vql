@@ -133,6 +133,184 @@ lemma expect_denseNoise_disagree {γ : ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1) 
         rw [← Finset.mul_sum, hcard]
         ring
 
+/-- Per-coordinate signed alignment of pattern and record. -/
+def denseTerm (w x : Fin T → Bool) (j : Fin T) : ℤ :=
+  if w j = x j then 1 else -1
+
+/-- Signed score over all coordinates except `k`. -/
+def denseRest (w x : Fin T → Bool) (k : Fin T) : ℤ :=
+  ∑ j ∈ Finset.univ.erase k, denseTerm w x j
+
+/-- Number of agreeing coordinates outside `k`. -/
+def denseMatches (w x : Fin T → Bool) (k : Fin T) : ℕ :=
+  ((Finset.univ.erase k).filter fun j => w j = x j).card
+
+lemma denseTerm_cases (w x : Fin T → Bool) (j : Fin T) :
+    denseTerm w x j = 1 ∨ denseTerm w x j = -1 := by
+  unfold denseTerm
+  by_cases h : w j = x j <;> simp [h]
+
+/-- Flipping coordinate `k` negates exactly the `k`-th alignment term. -/
+lemma denseTerm_flip (k : Fin T) (w x : Fin T → Bool) (j : Fin T) :
+    denseTerm (flipPat k w) x j
+      = if j = k then -denseTerm w x j else denseTerm w x j := by
+  by_cases hj : j = k
+  · subst hj
+    rw [if_pos rfl]
+    unfold denseTerm
+    rw [flipPat_self]
+    cases hw : w k <;> cases hx : x k <;> simp [hw, hx]
+  · rw [if_neg hj]
+    unfold denseTerm
+    rw [flipPat_of_ne hj]
+
+lemma score_decomp (k : Fin T) (w x : Fin T → Bool) :
+    (∑ j, if w j = x j then (1 : ℤ) else -1)
+      = denseRest w x k + denseTerm w x k := by
+  have h : denseTerm w x k
+        + (∑ j ∈ Finset.univ.erase k, denseTerm w x j)
+      = ∑ j, denseTerm w x j :=
+    Finset.add_sum_erase Finset.univ (fun j => denseTerm w x j) (Finset.mem_univ k)
+  show (∑ j, denseTerm w x j) = denseRest w x k + denseTerm w x k
+  unfold denseRest
+  omega
+
+lemma score_flip_decomp (k : Fin T) (w x : Fin T → Bool) :
+    (∑ j, if flipPat k w j = x j then (1 : ℤ) else -1)
+      = denseRest w x k - denseTerm w x k := by
+  have h : denseTerm (flipPat k w) x k
+        + (∑ j ∈ Finset.univ.erase k, denseTerm (flipPat k w) x j)
+      = ∑ j, denseTerm (flipPat k w) x j :=
+    Finset.add_sum_erase Finset.univ (fun j => denseTerm (flipPat k w) x j)
+      (Finset.mem_univ k)
+  have hk : denseTerm (flipPat k w) x k = -denseTerm w x k := by
+    rw [denseTerm_flip]
+    simp
+  have herase : (∑ j ∈ Finset.univ.erase k, denseTerm (flipPat k w) x j)
+      = denseRest w x k := by
+    unfold denseRest
+    refine Finset.sum_congr rfl fun j hj => ?_
+    rw [denseTerm_flip, if_neg (Finset.mem_erase.mp hj).1]
+  show (∑ j, denseTerm (flipPat k w) x j)
+    = denseRest w x k - denseTerm w x k
+  rw [← h, hk, herase]
+  ring
+
+/-- Flipping coordinate `k` changes the signed label iff the score over the remaining
+coordinates is `-1` or `0` (the boundary band), for either value of the flipped term. -/
+lemma denseSign_flip_ne_iff (k : Fin T) (w x : Fin T → Bool) :
+    denseSign w x ≠ denseSign (flipPat k w) x
+      ↔ (denseRest w x k = -1 ∨ denseRest w x k = 0) := by
+  have e1 : denseSign w x
+      = decide (0 ≤ denseRest w x k + denseTerm w x k) := by
+    unfold denseSign
+    rw [score_decomp]
+  have e2 : denseSign (flipPat k w) x
+      = decide (0 ≤ denseRest w x k - denseTerm w x k) := by
+    unfold denseSign
+    rw [score_flip_decomp]
+  have ha := denseTerm_cases w x k
+  rw [e1, e2]
+  by_cases h1 : 0 ≤ denseRest w x k + denseTerm w x k <;>
+    by_cases h2 : 0 ≤ denseRest w x k - denseTerm w x k <;>
+    simp [h1, h2] <;>
+    omega
+
+/-- The rest score in terms of the match count: `2 * matches - (T - 1)`. -/
+lemma denseRest_eq (k : Fin T) (w x : Fin T → Bool) :
+    denseRest w x k
+      = 2 * (denseMatches w x k : ℤ) - ((Finset.univ.erase k).card : ℤ) := by
+  have h1 : ∀ j : Fin T, denseTerm w x j
+      = 2 * (if w j = x j then (1 : ℤ) else 0) - 1 := by
+    intro j
+    by_cases h : w j = x j <;> simp [denseTerm, h]
+  unfold denseRest denseMatches
+  calc (∑ j ∈ Finset.univ.erase k, denseTerm w x j)
+      = ∑ j ∈ Finset.univ.erase k,
+          (2 * (if w j = x j then (1 : ℤ) else 0) - 1) :=
+        Finset.sum_congr rfl fun j _ => h1 j
+    _ = 2 * (∑ j ∈ Finset.univ.erase k, if w j = x j then (1 : ℤ) else 0)
+          - ((Finset.univ.erase k).card : ℤ) := by
+        rw [Finset.sum_sub_distrib, ← Finset.mul_sum]
+        simp
+    _ = 2 * (((Finset.univ.erase k).filter fun j => w j = x j).card : ℤ)
+          - ((Finset.univ.erase k).card : ℤ) := by
+        rw [← Finset.sum_filter]
+        simp
+
+/-- **Exact boundary count.**  For fixed `k`, exactly `2 * C(T-1, t)` sign vectors have
+`t` matches with `w` outside `k`: the matching subset of the remaining coordinates
+(`C(T-1, t)` choices) times the free value at `k`. -/
+lemma card_filter_denseMatches (k : Fin T) (w : Fin T → Bool) (t : ℕ) :
+    ((Finset.univ.filter fun x => denseMatches w x k = t).card)
+      = 2 * Nat.choose (T - 1) t := by
+  classical
+  have herase : (Finset.univ.erase k).card = T - 1 := by
+    rw [Finset.card_erase_of_mem (Finset.mem_univ k), Finset.card_univ,
+      Fintype.card_fin]
+  have hbij : (Finset.univ.filter fun x => denseMatches w x k = t).card
+      = ((Finset.powersetCard t (Finset.univ.erase k)) ×ˢ Finset.univ).card := by
+    refine Finset.card_bij
+      (fun x _ => ((Finset.univ.erase k).filter (fun j => w j = x j), x k)) ?_ ?_ ?_
+    · intro x hx
+      rw [Finset.mem_filter] at hx
+      rw [Finset.mem_product]
+      refine ⟨?_, Finset.mem_univ _⟩
+      rw [Finset.mem_powersetCard]
+      exact ⟨Finset.filter_subset _ _, hx.2⟩
+    · intro x _ y _ hxy
+      change ((Finset.univ.erase k).filter (fun j => w j = x j), x k)
+        = ((Finset.univ.erase k).filter (fun j => w j = y j), y k) at hxy
+      rw [Prod.mk.injEq] at hxy
+      obtain ⟨hf, hk⟩ := hxy
+      funext j
+      by_cases hj : j = k
+      · subst hj
+        exact hk
+      · have hje : j ∈ Finset.univ.erase k :=
+          Finset.mem_erase.mpr ⟨hj, Finset.mem_univ j⟩
+        have hiff : (w j = x j) ↔ (w j = y j) := by
+          have hmem := Finset.ext_iff.mp hf j
+          simp only [Finset.mem_filter, hje, true_and] at hmem
+          exact hmem
+        cases hw : w j <;> cases hxj : x j <;> cases hyj : y j <;> simp_all
+    · intro p hp
+      obtain ⟨s, b⟩ := p
+      rw [Finset.mem_product] at hp
+      obtain ⟨hp1, -⟩ := hp
+      rw [Finset.mem_powersetCard] at hp1
+      obtain ⟨hsub, hcard⟩ := hp1
+      set x0 : Fin T → Bool :=
+        fun j => if j = k then b else if j ∈ s then w j else !w j with hx0
+      have hfilter : (Finset.univ.erase k).filter (fun j => w j = x0 j) = s := by
+        ext j
+        simp only [Finset.mem_filter]
+        by_cases hjk : j = k
+        · subst hjk
+          have hks : j ∉ s :=
+            fun h => (Finset.mem_erase.mp (hsub h)).1 rfl
+          simp [Finset.mem_erase, hks]
+        · by_cases hjs : j ∈ s
+          · have hxj : x0 j = w j := by simp [hx0, hjk, hjs]
+            simp [Finset.mem_erase, hjk, hjs, hxj]
+          · have hxj : x0 j = !w j := by simp [hx0, hjk, hjs]
+            have hne : ¬ (w j = x0 j) := by
+              rw [hxj]
+              cases hw : w j <;> simp [hw]
+            simp [Finset.mem_erase, hjk, hjs, hne]
+      refine ⟨x0, ?_, ?_⟩
+      · rw [Finset.mem_filter]
+        refine ⟨Finset.mem_univ _, ?_⟩
+        show denseMatches w x0 k = t
+        unfold denseMatches
+        rw [hfilter, hcard]
+      · apply Prod.ext
+        · exact hfilter
+        · simp [hx0]
+  rw [hbij, Finset.card_product, Finset.card_powersetCard, herase, Finset.card_univ,
+    Fintype.card_bool]
+  ring
+
 end Dense
 
 section CentralBound

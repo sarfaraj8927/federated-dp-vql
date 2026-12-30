@@ -339,7 +339,15 @@ lemma oddChoose_div_two_pow_ge (m : ℕ) :
       have hm : (0 : ℝ) ≤ (m : ℝ) := Nat.cast_nonneg m
       linarith)
   have hpos : (0 : ℝ) < Real.sqrt (4 * (m : ℝ) + 5) := by positivity
-  exact le_trans (one_div_le_one_div_of_le hpos hle) hcent
+  have hcent' : 1 / Real.sqrt (4 * ((m : ℝ) + 1) + 1) ≤ ((2 * m + 1).choose m : ℝ) / (2 : ℝ) ^ (2 * m + 1) := by
+    calc
+      1 / Real.sqrt (4 * ((m : ℝ) + 1) + 1) = 1 / Real.sqrt (4 * ((m : ℝ) + 1) + 1) := rfl
+      _ ≤ (Nat.centralBinom (m + 1) : ℝ) / (4 : ℝ) ^ (m + 1) := centralBinom_div_four_pow_ge (m + 1)
+      _ = ((2 * m + 1).choose m : ℝ) / (2 : ℝ) ^ (2 * m + 1) := by
+        rw [heq]
+  calc
+    1 / Real.sqrt (4 * (m : ℝ) + 5) ≤ 1 / Real.sqrt (4 * ((m : ℝ) + 1) + 1) := one_div_le_one_div_of_le hpos hle
+    _ ≤ ((2 * m + 1).choose m : ℝ) / (2 : ℝ) ^ (2 * m + 1) := hcent'
 
 /-- **Correlation lower bound:** `m_T ≥ 1/sqrt(2T+5)`, hence `m_T ≳ 1/√T`. -/
 lemma denseMeanProb_ge {T : ℕ} (hT : 1 ≤ T) :

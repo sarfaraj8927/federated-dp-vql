@@ -330,7 +330,6 @@ lemma oddChoose_div_two_pow_ge (m : ℕ) :
       rw [hexp, pow_succ]
       ring
     rw [hpow, mul_div_mul_left _ _ (by norm_num : (2 : ℝ) ≠ 0)]
-  rw [heq]
   have hcent : 1 / Real.sqrt (4 * ((m : ℝ) + 1) + 1) ≤ (Nat.centralBinom (m + 1) : ℝ) / (4 : ℝ) ^ (m + 1) := by
     have h₁ : 1 / Real.sqrt (4 * ((m + 1 : ℕ) : ℝ) + 1) ≤ (Nat.centralBinom (m + 1) : ℝ) / (4 : ℝ) ^ (m + 1) := centralBinom_div_four_pow_ge (m + 1)
     norm_cast at h₁ ⊢

@@ -71,7 +71,7 @@ theorem exists_cone_pattern_private_lower {ε : ℝ} (hε : 0 < ε) {n : ℕ} (h
     (dec : Ω → Fin T → ℝ) :
     ∃ w : Fin C.card → Bool,
       (C.card : ℝ) / (8 * ε * n)
-        ≤ (sampleDist ((hardDist C.card ((C.card : ℝ) / (2 * ε * n)) hγ0 hγ1 w).map
+        ≤ (DP.sampleDist ((hardDist C.card ((C.card : ℝ) / (2 * ε * n)) hγ0 hγ1 w).map
             (coneRecordEmbed C)) n).expect
             (fun S => (A S).expect
               (fun o => (((hardDist C.card ((C.card : ℝ) / (2 * ε * n)) hγ0 hγ1 w).map
@@ -103,12 +103,12 @@ theorem exists_cone_pattern_private_lower {ε : ℝ} (hε : 0 < ε) {n : ℕ} (h
     exact qubitLoss_coneRecordEmbed (dec o) i b
   -- Outer equality: i.i.d. embedded samples are pushforwards of cone samples.
   have hexcess :
-      (sampleDist ((hardDist C.card ((C.card : ℝ) / (2 * ε * n)) hw0 hw1 w).map
+      (DP.sampleDist ((hardDist C.card ((C.card : ℝ) / (2 * ε * n)) hw0 hw1 w).map
           (coneRecordEmbed C)) n).expect
           (fun S => (A S).expect
             (fun o => (((hardDist C.card ((C.card : ℝ) / (2 * ε * n)) hw0 hw1 w).map
               (coneRecordEmbed C)).expect (qubitLoss T (dec o)))))
-        = (sampleDist (hardDist C.card ((C.card : ℝ) / (2 * ε * n)) hw0 hw1 w) n).expect
+        = (DP.sampleDist (hardDist C.card ((C.card : ℝ) / (2 * ε * n)) hw0 hw1 w) n).expect
             (fun S => (A' S).expect
               (fun o => (hardDist C.card ((C.card : ℝ) / (2 * ε * n)) hw0 hw1 w).expect
                 (qubitLoss C.card (coneRestrict C (dec o))))) := by
@@ -119,7 +119,7 @@ theorem exists_cone_pattern_private_lower {ε : ℝ} (hε : 0 < ε) {n : ℕ} (h
     funext o
     exact hinner o
   calc (C.card : ℝ) / (8 * ε * n)
-      ≤ (sampleDist (hardDist C.card ((C.card : ℝ) / (2 * ε * n)) hw0 hw1 w) n).expect
+      ≤ (DP.sampleDist (hardDist C.card ((C.card : ℝ) / (2 * ε * n)) hw0 hw1 w) n).expect
           (fun S => (A' S).expect
             (fun o => (hardDist C.card ((C.card : ℝ) / (2 * ε * n)) hw0 hw1 w).expect
               (qubitLoss C.card (coneRestrict C (dec o)))))

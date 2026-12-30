@@ -249,7 +249,8 @@ lemma card_filter_denseMatches (k : Fin T) (w : Fin T → Bool) (t : ℕ) :
     rw [Finset.card_erase_of_mem (Finset.mem_univ k), Finset.card_univ,
       Fintype.card_fin]
   have hbij : (Finset.univ.filter fun x => denseMatches w x k = t).card
-      = ((Finset.powersetCard t (Finset.univ.erase k)) ×ˢ Finset.univ).card := by
+      = ((Finset.powersetCard t (Finset.univ.erase k))
+          ×ˢ (Finset.univ : Finset Bool)).card := by
     refine Finset.card_bij
       (fun x _ => ((Finset.univ.erase k).filter (fun j => w j = x j), x k)) ?_ ?_ ?_
     · intro x hx

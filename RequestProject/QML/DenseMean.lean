@@ -343,11 +343,11 @@ lemma oddChoose_div_two_pow_ge (m : ℕ) :
     Real.sqrt_le_sqrt (by
       have hm : (0 : ℝ) ≤ (m : ℝ) := Nat.cast_nonneg m
       linarith)
-  have hpos : (0 : ℝ) < Real.sqrt (4 * (m : ℝ) + 5) := by positivity
-  have hpos2 : (0 : ℝ) < Real.sqrt (4 * ((m : ℝ) + 1) + 1) := by positivity
+  have h₁ : (4 : ℝ) * (m : ℝ) + 5 = (4 : ℝ) * ((m : ℝ) + 1) + 1 := by ring
+  have h₂ : Real.sqrt (4 * (m : ℝ) + 5) = Real.sqrt (4 * ((m : ℝ) + 1) + 1) := by
+    rw [h₁]
   calc
-    1 / Real.sqrt (4 * (m : ℝ) + 5) ≤ 1 / Real.sqrt (4 * ((m : ℝ) + 1) + 1) :=
-      one_div_le_one_div_of_le hpos hpos2 hle
+    1 / Real.sqrt (4 * (m : ℝ) + 5) = 1 / Real.sqrt (4 * ((m : ℝ) + 1) + 1) := by rw [h₂]
     _ ≤ (Nat.centralBinom (m + 1) : ℝ) / (4 : ℝ) ^ (m + 1) := hcent
     _ = ((2 * m + 1).choose m : ℝ) / (2 : ℝ) ^ (2 * m + 1) := by rw [heq]
 

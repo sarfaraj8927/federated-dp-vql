@@ -1252,7 +1252,12 @@ cone'' is wrong once rotations turn $Z$ into $X$, and the measurement detects it
 $q$: $1.38\times10^{-1}$, $2.96\times10^{-2}$, $7.68\times10^{-3}$, $1.86\times10^{-3}$,
 $5.44\times10^{-4}$, $1.29\times10^{-4}$. Fitted exponent in $2^q$: $-0.995 \pm 0.014$
 ($R^2 = 0.999$), so the private sample size $n \ge 1/(8\varepsilon G)$ of Theorem~\ref{thm:plateau}
-grows like $2^{q/2}$ (fitted $0.498\pm0.007$). Extrapolating the fitted law---an extrapolation, not a
+grows like $2^{q/2}$ (fitted $0.498\pm0.007$). The same sweep repeated on a CUDA
+state-vector simulator (PyTorch, float32, Tesla T4; certified against the reference
+simulator to $1.6\times10^{-7}$ in the gradient) at $q=8,\dots,20$ with 150 samples per
+point gives fitted exponents $-1.013\pm0.015$ and $0.507\pm0.007$, in agreement with the
+CPU law; at $q=20$ the measured variance is $3.8\times10^{-7}$ (required $n\approx204$ at
+$\varepsilon=1$). Extrapolating the fitted law---an extrapolation, not a
 measurement---gives $n \ge 1.7\times10^5$ at $q=40$ and $5.4\times10^6$ at $q=50$ for
 $\varepsilon=1$.
 
@@ -1408,20 +1413,26 @@ QB19--QB15--QB16--QB20 by summed CZ calibration error.}
 \label{tab:hardware}
 \end{table*}
 
-\paragraph{What was not run.}
+\paragraph{What was and was not run.}
 The H3 device evaluation (simulator-trained $\theta$ evaluated on the device over public Iris
 records) is checkpointed: its calibration job completed on the device, but the data job was declined
 for insufficient credits, and the run will resume from the saved checkpoint once credits are
 restored; with the measured $b\approx0.23$ its full-set readable resolution will be approximately
-$0.35$. The 20-qubit configuration of the benchmark (20 qubits, $T=40$, $n=8000$, 100 rounds, 10
-seeds) requires a GPU state-vector simulator ($\approx 2.7\times10^{16}$ complex multiply--adds)
-and has \emph{not} been run. What was run in simulation is a CPU-scale preset (8 qubits, $T=16$,
+$0.35$. The paper-scale configuration of the benchmark (20 qubits, $T=40$, $n=8000$, $n_{\mathrm{test}}=4000$,
+100 rounds, 10 seeds) has \emph{not} been run. A shorter 20-qubit pilot was run on a GPU
+state-vector simulator (PyTorch, float32, Tesla T4; batched adjoint gradients certified against the
+reference simulator, DP noise drawn in float64 on the host): $T=40$, $n=2000$,
+$n_{\mathrm{test}}=1000$, 20 rounds, 2 seeds, teacher task, $\varepsilon\in\{0.5,1,3,\infty\}$.
+Mean test errors were $0.378$, $0.468$, $0.161$ and $0.146$, and mean test-risk degradations
+against the non-private run $0.0108$, $0.0105$, $0.0028$ and $0$; with two seeds the
+$\varepsilon=1$ mean is dominated by one failed seed (errors $0.847$ and $0.090$), so the pilot
+is execution evidence at 20 qubits, not rate evidence, and no slope is fitted to it. What was
+also run in simulation is a CPU-scale preset (8 qubits, $T=16$,
 $n=1200$ across four parties, 40 rounds, 3 seeds, $n_{\mathrm{test}}=4612$ held-out points, which
 certifies $t=0.02$ at 95\%), whose privacy--utility curve is Figure~\ref{fig:benchmark}. Two
 third-party backends (PennyLane and Qiskit, CPU state-vector) were cross-validated against the
 reference simulator on random circuits: maximum discrepancies $2.2\times10^{-16}$ and
-$2.8\times10^{-16}$ in $\langle Z_0\rangle$. The GPU simulator backends were not executed.
-Executing the 20-qubit configuration remains future work.
+$2.8\times10^{-16}$ in $\langle Z_0\rangle$. Executing the full paper-scale grid remains future work.
 
 \begin{figure*}[t]
 \centering
@@ -1598,8 +1609,9 @@ four qubits on synthetic data, one CPU core, complemented by a public-dataset be
 same scale (Section~\ref{sec:realdata}). Device runs on IQM Garnet cover one qubit (H4) and up to four qubits
 (H2) at quick presets (Section~\ref{sec:notrun}); the H3 device evaluation is checkpointed pending
 credits. PennyLane and Qiskit cross-checks on CPU agree with the reference simulator (maximum discrepancy
-$2.8\times10^{-16}$); the GPU simulator
-backends were not executed, and the intended 20-qubit benchmark was not run.
+$2.8\times10^{-16}$); a PyTorch/CUDA simulator was executed for a 20-qubit pilot
+(two seeds) and for the barren-plateau sweep to $q=20$, and the intended paper-scale
+benchmark ($n=8000$, 100 rounds, 10 seeds) was not run.
 \item \textbf{Priority and search scope.} ``Privacy implies generalization'' and ``measurement noise
 gives privacy'' both predate this work. All ``to our knowledge'' statements are scoped to a search of
 the arXiv API and Crossref conducted during the preparation of this work. Bibliographic details

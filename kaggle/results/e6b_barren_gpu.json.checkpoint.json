@@ -1,0 +1,171 @@
+{
+  "config_signature": "16742170d1130722fc988a9f4a2c2ff513d42790f1fbf7cb8477ec2c71932ce6",
+  "config": {
+    "qubit_range": [
+      8,
+      10,
+      12,
+      14,
+      16,
+      18,
+      20
+    ],
+    "samples": 150,
+    "eps": 1.0,
+    "seed": 5,
+    "layers": "layers = qubits (matching experiments/exp_ablations.py)",
+    "entangle": "ring",
+    "coord_rule": "one random parameter coordinate per sample"
+  },
+  "rows": {
+    "8": {
+      "qubits": 8,
+      "gates": 64,
+      "samples": 150,
+      "grad_mean": -0.0035820565621058147,
+      "grad_variance": 0.0015836498660807003,
+      "typical_gradient": 0.03979509851829369,
+      "required_n_private": 3.14109035168082,
+      "eps": 1.0,
+      "wall_seconds": 0.37820959091186523,
+      "environment": {
+        "simulator": "torch",
+        "device": "cuda",
+        "dtype": "float32",
+        "qubits": 8,
+        "n_params": 64,
+        "chunk_rows": 512,
+        "chunk_memory_mb": 256.0
+      }
+    },
+    "10": {
+      "qubits": 10,
+      "gates": 100,
+      "samples": 150,
+      "grad_mean": -0.0012729378541310628,
+      "grad_variance": 0.0005206172633017135,
+      "typical_gradient": 0.02281703888110185,
+      "required_n_private": 5.478362054400097,
+      "eps": 1.0,
+      "wall_seconds": 0.07198214530944824,
+      "environment": {
+        "simulator": "torch",
+        "device": "cuda",
+        "dtype": "float32",
+        "qubits": 10,
+        "n_params": 100,
+        "chunk_rows": 512,
+        "chunk_memory_mb": 256.0
+      }
+    },
+    "12": {
+      "qubits": 12,
+      "gates": 144,
+      "samples": 150,
+      "grad_mean": -0.00036333411931991575,
+      "grad_variance": 0.00012002090992667306,
+      "typical_gradient": 0.010955405511740452,
+      "required_n_private": 11.409892574587285,
+      "eps": 1.0,
+      "wall_seconds": 0.10181784629821777,
+      "environment": {
+        "simulator": "torch",
+        "device": "cuda",
+        "dtype": "float32",
+        "qubits": 12,
+        "n_params": 144,
+        "chunk_rows": 512,
+        "chunk_memory_mb": 256.0
+      }
+    },
+    "14": {
+      "qubits": 14,
+      "gates": 196,
+      "samples": 150,
+      "grad_mean": 0.0010240477323532103,
+      "grad_variance": 2.6339392076285277e-05,
+      "typical_gradient": 0.005132191741964175,
+      "required_n_private": 24.356065845692743,
+      "eps": 1.0,
+      "wall_seconds": 0.4454023838043213,
+      "environment": {
+        "simulator": "torch",
+        "device": "cuda",
+        "dtype": "float32",
+        "qubits": 14,
+        "n_params": 196,
+        "chunk_rows": 512,
+        "chunk_memory_mb": 256.0
+      }
+    },
+    "16": {
+      "qubits": 16,
+      "gates": 256,
+      "samples": 150,
+      "grad_mean": -7.930904626846314e-05,
+      "grad_variance": 6.563622759212145e-06,
+      "typical_gradient": 0.002561956822277094,
+      "required_n_private": 48.79083008467672,
+      "eps": 1.0,
+      "wall_seconds": 2.1060121059417725,
+      "environment": {
+        "simulator": "torch",
+        "device": "cuda",
+        "dtype": "float32",
+        "qubits": 16,
+        "n_params": 256,
+        "chunk_rows": 512,
+        "chunk_memory_mb": 256.0
+      }
+    },
+    "18": {
+      "qubits": 18,
+      "gates": 324,
+      "samples": 150,
+      "grad_mean": 0.00015113681554794313,
+      "grad_variance": 1.7462946389834511e-06,
+      "typical_gradient": 0.0013214744185883628,
+      "required_n_private": 94.59131273500445,
+      "eps": 1.0,
+      "wall_seconds": 10.228686094284058,
+      "environment": {
+        "simulator": "torch",
+        "device": "cuda",
+        "dtype": "float32",
+        "qubits": 18,
+        "n_params": 324,
+        "chunk_rows": 256,
+        "chunk_memory_mb": 256.0
+      }
+    },
+    "20": {
+      "qubits": 20,
+      "gates": 400,
+      "samples": 150,
+      "grad_mean": -1.399924357732137e-05,
+      "grad_variance": 3.76309038416913e-07,
+      "typical_gradient": 0.0006134403299563153,
+      "required_n_private": 203.76880015192606,
+      "eps": 1.0,
+      "wall_seconds": 49.680514097213745,
+      "environment": {
+        "simulator": "torch",
+        "device": "cuda",
+        "dtype": "float32",
+        "qubits": 20,
+        "n_params": 400,
+        "chunk_rows": 64,
+        "chunk_memory_mb": 256.0
+      }
+    }
+  },
+  "resolved_backend": {
+    "simulator": "torch",
+    "device": "cuda",
+    "dtype": "float32"
+  },
+  "started_utc": "2026-12-30T00:12:29.048464+00:00",
+  "status": "complete",
+  "updated_utc": "2026-12-30T00:13:33.644897+00:00",
+  "completed_utc": "2026-12-30T00:13:33.646024+00:00"
+}

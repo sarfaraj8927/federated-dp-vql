@@ -1,0 +1,222 @@
+{
+  "experiment": "E6b_barren_plateau_gradient_variance",
+  "preset": "kaggle",
+  "config": {
+    "qubit_range": [
+      8,
+      10,
+      12,
+      14,
+      16,
+      18,
+      20
+    ],
+    "samples": 150,
+    "eps": 1.0,
+    "seed": 5,
+    "layers": "layers = qubits (matching experiments/exp_ablations.py)",
+    "entangle": "ring",
+    "coord_rule": "one random parameter coordinate per sample"
+  },
+  "requested": {
+    "qubit_range": [
+      8,
+      10,
+      12,
+      14,
+      16,
+      18,
+      20
+    ],
+    "complete": true
+  },
+  "rows": [
+    {
+      "qubits": 8,
+      "gates": 64,
+      "samples": 150,
+      "grad_mean": -0.0035820565621058147,
+      "grad_variance": 0.0015836498660807003,
+      "typical_gradient": 0.03979509851829369,
+      "required_n_private": 3.14109035168082,
+      "eps": 1.0,
+      "wall_seconds": 0.37820959091186523,
+      "environment": {
+        "simulator": "torch",
+        "device": "cuda",
+        "dtype": "float32",
+        "qubits": 8,
+        "n_params": 64,
+        "chunk_rows": 512,
+        "chunk_memory_mb": 256.0
+      }
+    },
+    {
+      "qubits": 10,
+      "gates": 100,
+      "samples": 150,
+      "grad_mean": -0.0012729378541310628,
+      "grad_variance": 0.0005206172633017135,
+      "typical_gradient": 0.02281703888110185,
+      "required_n_private": 5.478362054400097,
+      "eps": 1.0,
+      "wall_seconds": 0.07198214530944824,
+      "environment": {
+        "simulator": "torch",
+        "device": "cuda",
+        "dtype": "float32",
+        "qubits": 10,
+        "n_params": 100,
+        "chunk_rows": 512,
+        "chunk_memory_mb": 256.0
+      }
+    },
+    {
+      "qubits": 12,
+      "gates": 144,
+      "samples": 150,
+      "grad_mean": -0.00036333411931991575,
+      "grad_variance": 0.00012002090992667306,
+      "typical_gradient": 0.010955405511740452,
+      "required_n_private": 11.409892574587285,
+      "eps": 1.0,
+      "wall_seconds": 0.10181784629821777,
+      "environment": {
+        "simulator": "torch",
+        "device": "cuda",
+        "dtype": "float32",
+        "qubits": 12,
+        "n_params": 144,
+        "chunk_rows": 512,
+        "chunk_memory_mb": 256.0
+      }
+    },
+    {
+      "qubits": 14,
+      "gates": 196,
+      "samples": 150,
+      "grad_mean": 0.0010240477323532103,
+      "grad_variance": 2.6339392076285277e-05,
+      "typical_gradient": 0.005132191741964175,
+      "required_n_private": 24.356065845692743,
+      "eps": 1.0,
+      "wall_seconds": 0.4454023838043213,
+      "environment": {
+        "simulator": "torch",
+        "device": "cuda",
+        "dtype": "float32",
+        "qubits": 14,
+        "n_params": 196,
+        "chunk_rows": 512,
+        "chunk_memory_mb": 256.0
+      }
+    },
+    {
+      "qubits": 16,
+      "gates": 256,
+      "samples": 150,
+      "grad_mean": -7.930904626846314e-05,
+      "grad_variance": 6.563622759212145e-06,
+      "typical_gradient": 0.002561956822277094,
+      "required_n_private": 48.79083008467672,
+      "eps": 1.0,
+      "wall_seconds": 2.1060121059417725,
+      "environment": {
+        "simulator": "torch",
+        "device": "cuda",
+        "dtype": "float32",
+        "qubits": 16,
+        "n_params": 256,
+        "chunk_rows": 512,
+        "chunk_memory_mb": 256.0
+      }
+    },
+    {
+      "qubits": 18,
+      "gates": 324,
+      "samples": 150,
+      "grad_mean": 0.00015113681554794313,
+      "grad_variance": 1.7462946389834511e-06,
+      "typical_gradient": 0.0013214744185883628,
+      "required_n_private": 94.59131273500445,
+      "eps": 1.0,
+      "wall_seconds": 10.228686094284058,
+      "environment": {
+        "simulator": "torch",
+        "device": "cuda",
+        "dtype": "float32",
+        "qubits": 18,
+        "n_params": 324,
+        "chunk_rows": 256,
+        "chunk_memory_mb": 256.0
+      }
+    },
+    {
+      "qubits": 20,
+      "gates": 400,
+      "samples": 150,
+      "grad_mean": -1.399924357732137e-05,
+      "grad_variance": 3.76309038416913e-07,
+      "typical_gradient": 0.0006134403299563153,
+      "required_n_private": 203.76880015192606,
+      "eps": 1.0,
+      "wall_seconds": 49.680514097213745,
+      "environment": {
+        "simulator": "torch",
+        "device": "cuda",
+        "dtype": "float32",
+        "qubits": 20,
+        "n_params": 400,
+        "chunk_rows": 64,
+        "chunk_memory_mb": 256.0
+      }
+    }
+  ],
+  "fit_variance_vs_2q": {
+    "r2": 0.9989367198391926,
+    "stderr": 0.014785730599856934,
+    "max_abs_residual": 0.15317987126904686,
+    "n_points": 7,
+    "exponent": -1.0133813901760458,
+    "constant": 0.5089204530771756,
+    "dropped": 0,
+    "proved_slope_tolerance": 0.04735539442368509
+  },
+  "fit_required_n_vs_2q": {
+    "r2": 0.9989367198391926,
+    "stderr": 0.007392865299928474,
+    "max_abs_residual": 0.07658993563452343,
+    "n_points": 7,
+    "exponent": 0.5066906950880229,
+    "constant": 0.17522055856407864,
+    "dropped": 0,
+    "proved_slope_tolerance": 0.023677697211842545
+  },
+  "completed": true,
+  "resolved_backend": {
+    "simulator": "torch",
+    "device": "cuda",
+    "dtype": "float32"
+  },
+  "environment": {
+    "timestamp_utc": "2026-12-30T00:13:33.646674+00:00",
+    "python": "3.13.16",
+    "platform": "Linux-6.18.67+-x86_64-with-glibc2.39",
+    "numpy": "2.1.3",
+    "git_commit": "bb1aefb56faef68edcd74450f3fc968bbbd4e092",
+    "command": "kaggle/kaggle_gpu_experiments.py barren --preset kaggle --device cuda --out /kaggle/working/e6b_barren_gpu.json",
+    "torch": "2.11.0+cu130",
+    "torch_cuda_available": true,
+    "cuda_device_count": 2,
+    "cuda_device_name": "Tesla T4",
+    "cuda_memory_total_gb": 14.562,
+    "cuda_memory_free_gb": 12.261
+  },
+  "total_wall_seconds": 64.60153579711914,
+  "notes": [
+    "Circuit, parameter draw order and parameter-shift gradient mirror experiments/exp_ablations.py::part_barren.  The required sample size is the proved obstruction n >= 1/(8 eps G) of QML.barren_plateau_private_sample_complexity.",
+    "Fits are ordinary least squares on log(variance) vs log(2^q), matching experiments/fitting.py; the extrapolation is not a measurement.",
+    "The PyTorch path is a state-vector simulator: q is bounded by GPU memory (about q <= 24 on a 16 GB card; see kaggle/README.md).",
+    "Checkpoints may be resumed with a changed --qubits list; the output aggregates every qubit count stored in the checkpoint."
+  ]
+}

@@ -8,9 +8,13 @@ CPU results (`experiments/results_v2.json`, `experiments/REPORT.txt`).
 Python 3.13, NumPy 2.4.4): `self-test` passes against `experiments/vqc.py` at
 floating-point precision, and the `smoke` benchmark and `smoke` barren sweep
 reproduce the reference scripts' values to machine precision (the benchmark
-also matches the committed smoke table). **The PyTorch/CUDA path has not been
-executed on a GPU by the author of this patch.** Run the self-test on Kaggle
-and keep its JSON next to the results, as required by `docs/NVIDIA_STACK.md`.
+also matches the committed smoke table). **The PyTorch/CUDA path was executed
+on Kaggle (Tesla T4, float32) on 2026-12-30**: the CUDA self-test passes
+against `experiments/vqc.py` (max gradient discrepancy `1.6e-7`), the
+Experiment 2 `kaggle` pilot completed all 8 cells, and the Experiment 6b sweep
+completed all 7 qubit points. The raw outputs (including checkpoints) are in
+`kaggle/results/`; see "Executed pilot results" below. This is the pilot grid,
+not the paper-scale preset.
 
 Every run writes only the file given by `--out` (and, when `--out` is given, the
 checkpoint `<out>.checkpoint.json`). It never touches `experiments/`.
@@ -97,6 +101,57 @@ Each gradient sample uses two circuit evaluations (parameter-shift); the
 parameter-shift estimator is intentional here because this experiment probes
 the gradient itself, not a training loop. The fitted slope is ordinary
 least squares of `log(variance)` against `log(2^q)`.
+
+## Executed pilot results (2026-12-30)
+
+Executed on Kaggle with a Tesla T4 (PyTorch 2.11.0+cu130, float32, chunk rows
+64 at `q = 20`). Raw outputs, including checkpoints, are committed in
+`kaggle/results/` (`selftest_cuda.json`, `e2_kaggle_gpu.json`,
+`e6b_barren_gpu.json` and their `.checkpoint.json` companions). These are
+separate from the canonical CPU results in `experiments/`; nothing here
+overwrites them. The full paper-scale preset (`paper`: `n = 8000`, test 4000,
+100 rounds, 10 seeds) has **not** been run.
+
+**Self-test (CUDA).** Passed at `q = 3, 4, 5`: adjoint vs parameter-shift
+`<= 2.1e-7`, forward vs `experiments/vqc.py` `<= 1.4e-7`, gradient vs
+`vqc.py` `<= 1.6e-7` (float32 tolerances `1e-4`/`1e-3`).
+
+**Experiment 2 pilot.** Command used `--preset kaggle --device cuda --task
+teacher` (the preset's realizable task, overriding the default boundary task):
+20 qubits, `T = 40`, `n = 2000`, test 1000, 20 parties, 20 rounds, 2 seeds,
+`eps in {0.5, 1, 3, none}`, learning rate 8, clip 1. All 8 cells completed
+(total wall 18696 s; approx. 2337 s per cell). Risk is the mean bounded loss
+`(1 - y*mu)/2`; degradation is against the paired non-private mean risk.
+
+| eps | test error (mean) | per-seed errors | mean test risk | degradation | T/(eps n) |
+|---:|---:|---|---:|---:|---:|
+| 0.5 | 0.3775 | 0.331, 0.424 | 0.499994 | 0.01079 | 0.04000 |
+| 1.0 | 0.4685 | 0.847, 0.090 | 0.499721 | 0.01052 | 0.02000 |
+| 3.0 | 0.1605 | 0.198, 0.123 | 0.492041 | 0.00284 | 0.00667 |
+| none | 0.1455 | 0.142, 0.149 | 0.489202 | 0 | — |
+
+Interpretation is deliberately narrow: with two seeds the eps = 1 cell is
+dominated by one failed seed (error 0.847 against 0.090), so mean test error
+is non-monotone in eps and no slope is fitted. The pilot demonstrates the
+20-qubit GPU execution path end to end; it is not evidence for or against the
+proved rate at paper scale.
+
+**Experiment 6b barren sweep.** `q = 8, 10, ..., 20`, 150 parameter-shift
+samples per point, ring entanglers, depth `layers = q`.
+
+| q | gradient variance | required n at eps = 1 |
+|---:|---:|---:|
+| 8 | 1.58e-03 | 3.14 |
+| 10 | 5.21e-04 | 5.48 |
+| 12 | 1.20e-04 | 11.41 |
+| 14 | 2.63e-05 | 24.36 |
+| 16 | 6.56e-06 | 48.79 |
+| 18 | 1.75e-06 | 94.59 |
+| 20 | 3.76e-07 | 203.77 |
+
+Fitted exponent of variance in `2^q`: `-1.013 +- 0.015` (R^2 = 0.9989);
+required-`n` exponent `0.507 +- 0.007`, agreeing with the CPU sweep
+(`-0.995 +- 0.014`, `0.498 +- 0.007`).
 
 ## Run on Kaggle — step by step
 
@@ -262,5 +317,6 @@ not cite a NumPy/CPU smoke JSON as GPU evidence.
   those words are unproved and forbidden by the repository's publication rules
   (`AGENTS.md`).
 - The canonical, committed experiments remain the CPU results in
-  `experiments/results_v2.json`; these GPU outputs are new, separately stored
-  artifacts until they are reviewed and reconciled into the manuscript.
+  `experiments/results_v2.json`; the executed GPU pilot outputs are stored
+  separately in `kaggle/results/` and summarized in the manuscript as a pilot,
+  without replacing the canonical CPU numbers.

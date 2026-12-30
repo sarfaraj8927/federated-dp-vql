@@ -67,7 +67,7 @@ editing prose.
 | `scripts/check.sh` — promotional-claim scan | T0 + CI | The forbidden unproved phrase gated outright; the two context-dependent words are counted for human review (current counts are all in proved / prior-art / open-problem contexts — verify by eye before submission) |
 | `scripts/check.sh` — canonical-results hazard guard | T0 | Warns if `run_all.py` has overwritten `results_v2.json` / `REPORT.txt` vs. HEAD |
 | CI `lake build` + `#print axioms` audit | T1-equivalent (GitHub) | Kernel validity and axiom hygiene for **all 46** mapped declarations |
-| Kaggle CUDA benchmark / barren sweep | T2 | **Not yet executed.** NumPy fallback smoke only (`kaggle/README.md`) |
+| Kaggle CUDA benchmark / barren sweep | T2 | **Pilot executed 2026-12-30** (Tesla T4, float32): CUDA self-test passed, E2 pilot 8/8 cells, E6b sweep `q=8..20`; outputs in `kaggle/results/`. Paper-scale preset not run (`kaggle/README.md`) |
 | IQM H2/H3/H4 device runs | Hardware (Resonance token required) | **Not yet executed.** Synthetic paths executed (incl. Iris public-data H3, crash/resume, pure re-analysis); fake/device paths stub-tested only (`hardware/iqm/README.md`) |
 
 Admitted gap: regenerating the canonical `results_v2.json` (the ~19-minute

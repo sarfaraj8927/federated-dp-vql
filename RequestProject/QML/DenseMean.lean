@@ -155,7 +155,7 @@ lemma sum_bsgn_mul_bsgn_denseSign (k : Fin T) (w : Fin T → Bool) :
           denseSign w x ≠ denseSign (flipPat k w) x).card : ℝ))) := by
     rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
     ring
-  have hsum := Finset.sum_congr rfl fun x _ => hpair x
+  have hsum := Finset.sum_congr (s₂ := Finset.univ) rfl fun x _ => hpair x
   rw [hsum2] at hsum
   rw [hfilter] at hsum
   linarith [hsum]

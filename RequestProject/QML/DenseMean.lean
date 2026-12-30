@@ -338,11 +338,6 @@ lemma oddChoose_div_two_pow_ge (m : ℕ) :
     <;> ring_nf at *
     <;> norm_num at *
     <;> linarith
-  have hle : Real.sqrt (4 * (m : ℝ) + 5)
-      ≤ Real.sqrt (4 * ((m : ℝ) + 1) + 1) :=
-    Real.sqrt_le_sqrt (by
-      have hm : (0 : ℝ) ≤ (m : ℝ) := Nat.cast_nonneg m
-      linarith)
   have h₁ : (4 : ℝ) * (m : ℝ) + 5 = (4 : ℝ) * ((m : ℝ) + 1) + 1 := by ring
   have h₂ : Real.sqrt (4 * (m : ℝ) + 5) = Real.sqrt (4 * ((m : ℝ) + 1) + 1) := by
     rw [h₁]
@@ -350,11 +345,7 @@ lemma oddChoose_div_two_pow_ge (m : ℕ) :
     rw [h₂]
   have h₄ : 1 / Real.sqrt (4 * (m : ℝ) + 5) ≤ (Nat.centralBinom (m + 1) : ℝ) / (4 : ℝ) ^ (m + 1) := by
     calc
-      1 / Real.sqrt (4 * (m : ℝ) + 5) = 1 / Real.sqrt (4 * ((m : ℝ) + 1) + 1) := by
-        have h₃ : Real.sqrt (4 * (m : ℝ) + 5) = Real.sqrt (4 * ((m : ℝ) + 1) + 1) := by
-          have h₁ : (4 : ℝ) * (m : ℝ) + 5 = (4 : ℝ) * ((m : ℝ) + 1) + 1 := by ring
-          rw [h₁]
-        rw [h₃]
+      1 / Real.sqrt (4 * (m : ℝ) + 5) = 1 / Real.sqrt (4 * ((m : ℝ) + 1) + 1) := by rw [h₃]
       _ ≤ (Nat.centralBinom (m + 1) : ℝ) / (4 : ℝ) ^ (m + 1) := hcent
   have h₅ : (Nat.centralBinom (m + 1) : ℝ) / (4 : ℝ) ^ (m + 1) = ((2 * m + 1).choose m : ℝ) / (2 : ℝ) ^ (2 * m + 1) := by
     rw [heq]

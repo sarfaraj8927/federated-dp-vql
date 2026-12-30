@@ -124,7 +124,9 @@ theorem exists_cone_pattern_private_lower {ε : ℝ} (hε : 0 < ε) {n : ℕ} (h
             (fun o => (hardDist C.card ((C.card : ℝ) / (2 * ε * n)) hw0 hw1 w).expect
               (qubitLoss C.card (coneRestrict C (dec o)))))
         - (1 - (C.card : ℝ) / (2 * ε * n)) / 2 := hbound
-    _ = _ := hexcess.symm
+    _ = _ := by
+          congr 1
+          exact hexcess.symm
 
 end ConeTightness
 

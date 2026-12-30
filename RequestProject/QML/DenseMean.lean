@@ -144,8 +144,8 @@ lemma sum_bsgn_mul_bsgn_denseSign (k : Fin T) (w : Fin T → Bool) :
     Fintype.sum_equiv ((flipPat_involutive (T := T) k).toPerm)
       (fun x => bsgn ((flipPat k x) k) * bsgn (denseSign w (flipPat k x)))
       (fun x => bsgn (x k) * bsgn (denseSign w x)) fun x => rfl
-  have hsum2 : (∑ x, bsgn (x k) * bsgn (denseSign w x)
-        + bsgn ((flipPat k x) k) * bsgn (denseSign w (flipPat k x)))
+  have hsum2 : (∑ x, (bsgn (x k) * bsgn (denseSign w x)
+        + bsgn ((flipPat k x) k) * bsgn (denseSign w (flipPat k x))))
       = 2 * (∑ x, bsgn (x k) * bsgn (denseSign w x)) := by
     rw [Finset.sum_add_distrib, hrev]
     ring
@@ -155,7 +155,7 @@ lemma sum_bsgn_mul_bsgn_denseSign (k : Fin T) (w : Fin T → Bool) :
           denseSign w x ≠ denseSign (flipPat k w) x).card : ℝ))) := by
     rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
     ring
-  have hsum := Finset.sum_congr rfl hpair
+  have hsum := Finset.sum_congr rfl fun x _ => hpair x
   rw [hsum2] at hsum
   rw [hfilter] at hsum
   linarith [hsum]

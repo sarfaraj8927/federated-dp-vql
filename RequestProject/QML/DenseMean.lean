@@ -44,7 +44,7 @@ lemma abs_bsgn (b : Bool) : |bsgn b| = 1 := by
   cases b <;> simp [bsgn]
 
 /-- The per-coordinate correlation magnitude `m_T = C(T-1, ⌊(T-1)/2⌋) / 2^(T-1)`. -/
-def denseMeanProb (T : ℕ) : ℝ :=
+noncomputable def denseMeanProb (T : ℕ) : ℝ :=
   (Nat.choose (T - 1) ((T - 1) / 2) : ℝ) / (2 : ℝ) ^ (T - 1)
 
 lemma denseSign_eq_rest_add (k : Fin T) (w x : Fin T → Bool) :

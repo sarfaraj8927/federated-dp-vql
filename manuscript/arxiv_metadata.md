@@ -11,8 +11,9 @@ matching upper and lower bounds
 
 ## Authors
 
-Sarfaraj Khan, Jasmine Sultana, Soamdeep Singha, Pabitra Pal, Partha Chowdhuri,
-Debayan Ganguly
+Sarfaraj Khan, Jasmine Sultana (equal contributions)
+
+Corresponding author: Sarfaraj Khan (sarfaraj.khan.cs@outlook.com)
 
 ## Primary category
 

@@ -141,7 +141,7 @@ lemma sum_bsgn_mul_bsgn_denseSign (k : Fin T) (w : Fin T → Bool) :
       ring
   have hrev : (∑ x, bsgn ((flipPat k x) k) * bsgn (denseSign w (flipPat k x)))
       = ∑ x, bsgn (x k) * bsgn (denseSign w x) :=
-    Fintype.sum_equiv (Equiv.ofInvolutive (flipPat k) (flipPat_involutive k))
+    Fintype.sum_equiv ((flipPat_involutive (T := T) k).toPerm)
       (fun x => bsgn ((flipPat k x) k) * bsgn (denseSign w (flipPat k x)))
       (fun x => bsgn (x k) * bsgn (denseSign w x)) fun x => rfl
   have hsum2 : (∑ x, bsgn (x k) * bsgn (denseSign w x)
@@ -177,7 +177,7 @@ lemma card_denseFlip_div (k : Fin T) (w : Fin T → Bool) :
     have hT1' : (2 * m' + 2 - 1) = 2 * m' + 1 := by omega
     have hT2' : (2 * m' + 2 - 1) / 2 = m' := by omega
     unfold denseMeanProb
-    rw [hT1', hT2']
+    rw [hT2', hT1']
     push_cast
     have hpow : (2 : ℝ) ^ (2 * m' + 2) = 2 * (2 : ℝ) ^ (2 * m' + 1) := by
       have hexp : 2 * m' + 2 = (2 * m' + 1) + 1 := by ring
@@ -189,7 +189,7 @@ lemma card_denseFlip_div (k : Fin T) (w : Fin T → Bool) :
     have hT1' : (2 * m + 1 - 1) = 2 * m := by omega
     have hT2' : (2 * m + 1 - 1) / 2 = m := by omega
     unfold denseMeanProb
-    rw [hT1', hT2']
+    rw [hT2', hT1']
     push_cast
     have hpow : (2 : ℝ) ^ (2 * m + 1) = 2 * (2 : ℝ) ^ (2 * m) := by
       rw [pow_succ]
@@ -334,7 +334,7 @@ lemma denseMeanProb_ge {T : ℕ} (hT : 1 ≤ T) :
     have h1' : (2 * m' + 2 - 1) = 2 * m' + 1 := by omega
     have h2' : (2 * m' + 2 - 1) / 2 = m' := by omega
     unfold denseMeanProb
-    rw [h1', h2']
+    rw [h2', h1']
     refine le_trans ?_ (oddChoose_div_two_pow_ge m')
     apply one_div_le_one_div_of_le (by positivity)
     apply Real.sqrt_le_sqrt
@@ -344,7 +344,7 @@ lemma denseMeanProb_ge {T : ℕ} (hT : 1 ≤ T) :
     have h1' : (2 * m + 1 - 1) = 2 * m := by omega
     have h2' : (2 * m + 1 - 1) / 2 = m := by omega
     unfold denseMeanProb
-    rw [h1', h2']
+    rw [h2', h1']
     have heq : ((2 * m).choose m : ℝ) / (2 : ℝ) ^ (2 * m)
         = (Nat.centralBinom m : ℝ) / (4 : ℝ) ^ m := by
       rw [Nat.centralBinom_eq_two_mul_choose]

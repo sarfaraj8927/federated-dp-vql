@@ -39,7 +39,8 @@ variable {T : ℕ} {C : Finset (Fin T)} [NeZero T] [NeZero C.card]
 variable {Ω : Type*} [Fintype Ω]
 
 /-- Embed a cone pattern into the full register, zero (`false`) outside the cone. -/
-def conePatternEmbed (C : Finset (Fin T)) (w : Fin C.card → Bool) : Fin T → Bool :=
+noncomputable def conePatternEmbed (C : Finset (Fin T)) (w : Fin C.card → Bool) :
+    Fin T → Bool :=
   fun k => if h : k ∈ C then w (C.equivFin ⟨k, h⟩) else false
 
 lemma conePatternEmbed_of_notMem {k : Fin T} (hk : k ∉ C) (w : Fin C.card → Bool) :
@@ -47,7 +48,8 @@ lemma conePatternEmbed_of_notMem {k : Fin T} (hk : k ∉ C) (w : Fin C.card → 
   simp [conePatternEmbed, dif_neg hk]
 
 /-- Embed a cone record `(i, b)` as the full-register record at the `i`-th cone gate. -/
-def coneRecordEmbed (C : Finset (Fin T)) : (Fin C.card × Bool) → (Fin T × Bool) :=
+noncomputable def coneRecordEmbed (C : Finset (Fin T)) :
+    (Fin C.card × Bool) → (Fin T × Bool) :=
   fun p => (((C.equivFin.symm p.1 : {x // x ∈ C}) : Fin T), p.2)
 
 /-- The embedded loss is the cone loss of the restricted parameter vector. -/

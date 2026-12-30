@@ -202,7 +202,6 @@ lemma oddChoose_div_two_pow_le (m : ℕ) :
     have h22 : (4 : ℝ) = (2 : ℝ) ^ (2 : ℕ) := by norm_num
     rw [h22, ← pow_mul]
     congr 1
-    ring
   have heq : ((2 * m + 1).choose m : ℝ) / (2 : ℝ) ^ (2 * m + 1)
       = (Nat.centralBinom (m + 1) : ℝ) / (4 : ℝ) ^ (m + 1) := by
     rw [h4, hidR]

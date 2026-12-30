@@ -349,28 +349,12 @@ lemma oddChoose_div_two_pow_ge (m : ℕ) :
       _ ≤ (Nat.centralBinom (m + 1) : ℝ) / (4 : ℝ) ^ (m + 1) := hcent
   have h₅ : (Nat.centralBinom (m + 1) : ℝ) / (4 : ℝ) ^ (m + 1) = ((2 * m + 1).choose m : ℝ) / (2 : ℝ) ^ (2 * m + 1) := by
     rw [heq]
-  have h₆ : 1 / Real.sqrt (4 * (m : ℝ) + 5) ≤ ((2 * m + 1).choose m : ℝ) / (2 : ℝ) ^ (2 * m + 1) := by
-    have h₇ : 1 / Real.sqrt (4 * (m : ℝ) + 5) ≤ (Nat.centralBinom (m + 1) : ℝ) / (4 : ℝ) ^ (m + 1) := h₄
-    have h₈ : (Nat.centralBinom (m + 1) : ℝ) / (4 : ℝ) ^ (m + 1) = ((2 * m + 1).choose m : ℝ) / (2 : ℝ) ^ (2 * m + 1) := h₅
-    -- Use le_trans directly with the equality
-    have h₉ : 1 / Real.sqrt (4 * (m : ℝ) + 5) ≤ ((2 * m + 1).choose m : ℝ) / (2 : ℝ) ^ (2 * m + 1) := by
-      have h₁₀ : (Nat.centralBinom (m + 1) : ℝ) / (4 : ℝ) ^ (m + 1) = ((2 * m + 1).choose m : ℝ) / (2 : ℝ) ^ (2 * m + 1) := h₅
-      have h₁₁ : 1 / Real.sqrt (4 * (m : ℝ) + 5) ≤ (Nat.centralBinom (m + 1) : ℝ) / (4 : ℝ) ^ (m + 1) := h₄
-      -- Use le_trans with the equality
-      have h₁₂ : 1 / Real.sqrt (4 * (m : ℝ) + 5) ≤ ((2 * m + 1).choose m : ℝ) / (2 : ℝ) ^ (2 * m + 1) := by
-        -- Use le_trans with the equality rewritten as a ≤ statement
-        have h₁₃ : (Nat.centralBinom (m + 1) : ℝ) / (4 : ℝ) ^ (m + 1) ≤ ((2 * m + 1).choose m : ℝ) / (2 : ℝ) ^ (2 * m + 1) := by
-          rw [h₅]
-        -- Since a ≤ b and b = c, we have a ≤ c
-        have h₁₄ : 1 / Real.sqrt (4 * (m : ℝ) + 5) ≤ ((2 * m + 1).choose m : ℝ) / (2 : ℝ) ^ (2 * m + 1) := by
-          -- Use le_trans directly with le_of_eq
-          have h₁₅ : 1 / Real.sqrt (4 * (m : ℝ) + 5) ≤ (Nat.centralBinom (m + 1) : ℝ) / (4 : ℝ) ^ (m + 1) := h₄
-          have h₁₆ : (Nat.centralBinom (m + 1) : ℝ) / (4 : ℝ) ^ (m + 1) = ((2 * m + 1).choose m : ℝ) / (2 : ℝ) ^ (2 * m + 1) := h₅
-          -- Use le_trans with le_of_eq
-          exact le_trans h₁₅ (le_of_eq h₁₆)
-      exact h₁₂
-    exact h₉
-  exact h₆
+    have h₆ : 1 / Real.sqrt (4 * (m : ℝ) + 5) ≤ ((2 * m + 1).choose m : ℝ) / (2 : ℝ) ^ (2 * m + 1) := by
+    calc
+      1 / Real.sqrt (4 * (m : ℝ) + 5) = 1 / Real.sqrt (4 * ((m : ℝ) + 1) + 1) := by rw [h₃]
+      _ ≤ (Nat.centralBinom (m + 1) : ℝ) / (4 : ℝ) ^ (m + 1) := hcent
+      _ = ((2 * m + 1).choose m : ℝ) / (2 : ℝ) ^ (2 * m + 1) := by rw [heq]
+exact h₆
 
 /-- **Correlation lower bound:** `m_T ≥ 1/sqrt(2T+5)`, hence `m_T ≳ 1/√T`. -/
 lemma denseMeanProb_ge {T : ℕ} (hT : 1 ≤ T) :

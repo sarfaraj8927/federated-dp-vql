@@ -36,6 +36,92 @@ namespace QML
 
 open Finset
 
+section CentralBound
+
+/-- Squared form of the even central binomial bound:
+`(C(2m,m)/4^m)^2 <= 1/(3m+1)`, by induction on `m` using
+`Nat.succ_mul_centralBinom_succ`. -/
+lemma central_sq_le (m : ℕ) :
+    ((Nat.centralBinom m : ℝ) / (4 : ℝ) ^ m) ^ 2 ≤ 1 / (3 * (m : ℝ) + 1) := by
+  induction m with
+  | zero => simp [Nat.centralBinom_zero]
+  | succ m ih =>
+      push_cast
+      have hm1 : (0 : ℝ) < (m : ℝ) + 1 := by positivity
+      have hrec : ((m : ℝ) + 1) * (Nat.centralBinom (m + 1) : ℝ)
+          = 2 * (2 * (m : ℝ) + 1) * (Nat.centralBinom m : ℝ) := by
+        exact_mod_cast Nat.succ_mul_centralBinom_succ m
+      have hcent : (Nat.centralBinom (m + 1) : ℝ)
+          = (2 * (2 * (m : ℝ) + 1) * (Nat.centralBinom m : ℝ)) / ((m : ℝ) + 1) := by
+        rw [eq_div_iff (by positivity : ((m : ℝ) + 1) ≠ 0)]
+        linarith [hrec]
+      have hratio : ((Nat.centralBinom (m + 1) : ℝ) / (4 : ℝ) ^ (m + 1)) ^ 2
+          = ((Nat.centralBinom m : ℝ) / (4 : ℝ) ^ m) ^ 2
+            * ((2 * (m : ℝ) + 1) / (2 * (m : ℝ) + 2)) ^ 2 := by
+        rw [hcent, pow_succ]
+        field_simp
+        ring
+      have hpoly : ((2 * (m : ℝ) + 1) / (2 * (m : ℝ) + 2)) ^ 2
+          ≤ (3 * (m : ℝ) + 1) / (3 * (m : ℝ) + 4) := by
+        rw [div_pow, div_le_div_iff₀ (by positivity) (by positivity)]
+        have hm : (0 : ℝ) ≤ (m : ℝ) := Nat.cast_nonneg m
+        nlinarith [hm]
+      have h3m1 : (0 : ℝ) < 3 * (m : ℝ) + 1 := by positivity
+      calc ((Nat.centralBinom (m + 1) : ℝ) / (4 : ℝ) ^ (m + 1)) ^ 2
+          = ((Nat.centralBinom m : ℝ) / (4 : ℝ) ^ m) ^ 2
+            * ((2 * (m : ℝ) + 1) / (2 * (m : ℝ) + 2)) ^ 2 := hratio
+        _ ≤ (1 / (3 * (m : ℝ) + 1)) * ((3 * (m : ℝ) + 1) / (3 * (m : ℝ) + 4)) :=
+          mul_le_mul ih hpoly (by positivity) (by positivity)
+        _ = 1 / (3 * ((m : ℝ) + 1) + 1) := by
+          field_simp
+          ring
+
+/-- Even central binomial bound: `C(2m,m)/4^m <= 1/sqrt(3m+1)`. -/
+lemma centralBinom_div_four_pow_le (m : ℕ) :
+    (Nat.centralBinom m : ℝ) / (4 : ℝ) ^ m ≤ 1 / Real.sqrt (3 * (m : ℝ) + 1) := by
+  have hnn : (0 : ℝ) ≤ (Nat.centralBinom m : ℝ) / (4 : ℝ) ^ m := by positivity
+  have hle : (Nat.centralBinom m : ℝ) / (4 : ℝ) ^ m
+      ≤ Real.sqrt (1 / (3 * (m : ℝ) + 1)) := by
+    rw [← Real.sqrt_sq hnn]
+    exact Real.sqrt_le_sqrt (central_sq_le m)
+  rwa [Real.sqrt_div (by norm_num : (0 : ℝ) ≤ 1), Real.sqrt_one] at hle
+
+/-- Odd case: `C(2m+1,m)/2^(2m+1) <= 1/sqrt(3m+1)`.  The odd central probability equals
+the even one at `m+1` exactly (`C(2m+2,m+1) = 2 * C(2m+1,m)` by Pascal and symmetry), so
+it inherits `centralBinom_div_four_pow_le (m+1)` and the weaker denominator. -/
+lemma oddChoose_div_two_pow_le (m : ℕ) :
+    ((2 * m + 1).choose m : ℝ) / (2 : ℝ) ^ (2 * m + 1)
+      ≤ 1 / Real.sqrt (3 * (m : ℝ) + 1) := by
+  have hid : Nat.centralBinom (m + 1) = 2 * (2 * m + 1).choose m := by
+    rw [Nat.centralBinom_eq_two_mul_choose]
+    have h1 : 2 * (m + 1) = (2 * m + 1) + 1 := by ring
+    rw [h1, Nat.choose_succ_succ' (2 * m + 1) m, Nat.choose_symm_half m]
+    ring
+  have hidR : (Nat.centralBinom (m + 1) : ℝ)
+      = 2 * ((2 * m + 1).choose m : ℝ) := by exact_mod_cast hid
+  have h4 : (4 : ℝ) ^ (m + 1) = (2 : ℝ) ^ (2 * m + 2) := by
+    have h22 : (4 : ℝ) = (2 : ℝ) ^ (2 : ℕ) := by norm_num
+    rw [h22, ← pow_mul]
+    congr 1
+  have heq : ((2 * m + 1).choose m : ℝ) / (2 : ℝ) ^ (2 * m + 1)
+      = (Nat.centralBinom (m + 1) : ℝ) / (4 : ℝ) ^ (m + 1) := by
+    rw [h4, hidR]
+    have hpow : (2 : ℝ) ^ (2 * m + 2) = 2 * (2 : ℝ) ^ (2 * m + 1) := by
+      have hexp : 2 * m + 2 = (2 * m + 1) + 1 := by ring
+      rw [hexp, pow_succ]
+      ring
+    rw [hpow, mul_div_mul_left _ _ (by norm_num : (2 : ℝ) ≠ 0)]
+  have hcent := centralBinom_div_four_pow_le (m + 1)
+  push_cast at hcent
+  have hle : Real.sqrt (3 * (m : ℝ) + 1)
+      ≤ Real.sqrt (3 * ((m : ℝ) + 1) + 1) :=
+    Real.sqrt_le_sqrt (by have hm : (0 : ℝ) ≤ (m : ℝ) := Nat.cast_nonneg m; linarith)
+  have hpos : (0 : ℝ) < Real.sqrt (3 * (m : ℝ) + 1) := by positivity
+  rw [heq]
+  exact le_trans hcent (one_div_le_one_div_of_le hpos hle)
+
+end CentralBound
+
 section Dense
 
 variable {T : ℕ}
@@ -431,91 +517,5 @@ lemma expect_dense_disagree_le {γ : ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1) (k
         rw [mul_one_div]
 
 end Dense
-
-section CentralBound
-
-/-- Squared form of the even central binomial bound:
-`(C(2m,m)/4^m)^2 <= 1/(3m+1)`, by induction on `m` using
-`Nat.succ_mul_centralBinom_succ`. -/
-lemma central_sq_le (m : ℕ) :
-    ((Nat.centralBinom m : ℝ) / (4 : ℝ) ^ m) ^ 2 ≤ 1 / (3 * (m : ℝ) + 1) := by
-  induction m with
-  | zero => simp [Nat.centralBinom_zero]
-  | succ m ih =>
-      push_cast
-      have hm1 : (0 : ℝ) < (m : ℝ) + 1 := by positivity
-      have hrec : ((m : ℝ) + 1) * (Nat.centralBinom (m + 1) : ℝ)
-          = 2 * (2 * (m : ℝ) + 1) * (Nat.centralBinom m : ℝ) := by
-        exact_mod_cast Nat.succ_mul_centralBinom_succ m
-      have hcent : (Nat.centralBinom (m + 1) : ℝ)
-          = (2 * (2 * (m : ℝ) + 1) * (Nat.centralBinom m : ℝ)) / ((m : ℝ) + 1) := by
-        rw [eq_div_iff (by positivity : ((m : ℝ) + 1) ≠ 0)]
-        linarith [hrec]
-      have hratio : ((Nat.centralBinom (m + 1) : ℝ) / (4 : ℝ) ^ (m + 1)) ^ 2
-          = ((Nat.centralBinom m : ℝ) / (4 : ℝ) ^ m) ^ 2
-            * ((2 * (m : ℝ) + 1) / (2 * (m : ℝ) + 2)) ^ 2 := by
-        rw [hcent, pow_succ]
-        field_simp
-        ring
-      have hpoly : ((2 * (m : ℝ) + 1) / (2 * (m : ℝ) + 2)) ^ 2
-          ≤ (3 * (m : ℝ) + 1) / (3 * (m : ℝ) + 4) := by
-        rw [div_pow, div_le_div_iff₀ (by positivity) (by positivity)]
-        have hm : (0 : ℝ) ≤ (m : ℝ) := Nat.cast_nonneg m
-        nlinarith [hm]
-      have h3m1 : (0 : ℝ) < 3 * (m : ℝ) + 1 := by positivity
-      calc ((Nat.centralBinom (m + 1) : ℝ) / (4 : ℝ) ^ (m + 1)) ^ 2
-          = ((Nat.centralBinom m : ℝ) / (4 : ℝ) ^ m) ^ 2
-            * ((2 * (m : ℝ) + 1) / (2 * (m : ℝ) + 2)) ^ 2 := hratio
-        _ ≤ (1 / (3 * (m : ℝ) + 1)) * ((3 * (m : ℝ) + 1) / (3 * (m : ℝ) + 4)) :=
-          mul_le_mul ih hpoly (by positivity) (by positivity)
-        _ = 1 / (3 * ((m : ℝ) + 1) + 1) := by
-          field_simp
-          ring
-
-/-- Even central binomial bound: `C(2m,m)/4^m <= 1/sqrt(3m+1)`. -/
-lemma centralBinom_div_four_pow_le (m : ℕ) :
-    (Nat.centralBinom m : ℝ) / (4 : ℝ) ^ m ≤ 1 / Real.sqrt (3 * (m : ℝ) + 1) := by
-  have hnn : (0 : ℝ) ≤ (Nat.centralBinom m : ℝ) / (4 : ℝ) ^ m := by positivity
-  have hle : (Nat.centralBinom m : ℝ) / (4 : ℝ) ^ m
-      ≤ Real.sqrt (1 / (3 * (m : ℝ) + 1)) := by
-    rw [← Real.sqrt_sq hnn]
-    exact Real.sqrt_le_sqrt (central_sq_le m)
-  rwa [Real.sqrt_div (by norm_num : (0 : ℝ) ≤ 1), Real.sqrt_one] at hle
-
-/-- Odd case: `C(2m+1,m)/2^(2m+1) <= 1/sqrt(3m+1)`.  The odd central probability equals
-the even one at `m+1` exactly (`C(2m+2,m+1) = 2 * C(2m+1,m)` by Pascal and symmetry), so
-it inherits `centralBinom_div_four_pow_le (m+1)` and the weaker denominator. -/
-lemma oddChoose_div_two_pow_le (m : ℕ) :
-    ((2 * m + 1).choose m : ℝ) / (2 : ℝ) ^ (2 * m + 1)
-      ≤ 1 / Real.sqrt (3 * (m : ℝ) + 1) := by
-  have hid : Nat.centralBinom (m + 1) = 2 * (2 * m + 1).choose m := by
-    rw [Nat.centralBinom_eq_two_mul_choose]
-    have h1 : 2 * (m + 1) = (2 * m + 1) + 1 := by ring
-    rw [h1, Nat.choose_succ_succ' (2 * m + 1) m, Nat.choose_symm_half m]
-    ring
-  have hidR : (Nat.centralBinom (m + 1) : ℝ)
-      = 2 * ((2 * m + 1).choose m : ℝ) := by exact_mod_cast hid
-  have h4 : (4 : ℝ) ^ (m + 1) = (2 : ℝ) ^ (2 * m + 2) := by
-    have h22 : (4 : ℝ) = (2 : ℝ) ^ (2 : ℕ) := by norm_num
-    rw [h22, ← pow_mul]
-    congr 1
-  have heq : ((2 * m + 1).choose m : ℝ) / (2 : ℝ) ^ (2 * m + 1)
-      = (Nat.centralBinom (m + 1) : ℝ) / (4 : ℝ) ^ (m + 1) := by
-    rw [h4, hidR]
-    have hpow : (2 : ℝ) ^ (2 * m + 2) = 2 * (2 : ℝ) ^ (2 * m + 1) := by
-      have hexp : 2 * m + 2 = (2 * m + 1) + 1 := by ring
-      rw [hexp, pow_succ]
-      ring
-    rw [hpow, mul_div_mul_left _ _ (by norm_num : (2 : ℝ) ≠ 0)]
-  have hcent := centralBinom_div_four_pow_le (m + 1)
-  push_cast at hcent
-  have hle : Real.sqrt (3 * (m : ℝ) + 1)
-      ≤ Real.sqrt (3 * ((m : ℝ) + 1) + 1) :=
-    Real.sqrt_le_sqrt (by have hm : (0 : ℝ) ≤ (m : ℝ) := Nat.cast_nonneg m; linarith)
-  have hpos : (0 : ℝ) < Real.sqrt (3 * (m : ℝ) + 1) := by positivity
-  rw [heq]
-  exact le_trans hcent (one_div_le_one_div_of_le hpos hle)
-
-end CentralBound
 
 end QML
